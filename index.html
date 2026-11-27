@@ -445,6 +445,27 @@
     }
     @media(max-width:340px){.workspace-head strong{font-size:.75rem;}.workspace-tools{gap:5px;}.workspace-tools .checkline{font-size:.7rem;}}
     @media(max-height:440px) and (orientation:landscape) and (max-width:900px){.canvas-shell{width:min(100%,34vh);width:min(100%,34dvh);}}
+
+    /* Proteção contra ajustes acidentais durante a rolagem em telas de toque. */
+    .safe-range {position:relative;min-width:0;display:flex;align-items:center;width:100%;}
+    .safe-range-track {width:100%;min-width:0;}
+    .safe-range-track > input[type=range] {width:100%;margin:0;}
+    .safe-range-toggle,.safe-range-hit,.touch-range-hint {display:none;}
+    @media (max-width:680px), (pointer:coarse), (any-pointer:coarse) {
+      .safe-range {gap:6px;min-height:44px;}
+      .safe-range-track {position:relative;flex:1;min-width:0;display:flex;align-items:center;min-height:44px;}
+      .safe-range-track > input[type=range] {width:100%;margin:0;pointer-events:none;}
+      .safe-range-hit {display:block;position:absolute;inset:0;touch-action:pan-y;cursor:default;}
+      .safe-range-toggle {display:block;flex:0 0 66px;width:66px;min-height:36px;margin:0;padding:5px 3px;font-size:.72rem;white-space:nowrap;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;}
+      .safe-range:not(.is-active) input[type=range] {opacity:.5;}
+      .safe-range.is-active .safe-range-toggle {background:#2563eb;color:white;border-color:#2563eb;}
+      .safe-range.is-active .safe-range-hit {cursor:ew-resize;}
+      .safe-range.is-active .safe-range-track {outline:1px solid #93c5fd;outline-offset:-1px;border-radius:7px;}
+      .touch-range-hint {display:block;margin:0 0 8px;color:#475569;font-size:.78rem;line-height:1.35;}
+      .range-wrap {grid-template-columns:minmax(0,1fr) 62px;gap:5px;}
+      .icon-list .safe-range-toggle {background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;margin:0;padding:5px 3px;}
+      .icon-list .safe-range.is-active .safe-range-toggle {background:#2563eb;color:white;border-color:#2563eb;}
+    }
   </style>
 </head>
 <body>
@@ -458,6 +479,7 @@
           <li class="howto-item"><span>Digite o nome, frase ou palavra no campo Novo texto.</span></li>
           <li class="howto-item"><span>Clique em <strong>Adicionar</strong> ou pressione Enter. Repita para criar outros textos.</span></li>
           <li class="howto-item"><span>Selecione um texto para ajustar fonte, tamanho, ângulo, altura e largura. Clique duas vezes ou toque duas vezes para mudar a escrita.</span></li>
+          <li class="howto-item"><span>No celular, toque em <strong>Ajustar</strong> para liberar uma barra. Deslize na horizontal para mudar o valor; ao rolar a página, ela volta a ficar protegida.</span></li>
           <li class="howto-item"><span>Use a curvatura se quiser acompanhar copos, cuias ou peças arredondadas.</span></li>
           <li class="howto-item"><span>Adicione ícones e emojis pelo painel ou faça upload de SVG e PNG.</span></li>
           <li class="howto-item"><span>Toque ou clique no item para selecionar, mover e redimensionar; use o controle de ângulo para girar.</span></li>
@@ -512,6 +534,7 @@
 
     <p id="realSizeText" class="hint" title="Dimensões aproximadas da área de tinta, sem considerar a rotação global.">Altura: 0,0 mm x Largura: 0,0 mm</p>
 
+    <p class="touch-range-hint">Para evitar alterações ao rolar, toque em <strong>Ajustar</strong> na barra desejada e deslize na horizontal. As demais ficam protegidas.</p>
     <label for="sizeInput">Tamanho do Texto (mm)</label>
     <input type="range" id="sizeInput" min="1" max="150" step="0.1" value="10" />
 
@@ -1568,6 +1591,7 @@
     }
 
     function rebuildIconControls() {
+      if (activeSafeRange && iconList.contains(activeSafeRange)) lockSafeRange();
       iconList.innerHTML = '';
       icons.forEach((icon, index) => {
         const wrapper = document.createElement('div');
@@ -1594,6 +1618,7 @@
       });
 
       iconList.querySelectorAll('input[type="range"]').forEach(sl => {
+        protectRange(sl, sl.hasAttribute('data-size') ? 'Tamanho do ícone' : 'Rotação do ícone');
         const startEdit = ev => {
           ev.stopPropagation();
           iconSliderEditing = true;
@@ -2449,10 +2474,79 @@
       touchOrigin=null;
     }, {passive:true});
     canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;dragging=null;});
+
+    const touchRangeMode = matchMedia('(max-width:680px), (pointer:coarse), (any-pointer:coarse)');
+    let activeSafeRange = null;
+    function lockSafeRange() {
+      if (!activeSafeRange) return;
+      const previous = activeSafeRange;
+      activeSafeRange = null;
+      previous.classList.remove('is-active');
+      previous.querySelector('.safe-range-toggle').textContent = 'Ajustar';
+      previous.querySelector('.safe-range-toggle').setAttribute('aria-pressed','false');
+      previous.querySelector('input[type=range]').tabIndex = touchRangeMode.matches ? -1 : 0;
+    }
+    function protectRange(range, name) {
+      if (range.closest('.safe-range')) return;
+      const shell = document.createElement('div'); shell.className = 'safe-range';
+      const track = document.createElement('div'); track.className = 'safe-range-track';
+      const hit = document.createElement('div'); hit.className = 'safe-range-hit'; hit.setAttribute('aria-hidden','true');
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'safe-range-toggle';
+      button.textContent = 'Ajustar'; button.setAttribute('aria-pressed','false'); button.setAttribute('aria-label','Liberar ou proteger: '+name);
+      range.before(shell); shell.append(track,button); track.append(range,hit);
+      if (!range.getAttribute('aria-label')) range.setAttribute('aria-label',name);
+      range.tabIndex = touchRangeMode.matches ? -1 : 0;
+      button.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!touchRangeMode.matches) return;
+        if (activeSafeRange === shell) { lockSafeRange(); return; }
+        lockSafeRange(); activeSafeRange = shell; shell.classList.add('is-active');
+        button.textContent = 'Ativo'; button.setAttribute('aria-pressed','true'); range.tabIndex=0;
+      });
+      let gesture = null;
+      hit.addEventListener('click', e => e.stopPropagation());
+      hit.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        if (activeSafeRange !== shell || !e.isPrimary || e.button !== 0) return;
+        gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,value:Number(range.value),started:false};
+        try { hit.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      hit.addEventListener('pointermove', e => {
+        if (!gesture || e.pointerId !== gesture.id || activeSafeRange !== shell) return;
+        const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+        if (!gesture.started) {
+          if (Math.abs(dy)>9 && Math.abs(dy)>=Math.abs(dx)) {gesture=null;lockSafeRange();return;}
+          if (Math.abs(dx)<9 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+          gesture.started=true;
+          range.dispatchEvent(new Event('pointerdown'));
+        }
+        const min=Number(range.min),max=Number(range.max),step=Number(range.step)||1;
+        const raw=gesture.value+dx*(max-min)/Math.max(1,track.clientWidth-16);
+        const next=Math.min(max,Math.max(min,min+Math.round((raw-min)/step)*step));
+        const before=range.value; range.value=String(Number(next.toFixed(8)));
+        if (before!==range.value) range.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      function finishGesture(e) {
+        if (!gesture || e.pointerId!==gesture.id) return;
+        const started=gesture.started;gesture=null;
+        if (started) {
+          range.dispatchEvent(new Event('change',{bubbles:true}));
+          range.dispatchEvent(new Event('pointerup'));
+        }
+        if(e.type==='pointercancel')lockSafeRange();
+      }
+      hit.addEventListener('pointerup',finishGesture);
+      hit.addEventListener('pointercancel',finishGesture);
+      hit.addEventListener('lostpointercapture',finishGesture);
+    }
+    document.addEventListener('pointerdown',e=>{if(activeSafeRange&&!activeSafeRange.contains(e.target))lockSafeRange();},true);
+    document.querySelector('.controls').addEventListener('scroll',lockSafeRange,{passive:true});
+    touchRangeMode.addEventListener('change',()=>{lockSafeRange();document.querySelectorAll('.safe-range input[type=range]').forEach(r=>r.tabIndex=touchRangeMode.matches?-1:0);});
+
     const numericControls=[];
     for(const el of liveEditControls.filter(e=>e.type==='range')){
       const wrap=document.createElement('div');wrap.className='range-wrap';el.before(wrap);wrap.append(el);
-      const n=document.createElement('input');n.type='number';n.min=el.min;n.max=el.max;n.step=el.step||'1';n.value=el.value;n.setAttribute('aria-label',document.querySelector(`label[for="${el.id}"]`).textContent);wrap.append(n);numericControls.push([el,n]);
+      const n=document.createElement('input');n.type='number';n.min=el.min;n.max=el.max;n.step=el.step||'1';n.value=el.value;n.setAttribute('aria-label',document.querySelector(`label[for="${el.id}"]`).textContent);wrap.append(n);numericControls.push([el,n]);protectRange(el,n.getAttribute('aria-label'));
       n.addEventListener('input',()=>{if(n.value===''||!n.validity.valid)return;el.value=n.value;el.dispatchEvent(new Event('input'));});
       n.addEventListener('change',()=>{if(n.value!==''&&Number.isFinite(Number(n.value))){el.value=Math.max(Number(el.min),Math.min(Number(el.max),Number(n.value)));el.dispatchEvent(new Event('input'));}n.value=el.value;endLiveEditSession();});
       n.addEventListener('blur',()=>{n.value=el.value;endLiveEditSession();});
