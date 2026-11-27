@@ -1391,7 +1391,7 @@
     async function addText(x = null, y = null) {
       const input = document.getElementById('newTextInput');
       const val = input.value.trim();
-      if (!val) { input.focus(); return; }
+      if (!hasTextContent(val)) { input.focus(); return; }
       endLiveEditSession();
       pushHistory();
       const draft = {...getControlState(), text:val};
@@ -1453,7 +1453,7 @@
 
     function computeDraftReadyState() {
       const textValue = document.getElementById('newTextInput').value.trim();
-      return !!textValue && !selectedItem;
+      return hasTextContent(textValue) && !selectedItem;
     }
 
     function refreshDraftReadyState() {
@@ -2311,11 +2311,11 @@
     async function saveAsSVG() {
       const btn=document.getElementById('saveSvgBtn'), link=document.getElementById('svgDownloadLink');
       if(btn.disabled) return;
-      if(!texts.length&&!icons.length){svgExportMessage('Adicione um elemento antes de exportar.','error');return;}
+      if(!texts.some(t=>hasTextContent(t.text))&&!icons.length){svgExportMessage('Adicione um elemento antes de exportar.','error');return;}
       btn.disabled=true;btn.textContent='Gerando SVG…';link.hidden=true;link.style.display='none';
       if(lastSvgDownloadUrl){URL.revokeObjectURL(lastSvgDownloadUrl);lastSvgDownloadUrl=null;}
       svgExportMessage('Preparando arquivo vetorial…');
-      const textSnapshot=texts.map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),name=exportName()+'.svg';
+      const textSnapshot=texts.filter(t=>hasTextContent(t.text)).map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),name=exportName()+'.svg';
       try {
         await withDeadline(loadAllFonts(),3500);
         const parts=[];
@@ -2354,7 +2354,7 @@
         .slice(0,60);
     }
     function getFirstTextWord(){
-      const firstText = texts.find(t=>String(t?.text||'').trim());
+      const firstText = texts.find(t=>hasTextContent(t?.text));
       if(!firstText) return '';
       return String(firstText.text).trim().split(/\s+/)[0] || '';
     }
@@ -2413,12 +2413,16 @@
       }
       return new XMLSerializer().serializeToString(root);
     }
+    // Projetos de versões antigas podem conter textos apagados ou apenas espaços.
+    function hasTextContent(value){
+      return typeof value==='string' && /[^\s\p{Cf}\p{Cc}]/u.test(value);
+    }
     function validateProject(data){
       if(!data||!Array.isArray(data.texts)||!Array.isArray(data.icons)||data.texts.length>500||data.icons.length>300)throw Error('Estrutura incompatível.');
       const num=(v,d,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):d;
       const fonts=new Set([...document.getElementById('fontSelect').options].map(o=>o.value));
       const ids=new Set();const idFor=(v,i)=>{let id=Number(v);if(!Number.isSafeInteger(id)||id<1||ids.has(id)){id=i+1;while(ids.has(id))id++;}ids.add(id);return id;};
-      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,150),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,10),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};});
+      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,150),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,10),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
       ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),name:String(i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
       const sel=data.selectedItem;const selectedItem=sel&&((sel.type==='text'&&texts.some(t=>t.id===sel.id))||(sel.type==='icon'&&icons.some(i=>i.id===sel.id)))?{type:sel.type,id:sel.id}:null;
       return {texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
@@ -2471,7 +2475,7 @@
       if (!t) return;
       endLiveEditSession();
       const value = window.prompt('Alterar texto:', t.text);
-      if (value === null || !value.trim() || value.trim() === t.text) return;
+      if (value === null || !hasTextContent(value) || value.trim() === t.text) return;
       pushHistory();
       t.text = value.trim().slice(0,500);
       selectItem('text',t.id);
