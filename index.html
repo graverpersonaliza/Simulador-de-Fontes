@@ -89,7 +89,7 @@
       color: var(--primary);
     }
 
-    label[for="textInput"] { color: #dc2626; }
+    label[for="newTextInput"] { color: #dc2626; }
     label[for="fontSelect"] { color: #7c3aed; }
     label[for="sizeInput"] { color: #ea580c; }
     label[for="angleInput"] { color: #111; }
@@ -415,9 +415,14 @@
     .range-wrap input {margin:0;min-width:0;}
     .range-wrap input[type=number] {padding:5px;font-size:.83rem;text-align:right;}
     .preview {min-width:0;background:#e9eef4;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;}
-    .workspace-head {width:min(100%,760px);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;}
+    .workspace-head {width:min(100%,760px);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;}
     .workspace-head strong {font-size:1.1rem;display:block;}
-    .workspace-head small {color:#64748b;}
+    .workspace-tools .checkline {margin:0;}
+    .png-actions button {min-height:42px;font-size:.85rem;}
+    #saveTransparentPngBtn {background:#fff;color:#1d4ed8;border:1px solid #2563eb;font-weight:700;}
+    #saveSvgBtn {min-height:42px;}
+    #canvasNote {text-align:left;margin:6px 0 10px;font-size:.8rem;}
+    #canvasNote[hidden] {display:none;}
     .workspace-tools {display:flex;gap:12px;flex-wrap:wrap;}
     .checkline {display:flex;align-items:center;gap:6px;color:#334155;font-size:.82rem;font-weight:500;}
     .checkline input {width:auto;margin:0;accent-color:#2563eb;}
@@ -426,7 +431,20 @@
     .canvas-note {font-size:.83rem;color:#475569;text-align:center;max-width:760px;}
     .canvas-note.warn {color:#b45309;font-weight:600;}
     @media(max-width:900px){:root{--panel-width:310px}.controls{padding:12px}.preview{padding:12px}}
-    @media(max-width:680px){body{display:flex;flex-direction:column;height:auto;overflow:auto}.preview{order:-1;position:sticky;top:0;z-index:5;height:auto;overflow:visible;padding:8px;gap:5px;border-bottom:1px solid #cbd5e1}.canvas-shell{width:min(100%,42vh)}.workspace-head{justify-content:center}.workspace-head strong{font-size:.9rem}.workspace-head small,.canvas-note{font-size:.7rem}.controls{width:100%;height:auto;overflow:visible;flex:auto;border:0}.workspace-tools{gap:8px}}
+    @media(max-width:680px), (pointer:coarse) and (max-width:900px){
+      html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
+      body{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+      .preview{order:-1;flex:0 0 auto;position:relative;z-index:5;width:100%;height:auto;overflow:visible;padding:5px 8px 7px;gap:5px;border-bottom:1px solid #cbd5e1;}
+      .workspace-head{width:100%;justify-content:space-between;gap:4px;flex-wrap:nowrap;}
+      .workspace-head strong{font-size:.85rem;white-space:nowrap;}
+      .workspace-tools{gap:8px;flex-wrap:nowrap;}
+      .workspace-tools .checkline{font-size:.77rem;white-space:nowrap;}
+      .canvas-shell{width:min(100%,45vh);width:min(100%,45dvh);box-shadow:0 2px 10px #1e293b20;}
+      .controls{width:100%;height:auto;min-height:0;flex:1 1 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;border:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));}
+      input:not([type=range]):not([type=checkbox]),select{font-size:16px;}
+    }
+    @media(max-width:340px){.workspace-head strong{font-size:.75rem;}.workspace-tools{gap:5px;}.workspace-tools .checkline{font-size:.7rem;}}
+    @media(max-height:440px) and (orientation:landscape) and (max-width:900px){.canvas-shell{width:min(100%,34vh);width:min(100%,34dvh);}}
   </style>
 </head>
 <body>
@@ -439,7 +457,7 @@
         <ol class="howto-list">
           <li class="howto-item"><span>Digite o nome, frase ou palavra no campo Novo texto.</span></li>
           <li class="howto-item"><span>Clique em <strong>Adicionar</strong> ou pressione Enter. Repita para criar outros textos.</span></li>
-          <li class="howto-item"><span>Escolha a fonte e ajuste tamanho, ângulo, altura e largura.</span></li>
+          <li class="howto-item"><span>Selecione um texto para ajustar fonte, tamanho, ângulo, altura e largura. Clique duas vezes ou toque duas vezes para mudar a escrita.</span></li>
           <li class="howto-item"><span>Use a curvatura se quiser acompanhar copos, cuias ou peças arredondadas.</span></li>
           <li class="howto-item"><span>Adicione ícones e emojis pelo painel ou faça upload de SVG e PNG.</span></li>
           <li class="howto-item"><span>Toque ou clique no item para selecionar, mover e redimensionar; use o controle de ângulo para girar.</span></li>
@@ -452,7 +470,7 @@
 
     <label for="newTextInput">Novo texto</label>
     <input type="text" id="newTextInput" maxlength="500" placeholder="Digite e pressione Enter" autocomplete="off" />
-    <div class="hint subtle">Crie quantos textos precisar. Clique em um texto na tela ou na lista para editá-lo.</div>
+    <div class="hint subtle">Crie quantos textos precisar. Toque ou clique em um texto para ajustar seu estilo. Dois toques ou um clique duplo alteram a escrita.</div>
     <div class="toolbar-4 compact">
       <button type="button" id="addTextBtn">+ Adicionar</button>
       <button type="button" id="duplicateTextBtn">Duplicar</button>
@@ -460,8 +478,6 @@
       <button type="button" id="deleteTextBtn">Excluir</button>
     </div>
     <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
-    <label for="textInput">Editar texto selecionado</label>
-    <input type="text" id="textInput" maxlength="500" placeholder="Selecione um texto" disabled autocomplete="off" />
     <details id="layersPanel" open><summary>Textos do projeto <span id="textCount">0</span></summary><div id="textLayers"></div></details>
     <div class="toolbar compact position-actions"><button type="button" id="centerXBtn">Centro horizontal</button><button type="button" id="centerYBtn">Centro vertical</button></div>
     <div class="toolbar compact position-actions"><button type="button" id="fitTextBtn">Ajustar à área</button><button type="button" id="resetStyleBtn">Redefinir estilo</button></div>
@@ -561,11 +577,12 @@
     <div class="group-title">Baixar</div>
     <label for="fileName">Nome do arquivo</label><input id="fileName" maxlength="100" placeholder="Automático: primeiro texto" />
     <label for="pngQuality">Resolução PNG</label><select id="pngQuality"><option value="1">1200 × 1200 px</option><option value="2" selected>2400 × 2400 px (HD)</option><option value="3">3600 × 3600 px</option></select>
-    <label class="checkline"><input type="checkbox" id="whiteBackground" checked /> Fundo branco no PNG</label>
-    <div class="toolbar">
-      <button type="button" id="savePngBtn">Imagem PNG</button>
-      <button type="button" id="saveSvgBtn">Vetor SVG</button>
+    <div id="canvasNote" class="canvas-note" role="status" hidden></div>
+    <div class="toolbar png-actions">
+      <button type="button" id="savePngBtn">PNG · Fundo branco</button>
+      <button type="button" id="saveTransparentPngBtn">PNG · Fundo transparente</button>
     </div>
+    <button type="button" id="saveSvgBtn">Vetor SVG</button>
 
     <div class="shortcut-note">
       Atalhos: Ctrl/Cmd+S salvar, Ctrl/Cmd+Z desfazer, Ctrl/Cmd+Y refazer, Delete excluir, Ctrl/Cmd+D duplicar.
@@ -573,9 +590,8 @@
   </div>
 
   <div class="preview">
-    <div class="workspace-head"><div><strong>Área de gravação</strong><small>120 × 120 mm · proporção real</small></div><div class="workspace-tools"><label class="checkline"><input type="checkbox" id="showGrid" /> Grade 10 mm</label><label class="checkline"><input type="checkbox" id="showGuides" checked /> Guias centrais</label></div></div>
+    <div class="workspace-head"><strong>Área de gravação</strong><div class="workspace-tools"><label class="checkline" title="Grade de 10 mm"><input type="checkbox" id="showGrid" /> Grade</label><label class="checkline" title="Guias centrais"><input type="checkbox" id="showGuides" checked /> Guias</label></div></div>
     <div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" aria-label="Área de edição da gravação"></canvas></div>
-    <div id="canvasNote" class="canvas-note" role="status">Selecione e arraste os elementos. Use as alças para redimensionar.</div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
@@ -957,7 +973,7 @@
 
     function getControlState() {
       return {
-        text: (getSelectedText() ? document.getElementById('textInput') : document.getElementById('newTextInput')).value || '',
+        text: getSelectedText()?.text || document.getElementById('newTextInput').value || '',
         font: document.getElementById('fontSelect').value,
         sizeMM: parseFloat(document.getElementById('sizeInput').value),
         angleDeg: parseFloat(document.getElementById('angleInput').value),
@@ -1001,7 +1017,6 @@
 
     function updateSelectedInfo() {
       const selectedText = getSelectedText();
-      document.getElementById('textInput').disabled = !selectedText;
       for (const id of ['duplicateTextBtn','centerTextBtn','deleteTextBtn','centerXBtn','centerYBtn']) document.getElementById(id).disabled = !selectedItem;
       document.getElementById('fitTextBtn').disabled = !selectedText;
       document.getElementById('undoBtn').disabled = !history.length;
@@ -1022,7 +1037,6 @@
     function applyTextToControls(textObj) {
       if (!textObj) return;
       suppressSync = true;
-      document.getElementById('textInput').value = textObj.text || '';
       document.getElementById('fontSelect').value = textObj.font;
       document.getElementById('sizeInput').value = textObj.sizeMM;
       document.getElementById('angleInput').value = textObj.angleDeg;
@@ -1039,7 +1053,6 @@
 
     function clearControlsForDraft() {
       suppressSync = true;
-      document.getElementById('textInput').value = '';
       document.getElementById('fontSelect').value = 'Dancing Script';
       document.getElementById('sizeInput').value = '10';
       document.getElementById('angleInput').value = '0';
@@ -1057,7 +1070,6 @@
     function applySelectionToControls() {
       const selected = getSelectedText();
       if (selected) applyTextToControls(selected);
-      else document.getElementById('textInput').value = '';
       refreshDraftReadyState();
       updateSelectedInfo();
     }
@@ -1366,7 +1378,7 @@
       selectItem('text',t.id);
       scheduleProjectSave();
       await drawCanvas();
-      input.focus();
+      if(window.matchMedia('(pointer:coarse)').matches) input.blur(); else input.focus();
     }
 
     async function duplicateSelected() {
@@ -1431,7 +1443,6 @@
       if (!selected) return;
 
       const s = getControlState();
-      if (s.text.trim()) selected.text = s.text;
       selected.font = s.font;
       selected.sizeMM = s.sizeMM;
       selected.angleDeg = s.angleDeg;
@@ -1705,7 +1716,7 @@
       document.getElementById('realSizeText').textContent=`Altura: ${format(bounds.heightMm)} mm × Largura: ${format(bounds.widthMm)} mm`;
       const note=document.getElementById('canvasNote');
       const outside=texts.some(t=>{const b=worldTextBounds(t);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;}) || icons.some(i=>{const d=getIconDimensions(i), b=getIconBounds(i);const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,i.x+d.width/2,i.y+d.height/2,i.angle||0));return pts.some(p=>p.x<0||p.x>BASE_WIDTH||p.y<0||p.y>BASE_HEIGHT);});
-      note.classList.toggle('warn',outside);note.textContent=outside?'Atenção: há elementos fora da área de gravação. Ajuste antes de exportar.':draftReadyToAdd?'Prévia em cinza: clique em Adicionar ou em um espaço vazio da área.':'Selecione e arraste os elementos. Use as alças para redimensionar.';
+      note.hidden=!outside;note.classList.toggle('warn',outside);note.textContent=outside?'Atenção: há elementos fora da área de gravação. Ajuste antes de exportar.':'';
       updateSelectedInfo(); rebuildTextLayers(); updateNumericControls();
       const sig=JSON.stringify([icons.map(i=>[i.id,i.name,i.size,i.angle]),selectedItem]);
       if(!iconSliderEditing && sig!==iconControlSignature){iconControlSignature=sig;rebuildIconControls();}
@@ -1949,16 +1960,16 @@
         pushHistory();icons.push(icon);selectItem('icon',icon.id);scheduleProjectSave();await drawCanvas();
       }catch(e){setProjectStatus(`Não foi possível importar ${file.name}: ${e.message||'imagem inválida'}`, 'error');}
     }
-    async function saveAsPNG() {
+    async function saveAsPNG(whiteBackground = true) {
       if(!texts.length&&!icons.length){setProjectStatus('Adicione um elemento antes de exportar.','error');return;}
       try {
         await loadAllFonts();
         const scale=Number(document.getElementById('pngQuality').value)||2;
         const tempCanvas=document.createElement('canvas');tempCanvas.width=BASE_WIDTH*scale;tempCanvas.height=BASE_HEIGHT*scale;
         const c=tempCanvas.getContext('2d');c.scale(scale,scale);renderScene(c,false);
-        if(document.getElementById('whiteBackground').checked){c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,BASE_WIDTH,BASE_HEIGHT);c.restore();}
+        if(whiteBackground){c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,BASE_WIDTH,BASE_HEIGHT);c.restore();}
         const blob=await new Promise(resolve=>tempCanvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Falha ao gerar imagem.');
-        downloadBlob(blob,exportName()+'.png');setProjectStatus('PNG exportado.','success',true);
+        downloadBlob(blob,exportName()+(whiteBackground?'':' - transparente')+'.png');setProjectStatus(whiteBackground?'PNG com fundo branco exportado.':'PNG com fundo transparente exportado.','success',true);
       }catch(e){setProjectStatus('Falha ao exportar PNG: '+e.message,'error');}
     }
 
@@ -2392,20 +2403,52 @@
     document.getElementById('clearAllBtn').addEventListener('click', () => clearAll());
     document.getElementById('saveProjectBtn').addEventListener('click', () => persistProject(false));
     document.getElementById('loadProjectBtn').addEventListener('click', () => loadProject());
-    document.getElementById('savePngBtn').addEventListener('click', saveAsPNG);
+    document.getElementById('savePngBtn').addEventListener('click', () => saveAsPNG(true));
+    document.getElementById('saveTransparentPngBtn').addEventListener('click', () => saveAsPNG(false));
     document.getElementById('saveSvgBtn').addEventListener('click', saveAsSVG);
 
     const newTextInput = document.getElementById('newTextInput');
-    const editTextInput = document.getElementById('textInput');
     newTextInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addText();}});
-    newTextInput.addEventListener('input',()=>{endLiveEditSession();selectedItem=null;editTextInput.value='';refreshDraftReadyState();drawCanvas();});
-    editTextInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();editTextInput.blur();}});
-    editTextInput.addEventListener('blur',()=>{const t=getSelectedText();if(t&&!editTextInput.value.trim())editTextInput.value=t.text;});
-    const liveEditControls = ['textInput','fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
+    newTextInput.addEventListener('input',()=>{endLiveEditSession();selectedItem=null;refreshDraftReadyState();drawCanvas();});
+    const liveEditControls = ['fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
     liveEditControls.forEach(el=>{
       el.addEventListener('input',()=>{if(getSelectedText()){beginLiveEditSession();syncSelectedFromControls();scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
       el.addEventListener('blur',endLiveEditSession);el.addEventListener('change',endLiveEditSession);el.addEventListener('pointerup',()=>{if(el.type==='range')endLiveEditSession();});
     });
+    function editTextContent(t) {
+      if (!t) return;
+      endLiveEditSession();
+      const value = window.prompt('Alterar texto:', t.text);
+      if (value === null || !value.trim() || value.trim() === t.text) return;
+      pushHistory();
+      t.text = value.trim().slice(0,500);
+      selectItem('text',t.id);
+      drawCanvas(); scheduleProjectSave();
+    }
+    let lastTouchTap = null, touchOrigin = null, lastTouchEdit = 0;
+    canvas.addEventListener('dblclick', e => {
+      if (Date.now()-lastTouchEdit<700) return;
+      const p=getCanvasCoords(e.clientX,e.clientY);
+      const t=pickText(p.x,p.y);
+      if(t&&!pickIcon(p.x,p.y)) editTextContent(t);
+    });
+    canvas.addEventListener('touchstart', e => {
+      touchOrigin=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now()}:null;
+      if(!touchOrigin)lastTouchTap=null;
+    }, {passive:true});
+    canvas.addEventListener('touchmove', e => {
+      if(touchOrigin&&(e.touches.length!==1||Math.hypot(e.touches[0].clientX-touchOrigin.x,e.touches[0].clientY-touchOrigin.y)>12)){touchOrigin=null;lastTouchTap=null;}
+    }, {passive:true});
+    canvas.addEventListener('touchend', e => {
+      if(!touchOrigin||e.touches.length||Date.now()-touchOrigin.time>350){touchOrigin=null;lastTouchTap=null;return;}
+      const p=getCanvasCoords(touchOrigin.x,touchOrigin.y),t=pickText(p.x,p.y),now=Date.now();
+      if(t&&!pickIcon(p.x,p.y)){
+        if(lastTouchTap&&lastTouchTap.id===t.id&&now-lastTouchTap.time<400){lastTouchTap=null;lastTouchEdit=now;touchOrigin=null;setTimeout(()=>editTextContent(t),0);return;}
+        lastTouchTap={id:t.id,time:now};
+      }else lastTouchTap=null;
+      touchOrigin=null;
+    }, {passive:true});
+    canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;dragging=null;});
     const numericControls=[];
     for(const el of liveEditControls.filter(e=>e.type==='range')){
       const wrap=document.createElement('div');wrap.className='range-wrap';el.before(wrap);wrap.append(el);
@@ -2712,7 +2755,7 @@
       const tag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
       const editingTextField = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (editingTextField && (e.ctrlKey||e.metaKey) && ['z','y','d'].includes(e.key.toLowerCase())) return;
-      if(e.key==='Escape'){selectedItem=null;editTextInput.value='';refreshDraftReadyState();drawCanvas();return;}
+      if(e.key==='Escape'){selectedItem=null;refreshDraftReadyState();drawCanvas();return;}
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
