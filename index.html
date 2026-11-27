@@ -606,6 +606,8 @@
       <button type="button" id="saveTransparentPngBtn">PNG · Fundo transparente</button>
     </div>
     <button type="button" id="saveSvgBtn">Vetor SVG</button>
+    <div id="svgExportStatus" class="status" role="status" aria-live="polite" hidden></div>
+    <a id="svgDownloadLink" hidden style="display:none;margin:0 0 12px;padding:10px;text-align:center;border:1px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold">Baixar SVG novamente</a>
 
     <div class="shortcut-note">
       Atalhos: Ctrl/Cmd+S salvar, Ctrl/Cmd+Z desfazer, Ctrl/Cmd+Y refazer, Delete excluir, Ctrl/Cmd+D duplicar.
@@ -618,7 +620,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
-  <script src="https://unpkg.com/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
   <script>
     const DESIGN_WIDTH_MM = 120;
     const DESIGN_HEIGHT_MM = 120;
@@ -2036,26 +2037,21 @@
       return svgCommandsToPathData(shifted);
     }
 
+    function withDeadline(promise, ms, fallback = null) {
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(fallback), ms);
+        Promise.resolve(promise).then(value => { clearTimeout(timer); resolve(value); }, () => { clearTimeout(timer); resolve(fallback); });
+      });
+    }
     function loadOutlineFont(fontName) {
       if (outlineFontCache.has(fontName)) return outlineFontCache.get(fontName);
-
-      const promise = new Promise(resolve => {
-        if (!window.opentype || !OUTLINE_FONT_URLS[fontName]) {
-          resolve(null);
-          return;
-        }
-
-        window.opentype.load(OUTLINE_FONT_URLS[fontName], (err, font) => {
-          if (err) {
-            console.warn('Não foi possível carregar a fonte para curvas no SVG:', fontName, err);
-            resolve(null);
-            return;
-          }
-          resolve(font || null);
-        });
-      });
-
+      if (!window.opentype || !OUTLINE_FONT_URLS[fontName]) return Promise.resolve(null);
+      const promise = withDeadline(new Promise(resolve => {
+        try { window.opentype.load(OUTLINE_FONT_URLS[fontName], (err, font) => resolve(err ? null : font || null)); }
+        catch (err) { resolve(null); }
+      }), 4500);
       outlineFontCache.set(fontName, promise);
+      promise.then(font => { if (!font && outlineFontCache.get(fontName) === promise) outlineFontCache.delete(fontName); });
       return promise;
     }
 
@@ -2154,57 +2150,59 @@
         `</g>`;
     }
 
+    // Vetorização independente: contornos fechados do desenho, inclusive furos.
+    // Cada aresta pertence a uma silhueta; não são exportados pixels/retângulos individuais.
+    function traceAlphaContours(image) {
+      const {width:w,height:h,data} = image;
+      const mask = new Uint8Array(w*h);
+      for (let i=0;i<mask.length;i++) mask[i] = data[i*4+3] >= 128 ? 1 : 0;
+      const stride=w+1, edges=new Uint8Array(stride*(h+1));
+      const starts=[];
+      function edge(x,y,d) {const k=y*stride+x; if (!edges[k]) starts.push(k); edges[k]|=1<<d;}
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+        const i=y*w+x; if(!mask[i]) continue;
+        if(y===0 || !mask[i-w]) edge(x,y,0);
+        if(x===w-1 || !mask[i+1]) edge(x+1,y,1);
+        if(y===h-1 || !mask[i+w]) edge(x+1,y+1,2);
+        if(x===0 || !mask[i-1]) edge(x,y+1,3);
+      }
+      const step=[1,stride,-1,-stride], paths=[];
+      const xy=k=>`${k%stride} ${Math.floor(k/stride)}`;
+      for(const start of starts) while(edges[start]) {
+        let k=start, d=[0,1,2,3].find(i=>edges[k]&(1<<i)), first=d;
+        let path='M'+xy(start), turns=0;
+        do {
+          edges[k]&=~(1<<d); k+=step[d];
+          if(k===start) break;
+          // Preferir a curva à direita mantém contornos diagonais separados.
+          const next=[(d+1)%4,d,(d+3)%4,(d+2)%4].find(i=>edges[k]&(1<<i));
+          if(next===undefined) throw Error('Contorno interrompido.');
+          if(next!==d) {path+='L'+xy(k); turns++;}
+          d=next;
+        } while(true);
+        if(turns>=2) paths.push(path+'Z');
+      }
+      return paths.join('');
+    }
+    function buildInternalVector(bounds, draw) {
+      // A exportação corresponde à área de gravação exibida, sem guias ou seleção.
+      const left=Math.max(0,Math.floor(bounds.left)-4), top=Math.max(0,Math.floor(bounds.top)-4);
+      const right=Math.min(BASE_WIDTH,Math.ceil(bounds.right)+4), bottom=Math.min(BASE_HEIGHT,Math.ceil(bounds.bottom)+4);
+      if(right<=left || bottom<=top) return '<g/>'; // inteiramente fora da área visível
+      const scale=3; // 30 amostras/mm na área de 120 mm
+      const c=document.createElement('canvas'); c.width=(right-left)*scale; c.height=(bottom-top)*scale;
+      const cx=c.getContext('2d',{willReadFrequently:true});
+      if(!cx) throw Error('Não foi possível criar a área de vetorização.');
+      cx.scale(scale,scale); cx.translate(-left,-top); draw(cx);
+      let d=traceAlphaContours(cx.getImageData(0,0,c.width,c.height));
+      c.width=c.height=1;
+      if(!d) return '';
+      return `<path d="${d}" fill="#000" fill-rule="evenodd" transform="translate(${left} ${top}) scale(${1/scale})"/>`;
+    }
     async function buildTracedTextSvg(state) {
-      if (!state.text || !window.ImageTracer) return '';
-
-      const baseState = { ...state, angleDeg: 0 };
-      const sizePx = mmToPx(state.sizeMM);
-      await loadFont(state.font, sizePx);
-
-      const bounds = computeSelectionBounds(baseState);
-      const pad = Math.max(12, Math.ceil(sizePx * 0.2) + Math.ceil(mmToPx(state.outlineMM)) + 4);
-      const width = Math.max(8, Math.ceil((bounds.maxX - bounds.minX) + pad * 2 + 2));
-      const height = Math.max(8, Math.ceil((bounds.maxY - bounds.minY) + pad * 2 + 2));
-      const localCenterX = svgNumber(-bounds.minX + pad + 1);
-      const localCenterY = svgNumber(-bounds.minY + pad + 1);
-
-      if(width*height>16000000)throw Error('Texto grande demais para vetorização. Reduza o tamanho.');
-      const traceCanvas = document.createElement('canvas');
-      traceCanvas.width = width;
-      traceCanvas.height = height;
-      const traceCtx = traceCanvas.getContext('2d', { willReadFrequently: true });
-      traceCtx.clearRect(0, 0, width, height);
-      traceCtx.fillStyle = '#fff';
-      traceCtx.fillRect(0, 0, width, height);
-      renderText(traceCtx, { ...baseState, centerX: localCenterX, centerY: localCenterY }, false);
-
-      const imgd = traceCtx.getImageData(0, 0, width, height);
-      const tracedSvg = window.ImageTracer.imagedataToSVG(imgd, {
-        ltres: 0.35,
-        qtres: 0.35,
-        pathomit: 0,
-        rightangleenhance: false,
-        colorsampling: 0,
-        numberofcolors: 2,
-        mincolorratio: 0,
-        colorquantcycles: 1,
-        scale: 1,
-        strokewidth: 0,
-        linefilter: false,
-        desc: false,
-        viewbox: true
-      });
-
-      let body = normalizeTracedSvgBody(extractSvgBody(tracedSvg));
-      if (!body) return '';
-
-      const dx = svgNumber(state.centerX - localCenterX);
-      const dy = svgNumber(state.centerY - localCenterY);
-      const rotateGroup = state.angleDeg
-        ? `<g transform="rotate(${svgNumber(state.angleDeg)} ${localCenterX} ${localCenterY})">${body}</g>`
-        : body;
-
-      return `<g transform="translate(${dx} ${dy})">${rotateGroup}</g>`;
+      // Reproduz a mesma fonte, curvatura, posição e contorno usados na prévia.
+      await withDeadline(loadFont(state.font,mmToPx(state.sizeMM)),3500);
+      return buildInternalVector(worldTextBounds(state), cx=>renderText(cx,state,false));
     }
 
     async function buildTextSvg(state) {
@@ -2215,8 +2213,8 @@
 
       const font = await loadOutlineFont(state.font);
 
+      try {
       if (font && [...state.text].every(ch=>/\s/.test(ch)||font.charToGlyphIndex(ch)!==0)) {
-        try {
         const commonAttrs = `fill="#000"${outlinePx > 0 ? ` stroke="#000" stroke-width="${svgNumber(outlinePx)}" paint-order="stroke fill"` : ''}`;
 
         if (state.curve > 0 && state.curveDir !== 'none') {
@@ -2241,8 +2239,8 @@
             return `<path d="${d}" ${commonAttrs} transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate} scale(${state.widthScale} ${state.heightScale})"/>`;
           }
         }
-        } catch(e) { console.warn('Conversão direta indisponível; tentando traçado.',e); }
       }
+      } catch(e) { console.warn('Conversão direta indisponível; tentando traçado.',e); }
 
       const traced = await buildTracedTextSvg(state);
       if (traced) return traced;
@@ -2270,87 +2268,33 @@
 
     async function buildIconSvg(icon) {
       if (icon.originalSvg) {
-        const preserved = buildOriginalVectorIconSvg(icon);
-        if (preserved) return preserved;
+        try {
+          const preserved = buildOriginalVectorIconSvg({...icon, originalSvg:sanitizeSvg(icon.originalSvg)});
+          if (preserved) return preserved;
+        } catch(e) { console.warn('Tentando vetorizar a imagem do ícone.',e); }
       }
-
-      if (!window.ImageTracer) {
-        const dims = getIconDimensions(icon);
-        const centerX = svgNumber(icon.x + dims.width / 2);
-        const centerY = svgNumber(icon.y + dims.height / 2);
-        const rotate = icon.angle ? ` rotate(${svgNumber(icon.angle)})` : '';
-        if (icon.char) {
-          return `<g transform="translate(${centerX} ${centerY})${rotate}">` +
-            `<text x="0" y="0" font-family="Segoe UI Symbol, Noto Sans Symbols 2, Arial Unicode MS, sans-serif" font-size="${svgNumber(icon.size)}" fill="#000" text-anchor="middle" dominant-baseline="middle">${escapeXml(icon.char || '')}</text>` +
-            `</g>`;
+      if (!icon.img && icon.srcData && /^data:image\/png;base64,/.test(icon.srcData)) {
+        const img=new Image();
+        const loaded=await withDeadline(new Promise(resolve=>{
+          img.onload=()=>resolve(true); img.onerror=()=>resolve(false); img.src=icon.srcData;
+        }),4000,false);
+        if(loaded) icon={...icon,img,loaded:true};
+      }
+      if ((!icon.loaded || !icon.img) && !icon.char) throw Error('Imagem não carregada. Reimporte este ícone.');
+      const dims=getIconDimensions(icon), cx=icon.x+dims.width/2, cy=icon.y+dims.height/2;
+      // Margem extra para os glifos/emoji e ícones girados.
+      const radius=Math.max(dims.width,dims.height,icon.size)*1.5+4;
+      return buildInternalVector({left:cx-radius,right:cx+radius,top:cy-radius,bottom:cy+radius}, c=>{
+        c.save();c.translate(cx,cy);c.rotate((icon.angle||0)*Math.PI/180);
+        if(icon.loaded && icon.img) {
+          const high=getBlackRenderCanvas(icon,dims.width*3,dims.height*3);
+          c.drawImage(high,-dims.width/2,-dims.height/2,dims.width,dims.height);
+        } else {
+          c.font=`${icon.size}px "Segoe UI Symbol","Noto Sans Symbols 2","Arial Unicode MS",sans-serif`;
+          c.fillStyle='#000';c.textAlign='center';c.textBaseline='middle';c.fillText(icon.char,0,0);
         }
-        return '';
-      }
-
-      const dims = getIconDimensions(icon);
-      const bounds = getIconBounds(icon);
-      const pad = Math.max(10, Math.ceil(Math.max(dims.width, dims.height) * 0.15));
-      const baseWidth = Math.max(8, Math.ceil((bounds.maxX - bounds.minX) + pad * 2 + 2));
-      const baseHeight = Math.max(8, Math.ceil((bounds.maxY - bounds.minY) + pad * 2 + 2));
-      const localCenterX = svgNumber(-bounds.minX + pad + 1);
-      const localCenterY = svgNumber(-bounds.minY + pad + 1);
-      const globalCenterX = svgNumber(icon.x + dims.width / 2);
-      const globalCenterY = svgNumber(icon.y + dims.height / 2);
-
-      const traceScale = icon.loaded && icon.img ? 4 : 2;
-      const width = Math.max(8, Math.ceil(baseWidth * traceScale));
-      const height = Math.max(8, Math.ceil(baseHeight * traceScale));
-      const localCenterXScaled = svgNumber(localCenterX * traceScale);
-      const localCenterYScaled = svgNumber(localCenterY * traceScale);
-
-      const traceCanvas = document.createElement('canvas');
-      traceCanvas.width = width;
-      traceCanvas.height = height;
-      const traceCtx = traceCanvas.getContext('2d', { willReadFrequently: true });
-      traceCtx.clearRect(0, 0, width, height);
-      traceCtx.fillStyle = '#fff';
-      traceCtx.fillRect(0, 0, width, height);
-      traceCtx.save();
-      traceCtx.translate(localCenterXScaled, localCenterYScaled);
-      if (icon.loaded && icon.img) {
-        const traceDims = { width: dims.width * traceScale, height: dims.height * traceScale };
-        renderLoadedIcon(traceCtx, icon, traceDims);
-      } else if (icon.char) {
-        traceCtx.font = `${icon.size * traceScale}px "Segoe UI Symbol","Noto Sans Symbols 2","Arial Unicode MS",sans-serif`;
-        traceCtx.fillStyle = '#000';
-        traceCtx.textAlign = 'center';
-        traceCtx.textBaseline = 'middle';
-        traceCtx.fillText(icon.char, 0, 0);
-      }
-      traceCtx.restore();
-
-      const imgd = traceCtx.getImageData(0, 0, width, height);
-      const tracedSvg = window.ImageTracer.imagedataToSVG(imgd, {
-        ltres: 1.2,
-        qtres: 1.4,
-        pathomit: 2,
-        rightangleenhance: false,
-        colorsampling: 0,
-        numberofcolors: 2,
-        mincolorratio: 0,
-        colorquantcycles: 1,
-        scale: 1,
-        strokewidth: 0,
-        linefilter: true,
-        desc: false,
-        viewbox: true
+        c.restore();
       });
-
-      let body = normalizeTracedSvgBody(extractSvgBody(tracedSvg));
-      if (!body) return '';
-
-      const rotateGroup = icon.angle
-        ? `<g transform="rotate(${svgNumber(icon.angle)} ${localCenterXScaled} ${localCenterYScaled})">${body}</g>`
-        : body;
-      const dx = svgNumber(globalCenterX - localCenterX);
-      const dy = svgNumber(globalCenterY - localCenterY);
-      const downScale = svgNumber(1 / traceScale);
-      return `<g transform="translate(${dx} ${dy}) scale(${downScale})">${rotateGroup}</g>`;
     }
 
     async function buildIconsSvg() {
@@ -2358,22 +2302,46 @@
       return parts.join('');
     }
 
+    let lastSvgDownloadUrl=null;
+    function svgExportMessage(message,type='neutral') {
+      const status=document.getElementById('svgExportStatus');
+      status.hidden=false;status.className='status'+(type==='error'?' status-error':type==='success'?' status-success':'');status.textContent=message;
+      setProjectStatus(message,type);
+    }
     async function saveAsSVG() {
-      if(!texts.length&&!icons.length){setProjectStatus('Adicione um elemento antes de exportar.','error');return;}
-      setProjectStatus('Gerando SVG...', 'neutral');
-      const btn=document.getElementById('saveSvgBtn');btn.disabled=true;
+      const btn=document.getElementById('saveSvgBtn'), link=document.getElementById('svgDownloadLink');
+      if(btn.disabled) return;
+      if(!texts.length&&!icons.length){svgExportMessage('Adicione um elemento antes de exportar.','error');return;}
+      btn.disabled=true;btn.textContent='Gerando SVG…';link.hidden=true;link.style.display='none';
+      if(lastSvgDownloadUrl){URL.revokeObjectURL(lastSvgDownloadUrl);lastSvgDownloadUrl=null;}
+      svgExportMessage('Preparando arquivo vetorial…');
+      const textSnapshot=texts.map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),name=exportName()+'.svg';
       try {
-        await loadAllFonts();
-        const textParts=await Promise.all(texts.map(t=>buildTextSvg({...t})));
-        const iconParts=await Promise.all(icons.map(i=>buildIconSvg({...i})));
-        if(iconParts.some(part=>!part)||textParts.some(part=>!part))throw Error('Um elemento não pôde ser convertido. Confira os ícones e a conexão.');
-        const svg=`<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${DESIGN_WIDTH_MM}mm" height="${DESIGN_HEIGHT_MM}mm" viewBox="0 0 ${BASE_WIDTH} ${BASE_HEIGHT}">${textParts.join('')}${iconParts.join('')}</svg>`;
-        const svgMode=downloadBlob(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),exportName()+'.svg');
-        const svgEditable=/<text\b/.test(svg);
-        const baseMessage=svgEditable?'SVG exportado com texto editável (fonte necessária no destino).':'SVG exportado em curvas. Confira a escala no programa de gravação.';
-        setProjectStatus(svgMode==='fallback'?baseMessage+' Se o download não iniciar automaticamente, o arquivo foi aberto em nova aba para salvar manualmente.':baseMessage,svgEditable?'neutral':'success',!svgEditable);
-      } catch(e){setProjectStatus('Falha ao exportar SVG: '+e.message,'error');} finally {btn.disabled=false;}
+        await withDeadline(loadAllFonts(),3500);
+        const parts=[];
+        // Processar um elemento por vez evita excesso de memória no celular.
+        for(const [items,build,label] of [[textSnapshot,buildTextSvg,'Texto'],[iconSnapshot,buildIconSvg,'Ícone']]) {
+          for(const item of items) {
+            const name=item.text||item.name||item.char||'sem nome';
+            try {
+              const part=await build(item);
+              if(!part) throw Error('Sem contorno visível. Confira este elemento.');
+              parts.push(part);
+            } catch(e) {throw Error(`${label} “${name}”: ${e.message||'não convertido'}`);}
+          }
+        }
+        const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${DESIGN_WIDTH_MM}mm" height="${DESIGN_HEIGHT_MM}mm" viewBox="0 0 ${BASE_WIDTH} ${BASE_HEIGHT}">${parts.join('')}</svg>`;
+        const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+        if(doc.querySelector('parsererror')) throw Error('O arquivo contém um SVG inválido. Confira os ícones importados.');
+        if(!doc.querySelector('path,rect,circle,ellipse,line,polygon,polyline,text,use')) throw Error('Não há elementos visíveis para exportar.');
+        lastSvgDownloadUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+        link.href=lastSvgDownloadUrl;link.download=name;link.hidden=false;link.style.display='block';link.textContent='Baixar '+name;
+        const editable=/<text\b/.test(svg);
+        svgExportMessage((editable?'SVG pronto (contém texto editável).':'SVG vetorial pronto.')+' Se o download não iniciar, toque no link abaixo.', 'success');
+        // O link continua disponível para um toque direto em navegadores que bloqueiam downloads assíncronos.
+        try{link.click();}catch(e){console.warn('Use o link de download.',e);}
+      } catch(e){svgExportMessage('Falha ao exportar SVG: '+e.message,'error');}
+      finally {btn.disabled=false;btn.textContent='Vetor SVG';}
     }
 
     function sanitizeFileBaseName(value){
