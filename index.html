@@ -13,6 +13,14 @@
     @font-face { font-family: 'News701 BT'; src: local('News701 BT'); }
     @font-face { font-family: 'Bodoni Becker'; src: local('Bodoni Becker'); }
 
+    @font-face { font-family: 'Adobe Devanagari'; src: local('Adobe Devanagari'), local('Adobe Devanagari Regular'), local('AdobeDevanagari-Regular'), url('fonts/ADOBEDEVANAGARI-REGULAR%281%29.OTF') format('opentype'), url('fonts/adobe-devanagari.woff2') format('woff2'), url('fonts/adobe-devanagari.otf') format('opentype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Adobe Devanagari Bold'; src: local('Adobe Devanagari Bold'), local('AdobeDevanagari-Bold'), url('fonts/ADOBEDEVANAGARI-BOLD%281%29.OTF') format('opentype'), url('fonts/adobe-devanagari-bold.woff2') format('woff2'), url('fonts/adobe-devanagari-bold.otf') format('opentype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Arial Rounded MT Bold'; src: local('Arial Rounded MT Bold'), local('ArialRoundedMTBold'), url('fonts/ARLRDBD.TTF') format('truetype'), url('fonts/arial-rounded-mt-bold.woff2') format('woff2'), url('fonts/arial-rounded-mt-bold.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'AGBengaly'; src: local('AGBengaly Bold'), local('AGBengaly-Bold'), url('fonts/AGBENGALY%20BOLD%20FONT.TTF') format('truetype'), url('fonts/agbengaly.woff2') format('woff2'), url('fonts/agbengaly.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Birds Of Paradise'; src: local('Birds of Paradise - Personal use Only'), local('BirdsofParadise-PersonaluseOnly'), local('Birds of Paradise  Personal use'), url('fonts/BIRDS%20OF%20PARADISE%20%C2%A9%20PERSONAL%20USE%20ONLY.TTF') format('truetype'), url('fonts/birds-of-paradise.woff2') format('woff2'), url('fonts/birds-of-paradise.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Script MJ Bold'; src: local('Script MT Bold'), local('ScriptMTBold'), url('fonts/SCRIPTBL.TTF') format('truetype'), url('fonts/script-mj-bold.woff2') format('woff2'), url('fonts/script-mj-bold.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Amarillo'; src: local('Amarillo'), local('Amarillo Regular'), url('fonts/AMARILLO.TTF') format('truetype'), url('fonts/amarillo.woff2') format('woff2'), url('fonts/amarillo.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+
     :root {
       --panel-width: 282px;
       --canvas-display-width: 600px;
@@ -466,6 +474,16 @@
       .icon-list .safe-range-toggle {background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;margin:0;padding:5px 3px;}
       .icon-list .safe-range.is-active .safe-range-toggle {background:#2563eb;color:white;border-color:#2563eb;}
     }
+    .font-extra {font-size:.78rem;margin:0 0 12px;color:#475569;line-height:1.4;}
+    .font-extra[hidden] {display:none;}
+    .font-extra input {margin:5px 0;max-width:100%;font-size:.8rem;}
+    .font-extra .font-unavailable {color:#b45309;}
+    .icon-size-value {font-weight:normal;float:right;color:#475569;}
+    @media (min-width:681px) and (pointer:fine) {
+      .safe-range.precision-range .safe-range-track {position:relative;display:flex;align-items:center;min-height:25px;}
+      .safe-range.precision-range .safe-range-track > input[type=range] {pointer-events:none;}
+      .safe-range.precision-range.desktop-precision .safe-range-hit {display:block;position:absolute;inset:0;cursor:ew-resize;touch-action:none;}
+    }
   </style>
 </head>
 <body>
@@ -517,8 +535,11 @@
         <option value="Alex Brush">Alex Brush</option>
         <option value="Courgette">Courgette</option>
         <option value="Cookie">Cookie</option>
+        <option value="Birds Of Paradise">Birds of Paradise</option>
+        <option value="Script MJ Bold">Script MT Bold</option>
+        <option value="Amarillo">Amarillo</option>
       </optgroup>
-      <optgroup label="Formais">
+        <optgroup label="Formais">
         <option value="Monotype Corsiva">Monotype Corsiva</option>
         <option value="Cooper Black">Cooper Black</option>
         <option value="Comic Sans MS">Comic Sans MS</option>
@@ -529,14 +550,24 @@
         <option value="Lora">Lora</option>
         <option value="Merriweather">Merriweather</option>
         <option value="Open Sans">Open Sans</option>
+        <option value="Adobe Devanagari">Adobe Devanagari Regular</option>
+        <option value="Adobe Devanagari Bold">Adobe Devanagari Bold</option>
+        <option value="Arial Rounded MT Bold">Arial Rounded MT Bold</option>
+        <option value="AGBengaly">AGBengaly Bold</option>
       </optgroup>
     </select>
 
+    <div id="extraFontPanel" class="font-extra" hidden>
+      <div id="extraFontStatus" role="status" aria-live="polite"></div>
+      <label for="extraFontUpload" style="font-size:.8rem;color:#475569;margin-top:6px;">Carregar arquivo da fonte (.ttf, .otf, .woff2)</label>
+      <input type="file" id="extraFontUpload" accept=".ttf,.otf,.woff,.woff2" />
+      <div>O arquivo carregado fica disponível até fechar ou recarregar a página. Para uso permanente, instale a fonte ou publique o arquivo autorizado na pasta <code>fonts/</code>.</div>
+    </div>
     <p id="realSizeText" class="hint" title="Dimensões aproximadas da área de tinta, sem considerar a rotação global.">Altura: 0,0 mm x Largura: 0,0 mm</p>
 
     <p class="touch-range-hint">Para evitar alterações ao rolar, toque em <strong>Ajustar</strong> na barra desejada e deslize na horizontal. As demais ficam protegidas.</p>
     <label for="sizeInput">Tamanho do Texto (mm)</label>
-    <input type="range" id="sizeInput" min="1" max="150" step="0.1" value="10" />
+    <input type="range" id="sizeInput" min="1" max="120" step="0.1" value="10" />
 
     <label for="angleInput">Ângulo (°)</label>
     <input type="range" id="angleInput" min="-180" max="180" step="1" value="0" list="angleTicks" />
@@ -555,7 +586,7 @@
     <input type="range" id="widthInput" min="1" max="200" step="1" value="100" />
 
     <label for="outlineInput">Contorno (mm)</label>
-    <input type="range" id="outlineInput" min="0" max="10" step="0.1" value="0" />
+    <input type="range" id="outlineInput" min="0" max="0.8" step="0.05" value="0" />
 
     <label for="curveDirection">Curvatura</label>
     <select id="curveDirection">
@@ -985,11 +1016,89 @@
       scheduleProjectSave();
     }
 
+    const EXTRA_FONTS = new Map([["Adobe Devanagari", "adobe-devanagari"], ["Adobe Devanagari Bold", "adobe-devanagari-bold"], ["Arial Rounded MT Bold", "arial-rounded-mt-bold"], ["AGBengaly", "agbengaly"], ["Birds Of Paradise", "birds-of-paradise"], ["Script MJ Bold", "script-mj-bold"], ["Amarillo", "amarillo"]]);
+    const EXTRA_FONT_FILES = {"Adobe Devanagari": "ADOBEDEVANAGARI-REGULAR(1).OTF", "Adobe Devanagari Bold": "ADOBEDEVANAGARI-BOLD(1).OTF", "Arial Rounded MT Bold": "ARLRDBD.TTF", "AGBengaly": "AGBENGALY BOLD FONT.TTF", "Birds Of Paradise": "BIRDS OF PARADISE © PERSONAL USE ONLY.TTF", "Script MJ Bold": "SCRIPTBL.TTF", "Amarillo": "AMARILLO.TTF"};
+    const importedFonts = new Map(), fontAvailability = new Map();
     const fontJobs = new Map();
+    function fontFamilyFor(font) { return importedFonts.get(font)?.family || font; }
+    function updateExtraFontStatus() {
+      const name=document.getElementById('fontSelect').value;
+      const panel=document.getElementById('extraFontPanel'), status=document.getElementById('extraFontStatus');
+      panel.hidden=!EXTRA_FONTS.has(name);
+      if(panel.hidden)return;
+      const available=fontAvailability.get(name);
+      const displayName=document.getElementById('fontSelect').selectedOptions[0]?.textContent || name;
+      status.classList.toggle('font-unavailable',available===false);
+      status.textContent=available===true?'Fonte disponível: '+displayName:available===false?'Fonte não encontrada. A prévia usa Arial; carregue o arquivo original para exportar com fidelidade. Arquivo para hospedagem (se autorizado): fonts/'+EXTRA_FONT_FILES[name]+'.':'Verificando disponibilidade da fonte…';
+    }
+    async function ensureExtraFonts(items) {
+      const names=[...new Set(items.map(t=>t.font).filter(f=>EXTRA_FONTS.has(f)))];
+      await Promise.all(names.map(f=>withDeadline(loadFont(f,100),5000)));
+      const missing=names.filter(f=>fontAvailability.get(f)!==true);
+      if(missing.length)throw Error('Carregue a fonte original antes de exportar: '+missing.map(f=>[...document.getElementById('fontSelect').options].find(o=>o.value===f)?.textContent||f).join(', ')+'.');
+    }
+    // Alguns TTF antigos têm índices de busca incorretos; o navegador os rejeita.
+    // Corrige apenas metadados estruturais, sem modificar os glifos ou o arquivo original.
+    function repairLegacyAGFont(buffer) {
+      const copy=buffer.slice(0), v=new DataView(copy);
+      if(v.byteLength<12||v.getUint32(0)!==0x00010000)return buffer;
+      const count=v.getUint16(4);
+      if(!count||12+count*16>v.byteLength)return buffer;
+      const power=2**Math.floor(Math.log2(count));
+      v.setUint16(6,power*16);v.setUint16(8,Math.log2(power));v.setUint16(10,count*16-power*16);
+      const records=[];let head=null;
+      for(let i=0;i<count;i++){
+        const r=12+i*16,tag=v.getUint32(r),off=v.getUint32(r+8),len=v.getUint32(r+12);
+        if(off+len>v.byteLength)return buffer;
+        records.push({r,off,len});
+        if(tag===0x68656164&&len>=12)head=off;
+        if(tag!==0x636d6170||len<4)continue;
+        const n=v.getUint16(off+2);
+        if(4+n*8>len)return buffer;
+        for(let j=0;j<n;j++){
+          const sub=off+v.getUint32(off+4+j*8+4);
+          if(sub+14>off+len||v.getUint16(sub)!==4)continue;
+          const segments=v.getUint16(sub+6)/2;
+          if(!Number.isInteger(segments)||segments<1)continue;
+          const p=2**Math.floor(Math.log2(segments));
+          v.setUint16(sub+8,p*2);v.setUint16(sub+10,Math.log2(p));v.setUint16(sub+12,segments*2-p*2);
+        }
+      }
+      function sum(off,len){let total=0;for(let i=0;i<len;i+=4){let w=0;for(let j=0;j<4;j++)w=(w<<8)|(i+j<len?v.getUint8(off+i+j):0);total=(total+(w>>>0))>>>0;}return total;}
+      if(head!==null)v.setUint32(head+8,0);
+      for(const {r,off,len} of records)v.setUint32(r+4,sum(off,len));
+      if(head!==null)v.setUint32(head+8,(0xB1B0AFBA-sum(0,v.byteLength))>>>0);
+      return copy;
+    }
+    async function installExtraFont(name,buffer){
+      const family='LaserImport_'+EXTRA_FONTS.get(name)+'_'+Date.now();
+      const face=new FontFace(family,name==='AGBengaly'?repairLegacyAGFont(buffer):buffer);
+      await face.load();document.fonts.add(face);
+      const previous=importedFonts.get(name);if(previous)document.fonts.delete(previous);
+      importedFonts.set(name,face);fontAvailability.set(name,true);
+      return face;
+    }
+    async function loadHostedAGFont(){
+      if(importedFonts.has('AGBengaly'))return true;
+      for(const file of [EXTRA_FONT_FILES.AGBengaly,'agbengaly.ttf']){
+        try{
+          const response=await fetch('fonts/'+encodeURIComponent(file),{cache:'default'});
+          if(!response.ok)continue;
+          const buffer=await response.arrayBuffer();
+          if(importedFonts.has('AGBengaly'))return true;
+          await installExtraFont('AGBengaly',buffer);return true;
+        }catch(e){}
+      }
+      return false;
+    }
     async function loadFont(font, sizePx) {
       if (!document.fonts) return;
       if (!fontJobs.has(font)) {
-        const job = document.fonts.load(`100px "${font}"`, 'AaÁéç0123456789').then(()=>{ queueMicrotask(()=>drawCanvas()); }).catch(()=>{ /* fallback local; sem repetição a cada desenho */ });
+        const family=fontFamilyFor(font);
+        const job = document.fonts.load(`100px "${family}"`, 'AaÁéç0123456789').then(async faces=>{
+          if(EXTRA_FONTS.has(font)&&!importedFonts.has(font)){const ok=faces.some(f=>f.status==='loaded');fontAvailability.set(font,ok);if(!ok&&font==='AGBengaly')await withDeadline(loadHostedAGFont(),4000,false);}
+          queueMicrotask(()=>drawCanvas());
+        }).catch(async()=>{if(EXTRA_FONTS.has(font)&&!importedFonts.has(font)){fontAvailability.set(font,false);if(font==='AGBengaly')await withDeadline(loadHostedAGFont(),4000,false);}queueMicrotask(()=>drawCanvas());});
         fontJobs.set(font,job);
       }
       await fontJobs.get(font);
@@ -1143,7 +1252,7 @@
     function computeTextBounds(state, measureCtx = ctx) {
       const sizePx = mmToPx(state.sizeMM), stroke = mmToPx(state.outlineMM) / 2;
       measureCtx.save();
-      measureCtx.font = `${sizePx}px "${state.font}", Arial, sans-serif`;
+      measureCtx.font = `${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
       measureCtx.textAlign = 'center'; measureCtx.textBaseline = 'middle';
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       function include(text, x, y, rotation) {
@@ -1175,10 +1284,12 @@
       targetCtx.save();
       targetCtx.translate(state.centerX, state.centerY);
       targetCtx.rotate((state.angleDeg * Math.PI) / 180);
-      targetCtx.font = `${sizePx}px "${state.font}", Arial, sans-serif`;
+      targetCtx.font = `${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
       targetCtx.textAlign = 'center';
       targetCtx.textBaseline = 'middle';
       targetCtx.lineWidth = outlinePx;
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineCap = 'round';
       targetCtx.strokeStyle = '#000';
       targetCtx.fillStyle = '#000';
 
@@ -1349,7 +1460,9 @@
       const hasDraft = showSelection && draftReadyToAdd && draft.text && !selectedItem;
       if (hasDraft) {
         targetCtx.save(); targetCtx.globalAlpha = 0.45;
-        renderText(targetCtx, { ...draft, centerX: BASE_WIDTH / 2, centerY: BASE_HEIGHT / 2 }, false);
+        const preview={...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};
+        constrainText(preview);
+        renderText(targetCtx,preview,false);
         targetCtx.restore();
       }
 
@@ -1378,6 +1491,63 @@
       return {left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))};
     }
 
+    // Limites físicos da composição, inclusive rotação, curvatura e contorno.
+    const FIT_MARGIN=2, MAX_TEXT_SIZE=120, MAX_OUTLINE=0.8, MAX_ICON_SIZE=220;
+    function clampOutline(t) {
+      const max=Math.floor((Math.min(MAX_OUTLINE,t.sizeMM*0.08)+1e-9)*20)/20;
+      t.outlineMM=Math.max(0,Math.min(max,Number(t.outlineMM)||0));
+    }
+    function constrainText(t) {
+      const before=[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY].join('|');
+      t.sizeMM=Math.max(1,Math.min(MAX_TEXT_SIZE,Number(t.sizeMM)||10));
+      clampOutline(t);
+      const w=BASE_WIDTH-2*FIT_MARGIN,h=BASE_HEIGHT-2*FIT_MARGIN;
+      for(let i=0;i<12;i++) {
+        const b=worldTextBounds(t), factor=Math.min(1,w/Math.max(1,b.right-b.left),h/Math.max(1,b.bottom-b.top));
+        if(factor>=1-1e-8)break;
+        if(t.sizeMM>1) t.sizeMM=Math.max(1,Math.floor(t.sizeMM*factor*10)/10);
+        else {
+          t.widthScale=Math.max(.01,Math.floor(t.widthScale*factor*100)/100);
+          t.heightScale=Math.max(.01,Math.floor(t.heightScale*factor*100)/100);
+        }
+        clampOutline(t);
+      }
+      const b=worldTextBounds(t);
+      if(b.left<FIT_MARGIN)t.centerX+=FIT_MARGIN-b.left;
+      else if(b.right>BASE_WIDTH-FIT_MARGIN)t.centerX-=b.right-(BASE_WIDTH-FIT_MARGIN);
+      if(b.top<FIT_MARGIN)t.centerY+=FIT_MARGIN-b.top;
+      else if(b.bottom>BASE_HEIGHT-FIT_MARGIN)t.centerY-=b.bottom-(BASE_HEIGHT-FIT_MARGIN);
+      return before!==[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY].join('|');
+    }
+    function iconWorldBounds(icon) {
+      const d=getIconDimensions(icon), b=icon.loaded&&icon.img?{minX:-d.width/2,maxX:d.width/2,minY:-d.height/2,maxY:d.height/2}:getIconBounds(icon);
+      const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,icon.x+d.width/2,icon.y+d.height/2,icon.angle||0));
+      return {left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))};
+    }
+    function constrainIcon(icon) {
+      const before=[icon.size,icon.x,icon.y].join('|');
+      const oldSize=icon.size;
+      icon.size=Math.max(10,Math.min(MAX_ICON_SIZE,Number(icon.size)||64));
+      let b=iconWorldBounds(icon);
+      const factor=Math.min(1,(BASE_WIDTH-2*FIT_MARGIN)/Math.max(1,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(1,b.bottom-b.top));
+      if(factor<1)icon.size=Math.max(10,Math.floor(icon.size*factor));
+      if(icon.size!==oldSize){invalidateIconCaches(icon);b=iconWorldBounds(icon);}
+      if(b.left<FIT_MARGIN)icon.x+=FIT_MARGIN-b.left;
+      else if(b.right>BASE_WIDTH-FIT_MARGIN)icon.x-=b.right-(BASE_WIDTH-FIT_MARGIN);
+      if(b.top<FIT_MARGIN)icon.y+=FIT_MARGIN-b.top;
+      else if(b.bottom>BASE_HEIGHT-FIT_MARGIN)icon.y-=b.bottom-(BASE_HEIGHT-FIT_MARGIN);
+      return before!==[icon.size,icon.x,icon.y].join('|');
+    }
+    function constrainScene() {
+      let changed=false;
+      for(const t of texts) if(constrainText(t)) {
+        changed=true;
+        if(getSelectedText()===t)applyTextToControls(t);
+      }
+      for(const icon of icons)if(constrainIcon(icon))changed=true;
+      if(changed)scheduleProjectSave();
+    }
+
     function selectItem(itemType, id) {
       selectedItem = id == null ? null : { type: itemType, id };
       if (itemType === 'text' && id != null) {
@@ -1396,6 +1566,7 @@
       pushHistory();
       const draft = {...getControlState(), text:val};
       const t = { ...draft, id:nextTextId++, centerX:BASE_WIDTH / 2, centerY:BASE_HEIGHT / 2 };
+      constrainText(t);
       texts.push(t);
       input.value = '';
       selectItem('text',t.id);
@@ -1475,6 +1646,7 @@
       selected.curve = s.curve;
       selected.curveDir = s.curveDir;
       selected.curveSpread = s.curveSpread;
+      if(constrainText(selected))applyTextToControls(selected);
     }
 
     async function createSvgIconObject(svgText, label, x = 100, y = 100, size = 64) {
@@ -1599,8 +1771,8 @@
 
         wrapper.innerHTML = `
           <div style="font-size:18px; margin-bottom:6px; color:#111;"></div>
-          <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Tamanho</label>
-          <input type="range" class="icon-size-slider" min="10" max="220" value="${Math.round(icon.size)}" data-size="${index}">
+          <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Tamanho <span class="icon-size-value" data-icon-size-value="${index}">${pxToMm(icon.size).toFixed(1).replace('.',',')} mm</span></label>
+          <input type="range" class="icon-size-slider" min="10" max="220" step="1" value="${Math.round(icon.size)}" data-size="${index}">
           <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Rotação</label>
           <input type="range" class="icon-rotate-slider" min="-180" max="180" value="${Math.round(icon.angle || 0)}" data-rotate="${index}">
           <div class="icon-row">
@@ -1647,8 +1819,12 @@
           const icon = icons[i];
           if (!icon) return;
           selectItem('icon', icon.id);
-          icon.size = parseInt(e.target.value, 10);
+          icon.size = Number(e.target.value);
           invalidateIconCaches(icon);
+          constrainIcon(icon);
+          e.target.value=String(icon.size);
+          const readout=iconList.querySelector(`[data-icon-size-value="${i}"]`);
+          if(readout)readout.textContent=pxToMm(icon.size).toFixed(1).replace('.',',')+' mm';
           await drawCanvas();
         });
         slider.addEventListener('change', () => endLiveEditSession());
@@ -1712,7 +1888,7 @@
       texts.forEach(t => jobs.push(loadFont(t.font, mmToPx(t.sizeMM))));
       const selected = getSelectedText();
       const controls = getControlState();
-      if (!selected && controls.text) jobs.push(loadFont(controls.font, mmToPx(controls.sizeMM)));
+      if (!selected && (controls.text || EXTRA_FONTS.has(controls.font))) jobs.push(loadFont(controls.font, mmToPx(controls.sizeMM)));
       await Promise.all(jobs);
     }
 
@@ -1733,9 +1909,12 @@
     }
     async function drawCanvas() {
       loadAllFonts();
+      constrainScene();
+      updateExtraFontStatus();
       renderScene(ctx,true); drawResizeHandles(ctx);
       const selected=getSelectedText(); const draft=getControlState();
-      const measureState=selected || (!selectedItem&&draft.text?draft:null);
+      const measureState=selected || (!selectedItem&&draft.text?{...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2}:null);
+      if(measureState&&!selected)constrainText(measureState);
       const bounds=measureState?computeTextBounds(measureState):{widthMm:0,heightMm:0};
       const format=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
       document.getElementById('realSizeText').textContent=`Altura: ${format(bounds.heightMm)} mm × Largura: ${format(bounds.widthMm)} mm`;
@@ -1988,7 +2167,9 @@
     async function saveAsPNG(whiteBackground = true) {
       if(!texts.length&&!icons.length){setProjectStatus('Adicione um elemento antes de exportar.','error');return;}
       try {
-        await loadAllFonts();
+        await withDeadline(loadAllFonts(),5000);
+        await ensureExtraFonts(texts);
+        constrainScene();
         const scale=Number(document.getElementById('pngQuality').value)||2;
         const tempCanvas=document.createElement('canvas');tempCanvas.width=BASE_WIDTH*scale;tempCanvas.height=BASE_HEIGHT*scale;
         const c=tempCanvas.getContext('2d');c.scale(scale,scale);renderScene(c,false);
@@ -2215,14 +2396,14 @@
 
       try {
       if (font && [...state.text].every(ch=>/\s/.test(ch)||font.charToGlyphIndex(ch)!==0)) {
-        const commonAttrs = `fill="#000"${outlinePx > 0 ? ` stroke="#000" stroke-width="${svgNumber(outlinePx)}" paint-order="stroke fill"` : ''}`;
+        const commonAttrs = `fill="#000"${outlinePx > 0 ? ` stroke="#000" stroke-width="${svgNumber(outlinePx)}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"` : ''}`;
 
         if (state.curve > 0 && state.curveDir !== 'none') {
           const tempCanvas = document.createElement('canvas');
           tempCanvas.width = 10;
           tempCanvas.height = 10;
           const tempCtx = tempCanvas.getContext('2d');
-          tempCtx.font = `${sizePx}px "${state.font}", Arial, sans-serif`;
+          tempCtx.font = `${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
           const glyphs = buildCurvedGlyphs(state.text, tempCtx, state.widthScale, state.heightScale, mmToPx(state.curve), state.curveDir, state.curveSpread);
           const parts = glyphs.map(g => {
             const d = buildPathFromFont(font, g.char, sizePx);
@@ -2246,14 +2427,14 @@
       if (traced) return traced;
 
       const baseAttrs = `font-family="${escapeXml(state.font)}" font-size="${sizePx}" fill="#000" text-anchor="middle" dominant-baseline="middle"`;
-      const strokeAttrs = outlinePx > 0 ? ` stroke="#000" stroke-width="${outlinePx}" paint-order="stroke fill"` : '';
+      const strokeAttrs = outlinePx > 0 ? ` stroke="#000" stroke-width="${outlinePx}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"` : '';
 
       if (state.curve > 0 && state.curveDir !== 'none') {
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = 10;
         tempCanvas.height = 10;
         const tempCtx = tempCanvas.getContext('2d');
-        tempCtx.font = `${sizePx}px "${state.font}", Arial, sans-serif`;
+        tempCtx.font = `${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
         const glyphs = buildCurvedGlyphs(state.text, tempCtx, state.widthScale, state.heightScale, mmToPx(state.curve), state.curveDir, state.curveSpread);
         return `<g transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate}">` +
           glyphs.map(g => {
@@ -2318,6 +2499,8 @@
       const textSnapshot=texts.filter(t=>hasTextContent(t.text)).map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),name=exportName()+'.svg';
       try {
         await withDeadline(loadAllFonts(),3500);
+        await ensureExtraFonts(textSnapshot);
+        textSnapshot.forEach(constrainText);iconSnapshot.forEach(constrainIcon);
         const parts=[];
         // Processar um elemento por vez evita excesso de memória no celular.
         for(const [items,build,label] of [[textSnapshot,buildTextSvg,'Texto'],[iconSnapshot,buildIconSvg,'Ícone']]) {
@@ -2422,7 +2605,7 @@
       const num=(v,d,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):d;
       const fonts=new Set([...document.getElementById('fontSelect').options].map(o=>o.value));
       const ids=new Set();const idFor=(v,i)=>{let id=Number(v);if(!Number.isSafeInteger(id)||id<1||ids.has(id)){id=i+1;while(ids.has(id))id++;}ids.add(id);return id;};
-      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,150),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,10),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
+      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,120),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
       ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),name:String(i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
       const sel=data.selectedItem;const selectedItem=sel&&((sel.type==='text'&&texts.some(t=>t.id===sel.id))||(sel.type==='icon'&&icons.some(i=>i.id===sel.id)))?{type:sel.type,id:sel.id}:null;
       return {texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
@@ -2445,7 +2628,7 @@
       ['angleInput', 0, 4],
       ['heightInput', 100, 4],
       ['widthInput', 100, 4],
-      ['outlineInput', 0, 0.25],
+      ['outlineInput', 0, 0.05],
       ['curveInput', 0, 4],
       ['curveSpreadInput', 100, 4]
     ].forEach(([id, value, snap]) => bindRangeDefaults(document.getElementById(id), value, snap));
@@ -2470,6 +2653,17 @@
     liveEditControls.forEach(el=>{
       el.addEventListener('input',()=>{if(getSelectedText()){beginLiveEditSession();syncSelectedFromControls();scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
       el.addEventListener('blur',endLiveEditSession);el.addEventListener('change',endLiveEditSession);el.addEventListener('pointerup',()=>{if(el.type==='range')endLiveEditSession();});
+    });
+    document.getElementById('fontSelect').addEventListener('change',e=>{loadFont(e.target.value,100);updateExtraFontStatus();});
+    document.getElementById('extraFontUpload').addEventListener('change',async e=>{
+      const file=e.target.files[0],name=document.getElementById('fontSelect').value;
+      if(!file||!EXTRA_FONTS.has(name))return;
+      try {
+        if(file.size>20*1024*1024)throw Error('Arquivo de fonte acima de 20 MB.');
+        await installExtraFont(name,await file.arrayBuffer());fontJobs.delete(name);
+        drawCanvas();setProjectStatus('Fonte carregada: '+name+'.','success',true);
+      }catch(err){setProjectStatus('Não foi possível carregar a fonte: '+err.message,'error');}
+      finally{e.target.value='';}
     });
     function editTextContent(t) {
       if (!t) return;
@@ -2519,7 +2713,10 @@
     }
     function protectRange(range, name) {
       if (range.closest('.safe-range')) return;
+      const precision=range.id==='sizeInput'||range.id==='outlineInput'||range.hasAttribute('data-size');
       const shell = document.createElement('div'); shell.className = 'safe-range';
+      if(precision)shell.classList.add('precision-range');
+      shell.classList.toggle('desktop-precision',precision&&!touchRangeMode.matches);
       const track = document.createElement('div'); track.className = 'safe-range-track';
       const hit = document.createElement('div'); hit.className = 'safe-range-hit'; hit.setAttribute('aria-hidden','true');
       const button = document.createElement('button'); button.type = 'button'; button.className = 'safe-range-toggle';
@@ -2538,24 +2735,30 @@
       hit.addEventListener('click', e => e.stopPropagation());
       hit.addEventListener('pointerdown', e => {
         e.stopPropagation();
-        if (activeSafeRange !== shell || !e.isPrimary || e.button !== 0) return;
+        if ((touchRangeMode.matches?activeSafeRange!==shell:!precision) || !e.isPrimary || e.button !== 0) return;
+        if(!touchRangeMode.matches)e.preventDefault();
         gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,value:Number(range.value),started:false};
         try { hit.setPointerCapture(e.pointerId); } catch (_) {}
       });
       hit.addEventListener('pointermove', e => {
-        if (!gesture || e.pointerId !== gesture.id || activeSafeRange !== shell) return;
+        if (!gesture || e.pointerId !== gesture.id || (touchRangeMode.matches&&activeSafeRange !== shell)) return;
         const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
         if (!gesture.started) {
-          if (Math.abs(dy)>9 && Math.abs(dy)>=Math.abs(dx)) {gesture=null;lockSafeRange();return;}
-          if (Math.abs(dx)<9 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+          if (touchRangeMode.matches&&Math.abs(dy)>9 && Math.abs(dy)>=Math.abs(dx)) {gesture=null;lockSafeRange();return;}
+          if (Math.abs(dx)<(touchRangeMode.matches?9:2) || (touchRangeMode.matches&&Math.abs(dx)<Math.abs(dy)*1.35)) return;
           gesture.started=true;
           range.dispatchEvent(new Event('pointerdown'));
         }
         const min=Number(range.min),max=Number(range.max),step=Number(range.step)||1;
-        const raw=gesture.value+dx*(max-min)/Math.max(1,track.clientWidth-16);
+        const gain=range.id==='outlineInput'?0.5:precision?0.28:1;
+        const raw=gesture.value+dx*(max-min)*gain/Math.max(1,track.clientWidth-16);
         const next=Math.min(max,Math.max(min,min+Math.round((raw-min)/step)*step));
         const before=range.value; range.value=String(Number(next.toFixed(8)));
-        if (before!==range.value) range.dispatchEvent(new Event('input',{bubbles:true}));
+        if (before!==range.value) {
+          const requested=range.value;
+          range.dispatchEvent(new Event('input',{bubbles:true}));
+          if(gesture&&range.value!==requested){gesture.value=Number(range.value);gesture.x=e.clientX;}
+        }
       });
       function finishGesture(e) {
         if (!gesture || e.pointerId!==gesture.id) return;
@@ -2572,7 +2775,7 @@
     }
     document.addEventListener('pointerdown',e=>{if(activeSafeRange&&!activeSafeRange.contains(e.target))lockSafeRange();},true);
     document.querySelector('.controls').addEventListener('scroll',lockSafeRange,{passive:true});
-    touchRangeMode.addEventListener('change',()=>{lockSafeRange();document.querySelectorAll('.safe-range input[type=range]').forEach(r=>r.tabIndex=touchRangeMode.matches?-1:0);});
+    touchRangeMode.addEventListener('change',()=>{lockSafeRange();document.querySelectorAll('.safe-range input[type=range]').forEach(r=>r.tabIndex=touchRangeMode.matches?-1:0);document.querySelectorAll('.precision-range').forEach(s=>s.classList.toggle('desktop-precision',!touchRangeMode.matches));});
 
     const numericControls=[];
     for(const el of liveEditControls.filter(e=>e.type==='range')){
@@ -2679,7 +2882,7 @@
         dragging.text.centerY = p.y - dragging.offsetY;
       } else if (dragging.type === 'textResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
-        dragging.text.sizeMM = Math.max(1, Math.min(150, dragging.startSizeMM * ratio));
+        dragging.text.sizeMM = Math.max(1, Math.min(MAX_TEXT_SIZE, dragging.startSizeMM * ratio));
         applyTextToControls(dragging.text);
       } else if (dragging.type === 'iconResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
@@ -2822,7 +3025,7 @@
       if (dragging.type === 'textPinch' && e.touches.length === 2) {
         const distance = getTouchDistance(e.touches[0], e.touches[1]);
         const ratio = distance / Math.max(1, dragging.startDistance);
-        dragging.text.sizeMM = Math.max(1, Math.min(150, dragging.startSizeMM * ratio));
+        dragging.text.sizeMM = Math.max(1, Math.min(MAX_TEXT_SIZE, dragging.startSizeMM * ratio));
         const midpoint = getTouchMidpoint(e.touches[0], e.touches[1]);
         const p = getCanvasCoords(midpoint.x, midpoint.y);
         dragging.text.centerX = p.x - dragging.midpointOffsetX;
@@ -2843,7 +3046,7 @@
         dragging.text.centerY = p.y - dragging.offsetY;
       } else if (dragging.type === 'textResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
-        dragging.text.sizeMM = Math.max(1, Math.min(150, dragging.startSizeMM * ratio));
+        dragging.text.sizeMM = Math.max(1, Math.min(MAX_TEXT_SIZE, dragging.startSizeMM * ratio));
         applyTextToControls(dragging.text);
       } else if (dragging.type === 'iconResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
