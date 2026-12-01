@@ -636,7 +636,7 @@
       <button type="button" id="saveTransparentPngBtn">PNG · Fundo transparente</button>
     </div>
     <button type="button" id="saveSvgBtn">Vetor SVG · Curvas</button>
-    <button type="button" id="saveAiBtn" style="background:#b45309;color:white;border:0;font-weight:700;min-height:42px">Adobe Illustrator (.ai) · via script</button>
+    <button type="button" id="saveAiBtn" style="background:#b45309;color:white;border:0;font-weight:700;min-height:42px">Adobe Illustrator (.ai) · curvas</button>
     <details style="font-size:.79rem;margin-bottom:10px;color:#475569"><summary>Qualidade vetorial e formato AI</summary>O motor usa os contornos originais das fontes disponíveis em arquivo, com curvas Bézier e ligaduras. Quando não consegue acessar o arquivo da fonte, usa o desenho exibido e gera contornos aproximados, sem texto editável. A opção AI baixa um script para executar no Illustrator (Arquivo → Scripts → Outro script); o Illustrator cria o arquivo .ai nativo. O GitHub Pages não executa o Illustrator.</details>
     <div id="svgExportStatus" class="status" role="status" aria-live="polite" hidden></div>
     <a id="svgDownloadLink" hidden style="display:none;margin:0 0 12px;padding:10px;text-align:center;border:1px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold">Baixar arquivo novamente</a>
@@ -20940,24 +20940,102 @@ global.LaserFontKit=load(0);
       if(!doc.querySelector('path,rect,circle,ellipse,line,polygon,polyline,use'))throw Error('Não há elementos visíveis para exportar.');
       return {svg,report};
     }
-    function illustratorScript(svg,name){
-      // ExtendScript ES3: a execução acontece no Adobe Illustrator, não no navegador.
-      // Pequenos segmentos de string evitam os limites de literal de versões antigas.
-      const ascii=s=>JSON.stringify(s).replace(/[^\x20-\x7e]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'));
-      const chunks=[];for(let i=0;i<svg.length;i+=8000)chunks.push(ascii(svg.slice(i,i+8000)));
-      return '#target illustrator\n'+`(function(){\n`+
-      `var nome=${ascii(name)};\nvar partes=[${chunks.join(',\n')}];\n`+
-      `var sugestao=new File(Folder.desktop.fsName+"/"+nome+".ai");\nvar destino=sugestao.saveDlg("Salvar arte vetorial como Adobe Illustrator (.ai)");\nif(!destino)return;\n`+
-      `if(!/\\.ai$/i.test(destino.name))destino=new File(destino.fsName+".ai");\n`+
-      `if(destino.exists&&!confirm("Substituir o arquivo "+destino.name+"?"))return;\n`+
-      `var temp=new File(Folder.temp.fsName+"/laser_"+(new Date()).getTime()+"_"+Math.floor(Math.random()*100000)+".svg");\nvar doc=null;\n`+
-      `try{\n temp.encoding="UTF-8";if(!temp.open("w"))throw new Error("Nao foi possivel criar o SVG temporario.");\n for(var i=0;i<partes.length;i++)temp.write(partes[i]);temp.close();\n doc=app.open(temp);\n if(!doc||doc.pageItems.length===0)throw new Error("Nenhuma arte foi importada.");\n`+
-      ` while(doc.textFrames.length)doc.textFrames[0].createOutline();\n`+
-      ` if(doc.rasterItems.length||doc.placedItems.length)throw new Error("A importacao gerou imagens. Revise o SVG antes de gravar.");\n`+
-      ` var r=doc.artboards[0].artboardRect;var w=r[2]-r[0],h=r[1]-r[3];var alvo=120*72/25.4;\n`+
-      ` if(Math.abs(w-alvo)>0.1||Math.abs(h-alvo)>0.1){\n  if(w<=0||h<=0)throw new Error("Dimensoes invalidas.");\n  var group=doc.groupItems.add();var roots=[];\n  for(var j=0;j<doc.pageItems.length;j++){var item=doc.pageItems[j];if(item!==group&&item.parent.typename==="Layer")roots.push(item);}\n  if(!roots.length)throw new Error("Nao foi possivel ajustar as dimensoes da arte importada.");\n  for(var j=roots.length-1;j>=0;j--)roots[j].move(group,ElementPlacement.PLACEATBEGINNING);\n  var p=group.geometricBounds;group.resize(alvo/w*100,alvo/h*100,true,true,true,true,alvo/w*100,Transformation.TOPLEFT);\n  var q=group.geometricBounds;group.translate(r[0]+(p[0]-r[0])*alvo/w-q[0],r[1]+(p[1]-r[1])*alvo/h-q[1]);\n  doc.artboards[0].artboardRect=[r[0],r[1],r[0]+alvo,r[1]-alvo];\n }\n`+
-      ` var options=new IllustratorSaveOptions();options.pdfCompatible=true;options.compressed=true;\n doc.saveAs(destino,options);\n alert("Arquivo AI criado: "+destino.fsName);\n`+
-      `}catch(e){alert("Falha ao criar AI: "+e.message);}\nfinally{try{if(temp.opened)temp.close();temp.remove();}catch(ignore){}}\n})();\n`;
+    // AI classico (Illustrator 8): geometria em pontos PostScript, sem JSX.
+    function aiPath(d){
+      const a=String(d).match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g)||[];
+      let i=0,cmd='',p=[0,0],start=[0,0],last='',cp=null,paths=[],path=null;
+      const isCmd=v=>/^[a-zA-Z]$/.test(v||'');
+      const n=()=>{if(i>=a.length||isCmd(a[i]))throw Error('Caminho SVG incompleto.');const v=Number(a[i++]);if(!Number.isFinite(v))throw Error('Coordenada inválida.');return v;};
+      const pt=rel=>{const x=n(),y=n();return [x+(rel?p[0]:0),y+(rel?p[1]:0)];};
+      const line=q=>{path.ops.push(['L',...q]);p=q;};
+      const cubic=(q,r,s)=>{path.ops.push(['C',...q,...r,...s]);p=s;};
+      const quad=(q,r)=>{cubic([p[0]+2*(q[0]-p[0])/3,p[1]+2*(q[1]-p[1])/3],[r[0]+2*(q[0]-r[0])/3,r[1]+2*(q[1]-r[1])/3],r);};
+      function arc(rx,ry,phi,large,sweep,q){
+        rx=Math.abs(rx);ry=Math.abs(ry);if(p[0]===q[0]&&p[1]===q[1])return;if(!rx||!ry){line(q);return;}
+        const t=phi*Math.PI/180,c=Math.cos(t),s=Math.sin(t),dx=(p[0]-q[0])/2,dy=(p[1]-q[1])/2;
+        const x=c*dx+s*dy,y=-s*dx+c*dy,k=x*x/(rx*rx)+y*y/(ry*ry);if(k>1){rx*=Math.sqrt(k);ry*=Math.sqrt(k);}
+        const r2=rx*rx, t2=ry*ry,den=r2*y*y+t2*x*x;
+        const h=(large===sweep?-1:1)*Math.sqrt(Math.max(0,(r2*t2-den)/den));
+        const cxp=h*rx*y/ry,cyp=-h*ry*x/rx;
+        const cx=c*cxp-s*cyp+(p[0]+q[0])/2,cy=s*cxp+c*cyp+(p[1]+q[1])/2;
+        const u=[(x-cxp)/rx,(y-cyp)/ry],v=[(-x-cxp)/rx,(-y-cyp)/ry];
+        let theta=Math.atan2(u[1],u[0]),delta=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]);
+        if(!sweep&&delta>0)delta-=2*Math.PI;if(sweep&&delta<0)delta+=2*Math.PI;
+        const count=Math.max(1,Math.ceil(Math.abs(delta)/(Math.PI/4))),step=delta/count;
+        const pos=z=>[cx+c*rx*Math.cos(z)-s*ry*Math.sin(z),cy+s*rx*Math.cos(z)+c*ry*Math.sin(z)];
+        const der=z=>[-c*rx*Math.sin(z)-s*ry*Math.cos(z),-s*rx*Math.sin(z)+c*ry*Math.cos(z)];
+        for(let j=0;j<count;j++){const end=theta+step,b=4/3*Math.tan(step/4),v0=pos(theta),v1=pos(end),d0=der(theta),d1=der(end);cubic([v0[0]+b*d0[0],v0[1]+b*d0[1]],[v1[0]-b*d1[0],v1[1]-b*d1[1]],j===count-1?q:v1);theta=end;}
+      }
+      while(i<a.length){if(isCmd(a[i]))cmd=a[i++];if(!cmd)throw Error('Caminho SVG inválido.');const op=cmd.toUpperCase(),rel=cmd!==op;
+        if(op==='M'){p=pt(rel);start=p.slice();path={ops:[['M',...p]],closed:false};paths.push(path);cmd=rel?'l':'L';}
+        else if(!path)throw Error('Caminho sem início.');
+        else if(op==='Z'){path.closed=true;p=start.slice();cmd='';}
+        else if(op==='L')line(pt(rel));
+        else if(op==='H')line([n()+(rel?p[0]:0),p[1]]);
+        else if(op==='V')line([p[0],n()+(rel?p[1]:0)]);
+        else if(op==='C'){const q=pt(rel),r=pt(rel),s=pt(rel);cubic(q,r,s);cp=r;}
+        else if(op==='S'){const q=(last==='C'||last==='S')?[2*p[0]-cp[0],2*p[1]-cp[1]]:p.slice(),r=pt(rel),s=pt(rel);cubic(q,r,s);cp=r;}
+        else if(op==='Q'){const q=pt(rel),r=pt(rel);quad(q,r);cp=q;}
+        else if(op==='T'){const q=(last==='Q'||last==='T')?[2*p[0]-cp[0],2*p[1]-cp[1]]:p.slice(),r=pt(rel);quad(q,r);cp=q;}
+        else if(op==='A'){const rx=n(),ry=n(),phi=n(),large=n(),sweep=n(),q=pt(rel);if(![0,1].includes(large)||![0,1].includes(sweep))throw Error('Arco SVG inválido.');arc(rx,ry,phi,large,sweep,q);}
+        else throw Error('Comando SVG não suportado: '+op);
+        last=op;
+      }return paths.filter(s=>s.ops.length>1);
+    }
+    function aiShape(el){
+      const tag=el.localName,v=k=>Number(el.getAttribute(k)||0);
+      if(tag==='path')return el.getAttribute('d')||'';
+      if(tag==='line')return `M${v('x1')} ${v('y1')} L${v('x2')} ${v('y2')}`;
+      if(tag==='polygon'||tag==='polyline'){const p=(el.getAttribute('points')||'').trim();return p?'M'+p+(tag==='polygon'?'Z':''):'';}
+      if(tag==='circle'||tag==='ellipse'){const x=v('cx'),y=v('cy'),rx=tag==='circle'?v('r'):v('rx'),ry=tag==='circle'?rx:v('ry');return rx>0&&ry>0?`M${x+rx} ${y} A${rx} ${ry} 0 0 1 ${x-rx} ${y} A${rx} ${ry} 0 0 1 ${x+rx} ${y} Z`:'';}
+      if(tag==='rect'){const x=v('x'),y=v('y'),w=v('width'),h=v('height');if(w<=0||h<=0)return '';const rx=Math.min(w/2,el.hasAttribute('rx')?v('rx'):v('ry')),ry=Math.min(h/2,el.hasAttribute('ry')?v('ry'):v('rx'));return rx>0&&ry>0?`M${x+rx} ${y} H${x+w-rx} A${rx} ${ry} 0 0 1 ${x+w} ${y+ry} V${y+h-ry} A${rx} ${ry} 0 0 1 ${x+w-rx} ${y+h} H${x+rx} A${rx} ${ry} 0 0 1 ${x} ${y+h-ry} V${y+ry} A${rx} ${ry} 0 0 1 ${x+rx} ${y}Z`:`M${x} ${y} h${w} v${h} h${-w}Z`;}
+      throw Error('Elemento complexo: '+tag);
+    }
+    async function illustratorFile(svg,name,report){
+      const ns='http://www.w3.org/2000/svg',doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+      const root=document.importNode(doc.documentElement,true);root.setAttribute('width',BASE_WIDTH);root.setAttribute('height',BASE_HEIGHT);
+      const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;height:1200px;pointer-events:none;';host.append(root);document.body.append(host);
+      const unit=DESIGN_WIDTH_MM*72/25.4/BASE_WIDTH,height=DESIGN_HEIGHT_MM*72/25.4,width=DESIGN_WIDTH_MM*72/25.4;
+      const num=x=>{if(!Number.isFinite(x))throw Error('Coordenada inválida no AI.');return Number(x.toFixed(6)).toString();};
+      const output=[];
+      function emit(paths,m,style,out){
+        const point=(x,y)=>num((m.a*x+m.c*y+m.e)*unit)+' '+num(height-(m.b*x+m.d*y+m.f)*unit);
+        const fill=style.fill!=='none',stroke=style.stroke!=='none'&&parseFloat(style.strokeWidth)>0;if(!fill&&!stroke)return;
+        const sx=Math.hypot(m.a,m.b),sy=Math.hypot(m.c,m.d);
+        if(stroke&&(Math.abs(sx-sy)>1e-6*Math.max(sx,sy,1)||Math.abs(m.a*m.c+m.b*m.d)>1e-6*Math.max(sx*sy,1)||style.vectorEffect==='non-scaling-stroke'))throw Error('Traço com transformação não uniforme.');
+        if(!paths.length)return;
+        out.push((style.fillRule==='evenodd'?1:0)+' XR','0 O','0 0 0 Xa','0 0 0 XA');
+        if(stroke){const cap={butt:0,round:1,square:2},join={miter:0,round:1,bevel:2};const dash=style.strokeDasharray==='none'?[]:style.strokeDasharray.split(/[,\s]+/).filter(Boolean).map(x=>parseFloat(x)*sx*unit);out.push(num(parseFloat(style.strokeWidth)*sx*unit)+' w',(cap[style.strokeLinecap]??0)+' J',(join[style.strokeLinejoin]??0)+' j',num(parseFloat(style.strokeMiterlimit)||4)+' M','['+dash.map(num).join(' ')+'] '+num((parseFloat(style.strokeDashoffset)||0)*sx*unit)+' d');}
+        const compound=paths.length>1;if(compound)out.push('*u');
+        for(const path of paths){for(const op of path.ops){const args=[];for(let j=1;j<op.length;j+=2)args.push(point(op[j],op[j+1]));out.push(args.join(' ')+' '+({M:'m',L:'L',C:'C'}[op[0]]));}out.push(fill?(stroke?(path.closed?'b':'B'):(path.closed?'f':'F')):(path.closed?'s':'S'));}
+        if(compound)out.push('*U');
+      }
+      function walk(el,out){
+        const style=getComputedStyle(el),tag=el.localName;
+        if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)===0)return;
+        if(['title','desc','defs'].includes(tag))return;
+        if(style.clipPath!=='none'||style.maskImage&&style.maskImage!=='none'||style.filter!=='none'||Number(style.opacity)!==1||el.hasAttribute('mask')||el.hasAttribute('clip-path'))throw Error('Máscara ou recorte complexo.');
+        if(tag==='g'){for(const child of el.children)walk(child,out);return;}
+        if((style.fill!=='none'&&(style.fill!=='rgb(0, 0, 0)'||Number(style.fillOpacity)!==1))||(style.stroke!=='none'&&(style.stroke!=='rgb(0, 0, 0)'||Number(style.strokeOpacity)!==1)))throw Error('Pintura complexa.');
+        const m=el.getCTM();if(!m)throw Error('Transformação inválida.');
+        emit(aiPath(aiShape(el)),root.getCTM().inverse().multiply(m),style,out);
+      }
+      async function tracePart(el){
+        const one=root.cloneNode(false);one.setAttribute('xmlns',ns);one.append(el.cloneNode(true));
+        const xml=new XMLSerializer().serializeToString(one),url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));
+        try{const img=new Image();const ok=await withDeadline(new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=url;}),4000,false);if(!ok)throw Error('Não foi possível renderizar elemento complexo.');
+          const part=buildInternalVector({left:0,top:0,right:BASE_WIDTH,bottom:BASE_HEIGHT},c=>c.drawImage(img,0,0,BASE_WIDTH,BASE_HEIGHT));
+          if(!part||!part.includes('<path'))throw Error('Elemento complexo sem contorno visível.');
+          const g=document.createElementNS(ns,'g');g.innerHTML=part;root.append(g);try{walk(g,output);}finally{g.remove();}
+          report.approx.push('AI: elemento complexo convertido por traçado');
+        }finally{URL.revokeObjectURL(url);}
+      }
+      try{for(const el of [...root.children]){const part=[];try{walk(el,part);output.push(...part);}catch(e){await tracePart(el);}}}finally{host.remove();}
+      if(!output.length)throw Error('Nenhum caminho visível no AI.');
+      const title=String(name).replace(/[^\x20-\x7e]|[()\\]/g,'_');
+      // Operadores de AI 5–8, com prologo autonomo para leitores PostScript.
+      const prolog=`/m {moveto} bind def\n/L {lineto} bind def /l {lineto} bind def\n/C {curveto} bind def /c {curveto} bind def\n/compound false def /rule 0 def /mode 0 def\n/XR {/rule exch def} bind def\n/paint {mode 1 eq {rule 1 eq {eofill} {fill} ifelse} if mode 2 eq {stroke} if mode 3 eq {gsave stroke grestore rule 1 eq {eofill} {fill} ifelse} if newpath} bind def\n/render {/mode exch def compound not {paint} if} bind def\n/F {1 render} bind def /f {closepath F} bind def\n/S {2 render} bind def /s {closepath S} bind def\n/B {3 render} bind def /b {closepath B} bind def\n/*u {newpath /compound true def} bind def /*U {/compound false def paint} bind def\n/O {pop} bind def /Xa {setrgbcolor} bind def /XA {setrgbcolor} bind def\n/w {setlinewidth} bind def /J {setlinecap} bind def /j {setlinejoin} bind def /M {setmiterlimit} bind def /d {setdash} bind def\n/Lb {10 {pop} repeat} bind def /Ln {pop} bind def /LB {} bind def\n`;
+      return `%!PS-Adobe-3.0\n%%Creator: Adobe Illustrator 8 compatible - Simulador Laser\n%%Title: ${title}.ai\n%%BoundingBox: 0 0 ${Math.ceil(width)} ${Math.ceil(height)}\n%%HiResBoundingBox: 0 0 ${num(width)} ${num(height)}\n%%DocumentProcessColors: Black\n%AI3_ColorUsage: Black&White\n%AI3_DocumentPreview: None\n%AI3_Cropmarks:0 0 ${num(width)} ${num(height)}\n%AI3_TileBox:0 0 ${num(width)} ${num(height)}\n%AI3_TemplateBox:${num(width/2)} ${num(height/2)} ${num(width/2)} ${num(height/2)}\n%AI5_ArtSize: ${num(width)} ${num(height)}\n%AI5_NumLayers: 1\n%AI5_FileFormat 2.0\n%AI9_ColorModel: 1\n%%Pages: 1\n%%EndComments\n%%BeginProlog\n${prolog}%%EndProlog\n%%BeginSetup\n<< /PageSize [${num(width)} ${num(height)}] >> setpagedevice\n%%EndSetup\n%%Page: 1 1\n%AI5_BeginLayer\n1 1 1 1 0 0 -1 55 52 53 Lb\n(Arte laser) Ln\n${output.join('\n')}\nLB\n%AI5_EndLayer--\n%%PageTrailer\nshowpage\n%%Trailer\n%%EOF\n`;
     }
     async function exportVector(format){
       const svgBtn=document.getElementById('saveSvgBtn'),aiBtn=document.getElementById('saveAiBtn'),link=document.getElementById('svgDownloadLink');
@@ -20970,12 +21048,12 @@ global.LaserFontKit=load(0);
       const textSnapshot=texts.filter(t=>hasTextContent(t.text)).map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),base=exportName();
       try{
         const {svg,report}=await prepareVectorArtwork(textSnapshot,iconSnapshot);
-        const name=format==='ai'?base+' - gerar AI.jsx':base+'.svg';
-        const data=format==='ai'?illustratorScript(svg,base):svg;
+        const name=base+(format==='ai'?'.ai':'.svg');
+        const data=format==='ai'?await illustratorFile(svg,base,report):svg;
         lastSvgDownloadUrl=URL.createObjectURL(new Blob([data],{type:format==='ai'?'application/octet-stream':'image/svg+xml;charset=utf-8'}));
         link.href=lastSvgDownloadUrl;link.download=name;link.hidden=false;link.style.display='block';link.textContent='Baixar '+name;
         const quality=report.approx.length?' Contornos aproximados em '+report.approx.length+' elemento(s): '+report.approx.join('; ')+'.':' Todos os elementos foram exportados a partir de vetores originais.';
-        const message=format==='ai'?'Script pronto. No Illustrator: Arquivo → Scripts → Outro script; selecione o JSX e salve como '+base+'.ai.':'SVG pronto em curvas (120 × 120 mm).';
+        const message=format==='ai'?'AI pronto em curvas (formato clássico Illustrator 8, 120 × 120 mm).':'SVG pronto em curvas (120 × 120 mm).';
         svgExportMessage(message+quality+' Se o download não iniciar, use o link abaixo.',report.approx.length?'neutral':'success');
         try{link.click();}catch(e){console.warn('Use o link de download.',e);}
       }catch(e){svgExportMessage('Falha ao exportar '+(format==='ai'?'AI':'SVG')+': '+e.message,'error');}
