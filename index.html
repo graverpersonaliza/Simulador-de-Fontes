@@ -417,7 +417,6 @@
     .compact button {font-size:.76rem;padding:9px 3px;white-space:normal;line-height:1.2;}
     .toolbar-4 {grid-template-columns:repeat(2,minmax(0,1fr));}
     .subtle {font-weight:400;color:#64748b;line-height:1.35;}
-    .position-actions {margin-bottom:7px;}
     #layersPanel {border:1px solid #dbe2ea;border-radius:8px;padding:9px;margin:0 0 10px;background:white;}
     #layersPanel summary {cursor:pointer;font-size:.85rem;font-weight:700;}
     #textCount {float:right;color:#64748b;}
@@ -480,6 +479,9 @@
       .icon-list .safe-range-toggle {background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;margin:0;padding:5px 3px;}
       .icon-list .safe-range.is-active .safe-range-toggle {background:#2563eb;color:white;border-color:#2563eb;}
     }
+    .font-picker-card {background:#f5f3ff;border:2px solid #8b5cf6;border-radius:10px;padding:10px;margin:10px 0 12px;}
+    .font-picker-card label[for="fontSelect"] {font-size:1.03rem;font-weight:800;color:#5b21b6;margin:0 0 7px;}
+    .font-picker-card #fontSelect {font-size:1.03rem;font-weight:700;color:#4c1d95;border:1px solid #8b5cf6;border-radius:7px;background:#fff;min-height:44px;margin:0;padding:9px 7px;cursor:pointer;}
     .font-extra {font-size:.78rem;margin:0 0 12px;color:#475569;line-height:1.4;}
     .font-extra[hidden] {display:none;}
     .font-extra .font-unavailable {color:#b45309;}
@@ -526,10 +528,9 @@
     <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
     <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
     <details id="layersPanel" open><summary>Textos do projeto <span id="textCount">0</span></summary><div id="textLayers"></div></details>
-    <div class="toolbar compact position-actions"><button type="button" id="centerXBtn">Centro horizontal</button><button type="button" id="centerYBtn">Centro vertical</button></div>
-    <div class="toolbar compact position-actions"><button type="button" id="fitTextBtn">Ajustar à área</button><button type="button" id="resetStyleBtn">Redefinir estilo</button></div>
 
-    <label for="fontSelect">Fonte</label>
+    <div class="font-picker-card">
+    <label for="fontSelect">Escolher fonte</label>
     <select id="fontSelect">
       <optgroup label="Cursivas">
         <option value="Dancing Script">Dancing Script</option>
@@ -571,6 +572,7 @@
         <option value="Courgette">Courgette</option>
       </optgroup>
     </select>
+    </div>
 
     <div id="extraFontPanel" class="font-extra" hidden>
       <div id="extraFontStatus" role="status" aria-live="polite"></div>
@@ -651,7 +653,6 @@
     </div>
     <button type="button" id="saveSvgBtn">Vetor SVG · Curvas</button>
     <button type="button" id="saveAiBtn" style="background:#b45309;color:white;border:0;font-weight:700;min-height:42px">Adobe Illustrator (.ai) · curvas</button>
-    <details style="font-size:.79rem;margin-bottom:10px;color:#475569"><summary>Qualidade vetorial e formato AI</summary>O motor usa os contornos originais das fontes disponíveis em arquivo, com curvas Bézier e ligaduras. Quando não consegue acessar o arquivo da fonte, usa o desenho exibido e gera contornos aproximados, sem texto editável. A opção AI baixa um script para executar no Illustrator (Arquivo → Scripts → Outro script); o Illustrator cria o arquivo .ai nativo. O GitHub Pages não executa o Illustrator.</details>
     <div id="svgExportStatus" class="status" role="status" aria-live="polite" hidden></div>
     <a id="svgDownloadLink" hidden style="display:none;margin:0 0 12px;padding:10px;text-align:center;border:1px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold">Baixar arquivo novamente</a>
 
@@ -19587,8 +19588,7 @@ global.LaserFontKit=load(0);
 
     function updateSelectedInfo() {
       const selectedText = getSelectedText();
-      for (const id of ['duplicateTextBtn','centerTextBtn','deleteTextBtn','centerXBtn','centerYBtn']) document.getElementById(id).disabled = !selectedItem;
-      document.getElementById('fitTextBtn').disabled = !selectedText;
+      for (const id of ['duplicateTextBtn','centerTextBtn','deleteTextBtn']) document.getElementById(id).disabled = !selectedItem;
       document.getElementById('undoBtn').disabled = !history.length;
       document.getElementById('redoBtn').disabled = !redoStack.length;
       document.getElementById('selectAllBtn').disabled=!(texts.length||icons.length);
@@ -19607,14 +19607,41 @@ global.LaserFontKit=load(0);
       selectedInfo.textContent = 'Nenhum item selecionado';
     }
 
+    let axisSelectionKey='', axisReference=null;
+    function setAxisPercent(id, percent) {
+      const el=document.getElementById(id);
+      const value=Math.max(1,Math.round(Number(percent)||100));
+      // Extend the range only when the canvas permits more than 200%.
+      el.max=String(Math.max(200,Math.ceil(value/100)*100));
+      el.value=String(value);
+    }
+    function refreshAxisControls() {
+      const key=selectionRefs().map(r=>r.type+':'+r.id).sort().join('|');
+      const t=getSelectedText();
+      if(key!==axisSelectionKey){
+        if(!key&&axisReference){setAxisPercent('widthInput',100);setAxisPercent('heightInput',100);}
+        axisSelectionKey=key;axisReference=null;
+      }
+      if(t){
+        setAxisPercent('widthInput',t.widthScale*stretchValue(t.canvasScaleX)*100);
+        setAxisPercent('heightInput',t.heightScale*stretchValue(t.canvasScaleY)*100);
+        return;
+      }
+      if(!key)return;
+      const b=selectionBounds();if(!b)return;
+      const w=Math.max(.01,b.right-b.left),h=Math.max(.01,b.bottom-b.top);
+      if(!axisReference)axisReference={w,h};
+      setAxisPercent('widthInput',w/axisReference.w*100);
+      setAxisPercent('heightInput',h/axisReference.h*100);
+    }
     function applyTextToControls(textObj) {
       if (!textObj) return;
       suppressSync = true;
       document.getElementById('fontSelect').value = textObj.font;
       document.getElementById('sizeInput').value = textObj.sizeMM;
       document.getElementById('angleInput').value = textObj.angleDeg;
-      document.getElementById('heightInput').value = Math.round(textObj.heightScale * 100);
-      document.getElementById('widthInput').value = Math.round(textObj.widthScale * 100);
+      setAxisPercent('heightInput', textObj.heightScale * stretchValue(textObj.canvasScaleY) * 100);
+      setAxisPercent('widthInput', textObj.widthScale * stretchValue(textObj.canvasScaleX) * 100);
       document.getElementById('outlineInput').value = textObj.outlineMM;
       document.getElementById('curveInput').value = textObj.curve;
       document.getElementById('curveDirection').value = textObj.curveDir;
@@ -19629,8 +19656,8 @@ global.LaserFontKit=load(0);
       document.getElementById('fontSelect').value = 'Dancing Script';
       document.getElementById('sizeInput').value = '10';
       document.getElementById('angleInput').value = '0';
-      document.getElementById('heightInput').value = '100';
-      document.getElementById('widthInput').value = '100';
+      setAxisPercent('heightInput',100);
+      setAxisPercent('widthInput',100);
       document.getElementById('outlineInput').value = '0';
       document.getElementById('curveInput').value = '0';
       document.getElementById('curveDirection').value = 'none';
@@ -20086,21 +20113,33 @@ global.LaserFontKit=load(0);
       draftReadyToAdd = computeDraftReadyState();
     }
 
-    function syncSelectedFromControls() {
+    function syncSelectedFromControls(controlId) {
       if (suppressSync) return;
       const selected = getSelectedText();
-      if (!selected) return;
-
-      const s = getControlState();
-      selected.font = s.font;
-      selected.sizeMM = s.sizeMM;
-      selected.angleDeg = s.angleDeg;
-      selected.heightScale = s.heightScale;
-      selected.widthScale = s.widthScale;
-      selected.outlineMM = s.outlineMM;
-      selected.curve = s.curve;
-      selected.curveDir = s.curveDir;
-      selected.curveSpread = s.curveSpread;
+      const axis=controlId==='widthInput'?'X':controlId==='heightInput'?'Y':null;
+      if(!selected){
+        if(!axis||!selectedItem||!axisReference)return;
+        const b=selectionBounds();if(!b)return;
+        const current=axis==='X'?b.right-b.left:b.bottom-b.top;
+        const target=(axis==='X'?axisReference.w:axisReference.h)*Number(document.getElementById(controlId).value)/100;
+        const f=target/Math.max(.01,current);
+        const d={bounds:b,anchor:{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2},entries:resizeSnapshot(),uniform:false};
+        applyCanvasScale(d,axis==='X'?f:1,axis==='Y'?f:1);
+        return;
+      }
+      const s=getControlState();
+      if(axis){
+        const field=axis==='X'?'widthScale':'heightScale';
+        const external='canvasScale'+axis;
+        const desired=s[field];
+        // Keep the existing geometry and the world-axis scaling introduced by the handles.
+        if(Math.abs(stretchValue(selected.canvasScaleX)-1)>1e-8||Math.abs(stretchValue(selected.canvasScaleY)-1)>1e-8||desired>2){
+          selected[external]=stretchValue(desired/Math.max(.0001,selected[field]));
+        }else selected[field]=desired;
+      }else{
+        const fields={fontSelect:'font',sizeInput:'sizeMM',angleInput:'angleDeg',outlineInput:'outlineMM',curveInput:'curve',curveDirection:'curveDir',curveSpreadInput:'curveSpread'};
+        const field=fields[controlId];if(field)selected[field]=s[field];
+      }
       if(constrainText(selected))applyTextToControls(selected);
     }
 
@@ -20365,6 +20404,7 @@ global.LaserFontKit=load(0);
     async function drawCanvas() {
       loadAllFonts();
       constrainScene();
+      refreshAxisControls();
       updateExtraFontStatus();
       renderScene(ctx,true); drawResizeHandles(ctx); drawMultiSelection(ctx);
       const selected=getSelectedText(); const draft=getControlState();
@@ -21314,10 +21354,11 @@ global.LaserFontKit=load(0);
         const data=format==='ai'?await illustratorFile(svg,base,report):svg;
         lastSvgDownloadUrl=URL.createObjectURL(new Blob([data],{type:format==='ai'?'application/octet-stream':'image/svg+xml;charset=utf-8'}));
         link.href=lastSvgDownloadUrl;link.download=name;link.hidden=false;link.style.display='block';link.textContent='Baixar '+name;
-        const quality=report.approx.length?' Contornos aproximados em '+report.approx.length+' elemento(s): '+report.approx.join('; ')+'.':(report.accented?' Letras originais preservadas.':' Todos os elementos foram exportados a partir de vetores originais.');
-        const message=format==='ai'?'AI pronto em curvas (formato clássico Illustrator 8, 120 × 120 mm).':'SVG pronto em curvas (120 × 120 mm).';
-        svgExportMessage(message+quality+(report.accented?' Acentos complementares desenhados em curvas vetoriais.':'')+' Se o download não iniciar, use o link abaixo.',report.approx.length?'neutral':'success');
-        try{link.click();}catch(e){console.warn('Use o link de download.',e);}
+        const status=document.getElementById('svgExportStatus');
+        status.hidden=true;status.textContent='';
+        setProjectStatus('Salvamento automático neste navegador.');
+        if(report.approx.length)svgExportMessage('Contornos aproximados em '+report.approx.length+' elemento(s): '+report.approx.join('; ')+'.','neutral');
+        try{link.click();link.hidden=true;link.style.display='none';}catch(e){console.warn('Use o link de download.',e);}
       }catch(e){svgExportMessage('Falha ao exportar '+(format==='ai'?'AI':'SVG')+': '+e.message,'error');}
       finally{svgBtn.disabled=aiBtn.disabled=false;btn.textContent=oldLabel;}
     }
@@ -21450,7 +21491,7 @@ global.LaserFontKit=load(0);
     newTextInput.addEventListener('input',()=>{endLiveEditSession();selectedItem=null;refreshDraftReadyState();drawCanvas();});
     const liveEditControls = ['fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
     liveEditControls.forEach(el=>{
-      el.addEventListener('input',()=>{if(getSelectedText()){beginLiveEditSession();syncSelectedFromControls();scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
+      el.addEventListener('input',()=>{if(getSelectedText()||(selectedItem&&['widthInput','heightInput'].includes(el.id))){beginLiveEditSession();syncSelectedFromControls(el.id);scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
       el.addEventListener('blur',endLiveEditSession);el.addEventListener('change',endLiveEditSession);el.addEventListener('pointerup',()=>{if(el.type==='range')endLiveEditSession();});
     });
     document.getElementById('fontSelect').addEventListener('change',e=>{loadFont(e.target.value,100);updateExtraFontStatus();});
@@ -21574,12 +21615,8 @@ global.LaserFontKit=load(0);
       n.addEventListener('change',()=>{if(n.value!==''&&Number.isFinite(Number(n.value))){el.value=Math.max(Number(el.min),Math.min(Number(el.max),Number(n.value)));el.dispatchEvent(new Event('input'));}n.value=el.value;endLiveEditSession();});
       n.addEventListener('blur',()=>{n.value=el.value;endLiveEditSession();});
     }
-    function updateNumericControls(){for(const [el,n] of numericControls)if(document.activeElement!==n)n.value=el.value;}
+    function updateNumericControls(){for(const [el,n] of numericControls){n.min=el.min;n.max=el.max;n.step=el.step;if(document.activeElement!==n)n.value=el.value;}}
     for(const id of ['showGrid','showGuides'])document.getElementById(id).addEventListener('change',drawCanvas);
-    document.getElementById('centerXBtn').onclick=()=>alignSelected(true,false);
-    document.getElementById('centerYBtn').onclick=()=>alignSelected(false,true);
-    document.getElementById('fitTextBtn').onclick=()=>{const t=getSelectedText();if(!t)return;pushHistory();for(let i=0;i<5;i++){const b=worldTextBounds(t);const factor=Math.min(1,1140/Math.max(1,b.right-b.left),1140/Math.max(1,b.bottom-b.top));if(factor>=.999)break;t.sizeMM=Math.max(1,t.sizeMM*factor);}const b=worldTextBounds(t);t.centerX+=BASE_WIDTH/2-(b.left+b.right)/2;t.centerY+=BASE_HEIGHT/2-(b.top+b.bottom)/2;applyTextToControls(t);drawCanvas();scheduleProjectSave();};
-    document.getElementById('resetStyleBtn').onclick=()=>{const t=getSelectedText();if(t)pushHistory();const defaults={sizeMM:10,angleDeg:0,heightScale:1,widthScale:1,canvasScaleX:1,canvasScaleY:1,outlineMM:0,curve:0,curveDir:'none',curveSpread:1};if(t){Object.assign(t,defaults);applyTextToControls(t);}else{const keep=newTextInput.value;clearControlsForDraft();newTextInput.value=keep;refreshDraftReadyState();}drawCanvas();scheduleProjectSave();};
     function alignSelected(horizontal,vertical){
       const b=selectionBounds();if(!b)return;endLiveEditSession();pushHistory();
       moveSelection(horizontal?BASE_WIDTH/2-(b.left+b.right)/2:0,vertical?BASE_HEIGHT/2-(b.top+b.bottom)/2:0);
