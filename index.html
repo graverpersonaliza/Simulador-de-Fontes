@@ -7,7 +7,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Roboto&family=Montserrat&family=Oswald&family=Lora&family=Merriweather&family=Open+Sans&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Great+Vibes&family=Pacifico&family=Lobster&family=Allura&family=Sacramento&family=Satisfy&family=Alex+Brush&family=Courgette&family=Cookie&display=swap" rel="stylesheet">
   <style>
-    @font-face { font-family: 'Monotype Corsiva'; src: local('Monotype Corsiva'); }
+    @font-face { font-family: 'Astral Sisters'; src: url('fonts/ASTRAL%20SISTERS.TTF') format('truetype'), url('fonts/astral-sisters.ttf') format('truetype'), url('fonts/astral-sisters.otf') format('opentype'), url('fonts/astral-sisters.woff2') format('woff2'), local('Astral Sisters'), local('Astral Sisters Regular'), local('AstralSisters'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Lemongrass Script'; src: url('fonts/LEMONGRASS-SCRIPT-REGULAR.TTF') format('truetype'), url('fonts/lemongrass-script.ttf') format('truetype'), url('fonts/lemongrass-script.otf') format('opentype'), url('fonts/lemongrass-script.woff2') format('woff2'), local('Lemongrass Script'), local('Lemongrass Script Regular'), local('LemongrassScript'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Austein Script'; src: url('fonts/AUSTEIN.TTF') format('truetype'), url('fonts/austein-script.ttf') format('truetype'), url('fonts/austein-script.otf') format('opentype'), url('fonts/austein-script.woff2') format('woff2'), local('Austein Script'), local('Austein Script Regular'), local('AusteinScript'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'StyleFormal'; src: url('fonts/STYLEFORMAL_1.TTF') format('truetype'), url('fonts/styleformal.ttf') format('truetype'), url('fonts/styleformal.otf') format('opentype'), url('fonts/styleformal.woff2') format('woff2'), local('StyleFormal'), local('StyleFormal Regular'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Magiera Script'; src: url('fonts/MAGIERA%20SCRIPT_1.TTF') format('truetype'), url('fonts/magiera-script.ttf') format('truetype'), url('fonts/magiera-script.otf') format('opentype'), url('fonts/magiera-script.woff2') format('woff2'), local('Magiera Script'), local('Magiera Script Regular'), local('MagieraScript'); font-weight: normal; font-display: swap; }
+    @font-face { font-family: 'Monotype Corsiva'; src: url('fonts/monotype-corsiva.ttf') format('truetype'), url('fonts/monotype-corsiva.otf') format('opentype'), url('fonts/monotype-corsiva.woff2') format('woff2'), local('Monotype Corsiva'), local('Monotype Corsiva Regular'), local('MonotypeCorsiva'); font-weight: normal; font-display: swap; }
     @font-face { font-family: 'Cooper Black'; src: local('Cooper Black'); }
     @font-face { font-family: 'Comic Sans MS'; src: local('Comic Sans MS'); }
     @font-face { font-family: 'News701 BT'; src: local('News701 BT'); }
@@ -531,17 +536,10 @@
         <option value="Pacifico">Pacifico</option>
         <option value="Lobster">Lobster</option>
         <option value="Allura">Allura</option>
-        <option value="Sacramento">Sacramento</option>
         <option value="Satisfy">Satisfy</option>
         <option value="Alex Brush">Alex Brush</option>
-        <option value="Courgette">Courgette</option>
-        <option value="Cookie">Cookie</option>
-        <option value="Birds Of Paradise">Birds of Paradise</option>
-        <option value="Script MJ Bold">Script MT Bold</option>
-        <option value="Amarillo">Amarillo</option>
       </optgroup>
         <optgroup label="Formais">
-        <option value="Monotype Corsiva">Monotype Corsiva</option>
         <option value="Cooper Black">Cooper Black</option>
         <option value="Comic Sans MS">Comic Sans MS</option>
         <option value="Oswald">Oswald</option>
@@ -556,6 +554,20 @@
         <option value="Arial Rounded MT Bold">Arial Rounded MT Bold</option>
         <option value="AGBengaly">AGBengaly Bold</option>
         <option value="AGBengaly Normal">AGBengaly Normal</option>
+      </optgroup>
+      <optgroup label="Sugeridas">
+        <option value="Astral Sisters">Astral Sisters</option>
+        <option value="Lemongrass Script">Lemongrass Script</option>
+        <option value="Austein Script">Austein Script</option>
+        <option value="StyleFormal">StyleFormal</option>
+        <option value="Magiera Script">Magiera Script</option>
+        <option value="Birds Of Paradise">Birds of Paradise</option>
+        <option value="Script MJ Bold">Script MT Bold</option>
+        <option value="Cookie">Cookie</option>
+        <option value="Amarillo">Amarillo</option>
+        <option value="Sacramento">Sacramento</option>
+        <option value="Monotype Corsiva">Monotype Corsiva</option>
+        <option value="Courgette">Courgette</option>
       </optgroup>
     </select>
 
@@ -19370,8 +19382,8 @@ global.LaserFontKit=load(0);
       scheduleProjectSave();
     }
 
-    const EXTRA_FONTS = new Map([["Adobe Devanagari", "adobe-devanagari"], ["Adobe Devanagari Bold", "adobe-devanagari-bold"], ["Arial Rounded MT Bold", "arial-rounded-mt-bold"], ["AGBengaly", "agbengaly"], ["AGBengaly Normal", "agbengaly-normal"], ["Birds Of Paradise", "birds-of-paradise"], ["Script MJ Bold", "script-mj-bold"], ["Amarillo", "amarillo"]]);
-    const EXTRA_FONT_FILES = {"Adobe Devanagari": "ADOBEDEVANAGARI-REGULAR(1).OTF", "Adobe Devanagari Bold": "ADOBEDEVANAGARI-BOLD(1).OTF", "Arial Rounded MT Bold": "ARLRDBD.TTF", "AGBengaly": "AGBENGALY BOLD FONT.TTF", "AGBengaly Normal": "AGBengaly Normal(1).ttf", "Birds Of Paradise": "BIRDS OF PARADISE © PERSONAL USE ONLY.TTF", "Script MJ Bold": "SCRIPTBL.TTF", "Amarillo": "AMARILLO.TTF"};
+    const EXTRA_FONTS = new Map([["Adobe Devanagari", "adobe-devanagari"], ["Adobe Devanagari Bold", "adobe-devanagari-bold"], ["Arial Rounded MT Bold", "arial-rounded-mt-bold"], ["AGBengaly", "agbengaly"], ["AGBengaly Normal", "agbengaly-normal"], ["Birds Of Paradise", "birds-of-paradise"], ["Script MJ Bold", "script-mj-bold"], ["Amarillo", "amarillo"], ["Astral Sisters", "astral-sisters"], ["Lemongrass Script", "lemongrass-script"], ["Austein Script", "austein-script"], ["StyleFormal", "styleformal"], ["Magiera Script", "magiera-script"]]);
+    const EXTRA_FONT_FILES = {"Adobe Devanagari": "ADOBEDEVANAGARI-REGULAR(1).OTF", "Adobe Devanagari Bold": "ADOBEDEVANAGARI-BOLD(1).OTF", "Arial Rounded MT Bold": "ARLRDBD.TTF", "AGBengaly": "AGBENGALY BOLD FONT.TTF", "AGBengaly Normal": "AGBengaly Normal(1).ttf", "Birds Of Paradise": "BIRDS OF PARADISE © PERSONAL USE ONLY.TTF", "Script MJ Bold": "SCRIPTBL.TTF", "Amarillo": "AMARILLO.TTF", "Astral Sisters": "ASTRAL SISTERS.TTF", "Lemongrass Script": "LEMONGRASS-SCRIPT-REGULAR.TTF", "Austein Script": "AUSTEIN.TTF", "StyleFormal": "STYLEFORMAL_1.TTF", "Magiera Script": "MAGIERA SCRIPT_1.TTF"};
     const importedFonts = new Map(), fontAvailability = new Map();
     const fontJobs = new Map();
     function fontFamilyFor(font) { return importedFonts.get(font)?.family || font; }
@@ -19383,7 +19395,7 @@ global.LaserFontKit=load(0);
       const available=fontAvailability.get(name);
       const displayName=document.getElementById('fontSelect').selectedOptions[0]?.textContent || name;
       status.classList.toggle('font-unavailable',available===false);
-      status.textContent=available===true?'Fonte disponível: '+displayName:available===false?'Fonte não encontrada. Instale a fonte no dispositivo ou disponibilize o arquivo autorizado em fonts/'+EXTRA_FONT_FILES[name]+'.':'Verificando disponibilidade da fonte…';
+      status.textContent=available===true?'Fonte disponível: '+displayName+(accentProfiles.has(name)?(vectorFontObjects.has(name)?' · Acentuação vetorial em português.':' · Aguardando acentuação vetorial…'):''):available===false?'Fonte não encontrada. Instale a fonte no dispositivo ou disponibilize o arquivo autorizado em fonts/ (ex.: '+EXTRA_FONT_FILES[name]+').':'Verificando disponibilidade da fonte…';
     }
     async function ensureExtraFonts(items) {
       const names=[...new Set(items.map(t=>t.font).filter(f=>EXTRA_FONTS.has(f)))];
@@ -19617,11 +19629,14 @@ global.LaserFontKit=load(0);
       updateSelectedInfo();
     }
 
-    function buildCurvedGlyphs(text, ctxForMeasure, widthScale, heightScale, curvePx, curveDir, spreadFactor) {
+    function buildCurvedGlyphs(text, ctxForMeasure, widthScale, heightScale, curvePx, curveDir, spreadFactor, fontName) {
       if (!text) return [];
 
-      const chars = [...text];
-      const charWidths = chars.map(char => ctxForMeasure.measureText(char).width * widthScale);
+      const chars = [...(accentProfiles.has(fontName)?text.normalize('NFC'):text)];
+      const charWidths = chars.map(char => {
+        const base=accentPlan(char,accentProfiles.get(fontName)).base;
+        return ctxForMeasure.measureText(base).width * widthScale;
+      });
       const totalScaledWidth = Math.max(charWidths.reduce((a, b) => a + b, 0), 1);
       const spreadSafe = Math.max(0.7, Math.min(1.5, spreadFactor || 1));
       const effectiveSpread = 1 + ((spreadSafe - 1) * 0.35);
@@ -19679,7 +19694,7 @@ global.LaserFontKit=load(0);
         }
       }
       if (state.text && state.curve > 0 && state.curveDir !== 'none') {
-        buildCurvedGlyphs(state.text,measureCtx,state.widthScale,state.heightScale,mmToPx(state.curve),state.curveDir,state.curveSpread).forEach(g=>include(g.char,g.x,g.y,g.rotation));
+        buildCurvedGlyphs(state.text,measureCtx,state.widthScale,state.heightScale,mmToPx(state.curve),state.curveDir,state.curveSpread,state.font).forEach(g=>include(g.char,g.x,g.y,g.rotation));
       } else if (state.text) include(state.text,0,0,0);
       measureCtx.restore();
       if (!Number.isFinite(minX)) minX=minY=maxX=maxY=0;
@@ -19706,7 +19721,7 @@ global.LaserFontKit=load(0);
       targetCtx.fillStyle = '#000';
 
       if (curvePx > 0 && state.curveDir !== 'none') {
-        const glyphs = buildCurvedGlyphs(state.text, targetCtx, state.widthScale, state.heightScale, curvePx, state.curveDir, state.curveSpread);
+        const glyphs = buildCurvedGlyphs(state.text, targetCtx, state.widthScale, state.heightScale, curvePx, state.curveDir, state.curveSpread, state.font);
         glyphs.forEach(g => {
           targetCtx.save();
           targetCtx.translate(g.x, g.y);
@@ -20586,6 +20601,7 @@ global.LaserFontKit=load(0);
       try {
         await withDeadline(loadAllFonts(),5000);
         await ensureExtraFonts(texts);
+        for(const t of texts){if(accentProfiles.has(t.font)&&accentPlan(t.text,accentProfiles.get(t.font)).marks.some(Boolean)){const f=await loadOutlineFont(t.font);if(!f)throw Error('A acentuação vetorial precisa do arquivo original da fonte na pasta fonts/: '+t.font);const c=document.createElement('canvas').getContext('2d');c.font=`${mmToPx(t.sizeMM)}px "${fontFamilyFor(t.font)}"`;preciseFontPath(f,t.text,mmToPx(t.sizeMM),c);}}
         constrainScene();
         const scale=Number(document.getElementById('pngQuality').value)||2;
         const tempCanvas=document.createElement('canvas');tempCanvas.width=BASE_WIDTH*scale;tempCanvas.height=BASE_HEIGHT*scale;
@@ -20663,6 +20679,7 @@ global.LaserFontKit=load(0);
       } else {
         const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
         urls.push('fonts/'+encodeURIComponent(name)+'.ttf','fonts/'+slug+'.ttf');
+        if(name==='Monotype Corsiva')urls.push('fonts/monotype-corsiva.otf','fonts/monotype-corsiva.woff2');
         if(OUTLINE_FONT_URLS[name])urls.push(OUTLINE_FONT_URLS[name]);
         if(name==='Open Sans')urls.push('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/opensans/OpenSans%5Bwdth%2Cwght%5D.ttf');
         if(name==='Merriweather')urls.push('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/merriweather/Merriweather%5Bopsz%2Cwdth%2Cwght%5D.ttf');
@@ -20688,6 +20705,7 @@ global.LaserFontKit=load(0);
           const previous=importedFonts.get(name);if(previous)document.fonts.delete(previous);
           importedFonts.set(name,face);if(EXTRA_FONTS.has(name))fontAvailability.set(name,true);
           vectorFontObjects.set(name,font);
+          if(accentProfiles.has(name))accentFonts.set(font,accentProfiles.get(name));
           return font;
         }catch(e){console.warn('Fonte não pôde ser interpretada:',name,e);}
       }
@@ -20700,34 +20718,109 @@ global.LaserFontKit=load(0);
       promise.then(f=>{if(!f&&outlineFontCache.get(fontName)===promise)outlineFontCache.delete(fontName);});
       return promise;
     }
+    // Acentos portugueses compostos em vetor, sem alterar os arquivos originais.
+    // AGBengaly usa parte dos códigos latinos para desenhos alternativos: nesses
+    // casos, usa-se sempre o glifo da letra base, não o código acentuado antigo.
+    const accentProfiles = new Map([
+      ['Austein Script',{width:0.23,height:0.15,weight:0.28,slant:0.23,gap:0.055}],
+      ['Magiera Script',{width:0.24,height:0.14,weight:0.32,slant:0.26,gap:0.055}],
+      ['AGBengaly',{width:0.27,height:0.19,weight:0.58,slant:0.05,gap:0.055}],
+      ['AGBengaly Normal',{width:0.24,height:0.17,weight:0.44,slant:0.05,gap:0.055}]
+    ]);
+    const accentFonts=new WeakMap();
+    const accentCodes=new Set(['\u0300','\u0301','\u0302','\u0303','\u0308','\u0327']);
+    function accentPlan(text,profile){
+      const chars=[...String(text).normalize('NFC')];
+      const marks=chars.map(ch=>{
+        if(!profile)return null;
+        const d=[...ch.normalize('NFD')];
+        if(d.length!==2||!accentCodes.has(d[1]))return null;
+        if(d[1]==='\u0327'?!/^[cC]$/.test(d[0]):!/^[aeiouAEIOU]$/.test(d[0]))return null;
+        return {base:d[0],mark:d[1]};
+      });
+      return {marks,base:chars.map((ch,i)=>marks[i]?.base||ch).join('')};
+    }
+    function commandBounds(commands){
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(const c of commands)for(let j=0;j<c.args.length;j+=2){const x=c.args[j],y=c.args[j+1];minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+      return Number.isFinite(minX)?{minX,minY,maxX,maxY}:null;
+    }
+    function undottedGlyph(commands){
+      const contours=[];for(const c of commands){if(c.command==='moveTo'||!contours.length)contours.push([]);contours.at(-1).push(c);}
+      if(contours.length<2)return commands;
+      const boxes=contours.map(commandBounds);const top=boxes.reduce((a,b,i)=>b&&(!boxes[a]||b.minY>boxes[a].minY)?i:a,0);
+      const other=contours.filter((_,i)=>i!==top).flat(), b=commandBounds(other), dot=boxes[top];
+      return b&&dot&&dot.minY>b.maxY&&dot.maxY-dot.minY<(b.maxY-b.minY)*0.7?other:commands;
+    }
+    function syntheticAccent(mark,box,base,profile,em){
+      const W=em*profile.width,H=em*profile.height;
+      const x=base==='i'?(box.minX+box.maxX)/2+em*profile.slant*0.18:(box.minX+box.maxX)/2+em*profile.slant*0.20;
+      const y=box.maxY+em*profile.gap;
+      const w=profile.weight;
+      // Coordenadas em unidades de fonte, eixo Y positivo para cima. Marcas
+      // arredondadas, preenchidas e fechadas; sem traços rasterizados.
+      let out=[];
+      function c(command,...args){out.push({command,args});}
+      const M=(a,b)=>c('moveTo',a,b),L=(a,b)=>c('lineTo',a,b),Q=(a,b,d,e)=>c('quadraticCurveTo',a,b,d,e),C=(a,b,d,e,f,g)=>c('bezierCurveTo',a,b,d,e,f,g),Z=()=>c('closePath');
+      if(mark==='\u0301'||mark==='\u0300'){
+        M(-.47,0);Q(-.55,.06,-.37,.27);L(.17,.94);Q(.24,1.05,.43,1);Q(.55,.92,.44,.77);L(-.13+w*.28,.09+w*.12);Q(-.29,-.03,-.47,0);Z();
+        if(mark==='\u0300')out=out.map(v=>({...v,args:v.args.map((a,j)=>j%2?a:-a)}));
+      }else if(mark==='\u0302'){
+        M(-.53,.04);Q(-.59,.12,-.48,.27);L(-.10,.94);Q(0,1.06,.10,.94);L(.48,.27);Q(.59,.12,.53,.04);Q(.43,-.02,.34,.12);L(0,.70-w*.22);L(-.34,.12);Q(-.43,-.02,-.53,.04);Z();
+      }else if(mark==='\u0303'){
+        M(-.62,.29);C(-.42,.98,-.18,.98,.06,.59);C(.29,.25,.43,.44,.57,.72);L(.65,.55);C(.46,-.03,.20,-.05,-.07,.32);C(-.28,.63,-.41,.47,-.54,.12);Z();
+      }else if(mark==='\u0308'){
+        const r=.12+w*.14;for(const a of [-.30,.30]){M(a+r,.42);C(a+r,.42+r*1.5,a-r,.42+r*1.5,a-r,.42);C(a-r,.42-r*1.5,a+r,.42-r*1.5,a+r,.42);Z();}
+      }else if(mark==='\u0327'){
+        M(-.09,.09);L(.21,.09);L(.06,-.30);C(.67,-.33,.63,-.92,.03,-1.02);C(-.22,-1.06,-.45,-.93,-.49,-.78);L(-.35,-.59);C(-.13,-.77,.24,-.72,.18,-.53);C(.12,-.41,-.17,-.49,-.25,-.36);Z();
+        // A cedilha acompanha o limite inferior real do C, inclusive swashes.
+        return out.map(v=>({...v,args:v.args.map((a,j)=>j%2?box.minY+em*.025+a*H:x+a*W*.85)}));
+      }
+      return out.map(v=>({...v,args:v.args.map((a,j)=>j%2?y+a*H:x+a*W)}));
+    }
     function preciseFontPath(font,text,sizePx,measureCtx){
       if(!text||!font)return '';
       let cache=vectorGlyphCache.get(font);if(!cache){cache=new Map();vectorGlyphCache.set(font,cache);}
       const key=JSON.stringify([sizePx,text]);if(cache.has(key))return cache.get(key);
-      const run=font.layout(text);
+      const profile=accentFonts.get(font),plan=accentPlan(text,profile);
+      let run=font.layout(plan.base);
+      const hasMarks=plan.marks.some(Boolean);
+      // Uma ligadura não pode receber uma marca na letra errada. As quatro
+      // fontes atuais mantêm a correspondência nos textos portugueses; para
+      // uma variante futura, desliga-se a ligadura apenas quando necessário.
+      if(hasMarks&&run.glyphs.length!==plan.marks.length)run=font.layout(plan.base,{liga:false,clig:false,dlig:false,rlig:false,calt:false});
+      if(hasMarks&&run.glyphs.length!==plan.marks.length)throw Error('Não foi possível posicionar o acento na ligadura.');
       if(run.glyphs.some(g=>g.id===0))throw Error('A fonte não contém todos os caracteres.');
       const k=sizePx/font.unitsPerEm;
       const advance=run.positions.reduce((s,p)=>s+p.xAdvance,0)*k;
       measureCtx.save();measureCtx.textAlign='center';measureCtx.textBaseline='alphabetic';
-      const alphabetic=measureCtx.measureText(text);
-      measureCtx.textBaseline='middle';const middle=measureCtx.measureText(text);measureCtx.restore();
+      const alphabetic=measureCtx.measureText(plan.base);
+      measureCtx.textBaseline='middle';const middle=measureCtx.measureText(plan.base);measureCtx.restore();
       const baseline=Number.isFinite(alphabetic.actualBoundingBoxAscent)&&Number.isFinite(middle.actualBoundingBoxAscent)?alphabetic.actualBoundingBoxAscent-middle.actualBoundingBoxAscent:(font.ascent+font.descent)*k/2;
       let x=-advance/2,y=baseline;
       const result=[];let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
       const letter={moveTo:'M',lineTo:'L',quadraticCurveTo:'Q',bezierCurveTo:'C',closePath:'Z'};
       run.glyphs.forEach((glyph,i)=>{
         const pos=run.positions[i];const ox=x+pos.xOffset*k,oy=y-pos.yOffset*k;
-        // Cada glifo mantém o próprio caminho composto, inclusive seus vazados.
-        const parts=[];
-        for(const c of glyph.path.commands){
-          const op=letter[c.command];if(!op)throw Error('Comando de curva desconhecido.');
-          const args=c.args.map((v,j)=>svgNumber(j%2?oy-v*k:ox+v*k));
-          parts.push(op+(args.length?' '+args.join(' '):''));
+        const mark=hasMarks?plan.marks[i]:null;
+        let commands=glyph.path.commands;
+        if(mark?.base==='i')commands=undottedGlyph(commands);
+        const baseBox=mark?commandBounds(commands):glyph.bbox;
+        const groups=[commands];
+        if(mark&&baseBox)groups.push(syntheticAccent(mark.mark,baseBox,mark.base,profile,font.unitsPerEm));
+        for(const group of groups){
+          const parts=[];
+          for(const c of group){
+            const op=letter[c.command];if(!op)throw Error('Comando de curva desconhecido.');
+            const args=c.args.map((v,j)=>svgNumber(j%2?oy-v*k:ox+v*k));
+            parts.push(op+(args.length?' '+args.join(' '):''));
+          }
+          if(parts.length){result.push(parts.join(' '));const b=group===commands?baseBox:commandBounds(group);if(b&&[b.minX,b.minY,b.maxX,b.maxY].every(Number.isFinite)){minX=Math.min(minX,ox+b.minX*k);maxX=Math.max(maxX,ox+b.maxX*k);minY=Math.min(minY,oy-b.maxY*k);maxY=Math.max(maxY,oy-b.minY*k);}}
         }
-        if(parts.length){result.push(parts.join(' '));const b=glyph.bbox;if(b&&[b.minX,b.minY,b.maxX,b.maxY].every(Number.isFinite)){minX=Math.min(minX,ox+b.minX*k);maxX=Math.max(maxX,ox+b.maxX*k);minY=Math.min(minY,oy-b.maxY*k);maxY=Math.max(maxY,oy-b.minY*k);}}
         x+=pos.xAdvance*k;y-=pos.yAdvance*k;
       });
       result.bounds=Number.isFinite(minX)?{minX,minY,maxX,maxY}:null;
+      result.advance=advance;
       if(cache.size>=160)cache.delete(cache.keys().next().value);cache.set(key,result);
       return result;
     }
@@ -20997,6 +21090,7 @@ global.LaserFontKit=load(0);
       const sizePx=mmToPx(state.sizeMM),outlinePx=mmToPx(state.outlineMM);
       const rotate=state.angleDeg?` rotate(${svgNumber(state.angleDeg)})`:'';
       const font=await loadOutlineFont(state.font);
+      if(accentProfiles.has(state.font)&&accentPlan(state.text,accentProfiles.get(state.font)).marks.some(Boolean)&&!font)throw Error("A acentuação vetorial precisa do arquivo original da fonte na pasta fonts/.");
       if(font){
         try{
           const c=document.createElement('canvas').getContext('2d');
@@ -21006,11 +21100,11 @@ global.LaserFontKit=load(0);
           let body='';
           if(state.curve>0&&state.curveDir!=='none'){
             // Mantém a disposição por caractere adotada pela prévia do editor.
-            const glyphs=buildCurvedGlyphs(state.text,c,state.widthScale,state.heightScale,mmToPx(state.curve),state.curveDir,state.curveSpread);
+            const glyphs=buildCurvedGlyphs(state.text,c,state.widthScale,state.heightScale,mmToPx(state.curve),state.curveDir,state.curveSpread,state.font);
             body=glyphs.map(g=>`<g transform="translate(${svgNumber(g.x)} ${svgNumber(g.y)}) rotate(${svgNumber(g.rotation*180/Math.PI)}) scale(${state.widthScale} ${state.heightScale})">${paths(g.char)}</g>`).join('');
           }else body=`<g transform="scale(${state.widthScale} ${state.heightScale})">${paths(state.text)}</g>`;
           if(body.includes('<path')){if(report)report.original++;return `<g transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate}">${body}</g>`;}
-        }catch(e){console.warn('Usando traçado de contingência:',state.font,e);}
+        }catch(e){if(accentProfiles.has(state.font)&&accentPlan(state.text,accentProfiles.get(state.font)).marks.some(Boolean))throw e;console.warn('Usando traçado de contingência:',state.font,e);}
       }
       const traced=await buildTracedTextSvg(state,report?.format==='ai');
       if(traced&&traced.includes('<path')){if(report)report.approx.push('Texto: '+state.text+' ('+state.font+')');return traced;}
@@ -21081,7 +21175,7 @@ global.LaserFontKit=load(0);
       // Revalidar o tamanho com as fontes reais e manter a prévia coerente.
       textSnapshot.forEach(constrainText);iconSnapshot.forEach(constrainIcon);
       drawCanvas();
-      const report={original:0,approx:[],format},parts=[];
+      const report={original:0,approx:[],accented:textSnapshot.filter(t=>accentProfiles.has(t.font)&&accentPlan(t.text,accentProfiles.get(t.font)).marks.some(Boolean)).length,format},parts=[];
       for(const [items,build,label] of [[textSnapshot,buildTextSvg,'Texto'],[iconSnapshot,buildIconSvg,'Ícone']]){
         for(const item of items){
           const name=item.text||item.name||item.char||'sem nome';
@@ -21208,9 +21302,9 @@ global.LaserFontKit=load(0);
         const data=format==='ai'?await illustratorFile(svg,base,report):svg;
         lastSvgDownloadUrl=URL.createObjectURL(new Blob([data],{type:format==='ai'?'application/octet-stream':'image/svg+xml;charset=utf-8'}));
         link.href=lastSvgDownloadUrl;link.download=name;link.hidden=false;link.style.display='block';link.textContent='Baixar '+name;
-        const quality=report.approx.length?' Contornos aproximados em '+report.approx.length+' elemento(s): '+report.approx.join('; ')+'.':' Todos os elementos foram exportados a partir de vetores originais.';
+        const quality=report.approx.length?' Contornos aproximados em '+report.approx.length+' elemento(s): '+report.approx.join('; ')+'.':(report.accented?' Letras originais preservadas.':' Todos os elementos foram exportados a partir de vetores originais.');
         const message=format==='ai'?'AI pronto em curvas (formato clássico Illustrator 8, 120 × 120 mm).':'SVG pronto em curvas (120 × 120 mm).';
-        svgExportMessage(message+quality+' Se o download não iniciar, use o link abaixo.',report.approx.length?'neutral':'success');
+        svgExportMessage(message+quality+(report.accented?' Acentos complementares desenhados em curvas vetoriais.':'')+' Se o download não iniciar, use o link abaixo.',report.approx.length?'neutral':'success');
         try{link.click();}catch(e){console.warn('Use o link de download.',e);}
       }catch(e){svgExportMessage('Falha ao exportar '+(format==='ai'?'AI':'SVG')+': '+e.message,'error');}
       finally{svgBtn.disabled=aiBtn.disabled=false;btn.textContent=oldLabel;}
