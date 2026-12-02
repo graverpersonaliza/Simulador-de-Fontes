@@ -523,6 +523,7 @@
       <button type="button" id="deleteTextBtn">Excluir</button>
     </div>
     <button type="button" id="selectAllBtn" style="background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:8px;font-weight:700;margin-bottom:8px">Selecionar todos (Ctrl+A)</button>
+    <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
     <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
     <details id="layersPanel" open><summary>Textos do projeto <span id="textCount">0</span></summary><div id="textLayers"></div></details>
     <div class="toolbar compact position-actions"><button type="button" id="centerXBtn">Centro horizontal</button><button type="button" id="centerYBtn">Centro vertical</button></div>
@@ -575,7 +576,7 @@
       <div id="extraFontStatus" role="status" aria-live="polite"></div>
 
     </div>
-    <p id="realSizeText" class="hint" title="Dimensões aproximadas da área de tinta, sem considerar a rotação global.">Altura: 0,0 mm x Largura: 0,0 mm</p>
+    <p id="realSizeText" class="hint" title="Dimensões aproximadas da seleção no Canvas, incluindo rotação e redimensionamento.">Altura: 0,0 mm x Largura: 0,0 mm</p>
 
     <p class="touch-range-hint">Para evitar alterações ao rolar, toque em <strong>Ajustar</strong> na barra desejada e deslize na horizontal. As demais ficam protegidas.</p>
     <label for="sizeInput">Tamanho do Texto (mm)</label>
@@ -19237,6 +19238,8 @@ global.LaserFontKit=load(0);
         x: icon.x,
         y: icon.y,
         size: icon.size,
+        canvasScaleX: stretchValue(icon.canvasScaleX),
+        canvasScaleY: stretchValue(icon.canvasScaleY),
         angle: icon.angle || 0,
         loaded: !!icon.loaded,
         originalSvg: icon.originalSvg || null,
@@ -19276,6 +19279,8 @@ global.LaserFontKit=load(0);
           x: Number.isFinite(Number(icon.x)) ? Number(icon.x) : 100,
           y: Number.isFinite(Number(icon.y)) ? Number(icon.y) : 100,
           size: Number(icon.size) || 32,
+          canvasScaleX: stretchValue(icon.canvasScaleX),
+          canvasScaleY: stretchValue(icon.canvasScaleY),
           angle: Number(icon.angle) || 0,
           loaded: !!icon.loaded,
           originalSvg: icon.originalSvg || null,
@@ -19496,6 +19501,19 @@ global.LaserFontKit=load(0);
       };
     }
 
+    // Escala externa no eixo do Canvas: não altera glifos, ângulos ou curvaturas originais.
+    function stretchValue(v) { return Number.isFinite(Number(v)) && Number(v)>0 ? Math.max(.0001,Math.min(10000,Number(v))) : 1; }
+    function stretchBounds(b,item,cx,cy) {
+      const sx=stretchValue(item.canvasScaleX),sy=stretchValue(item.canvasScaleY);
+      return {left:cx+(b.left-cx)*sx,right:cx+(b.right-cx)*sx,top:cy+(b.top-cy)*sy,bottom:cy+(b.bottom-cy)*sy};
+    }
+    function itemCenter(type,item) {
+      if(type==='text')return {x:item.centerX,y:item.centerY};
+      const d=getIconDimensions(item);return {x:item.x+d.width/2,y:item.y+d.height/2};
+    }
+    function stretchPointBack(p,item,cx,cy) {
+      return {x:cx+(p.x-cx)/stretchValue(item.canvasScaleX),y:cy+(p.y-cy)/stretchValue(item.canvasScaleY)};
+    }
     function selectionRefs() {
       return !selectedItem ? [] : selectedItem.type==='group' ? selectedItem.items : [selectedItem];
     }
@@ -19529,6 +19547,7 @@ global.LaserFontKit=load(0);
       dy=Math.max(FIT_MARGIN-b.top,Math.min(BASE_HEIGHT-FIT_MARGIN-b.bottom,dy));
       for(const {type,item} of entries)if(type==='text'){item.centerX+=dx;item.centerY+=dy;}else{item.x+=dx;item.y+=dy;}
     }
+    function pointInsideSelection(p){const b=selectionBounds();return !!b&&p.x>=b.left&&p.x<=b.right&&p.y>=b.top&&p.y<=b.bottom;}
     function startGroupDrag(p) {dragging={type:'group',lastX:p.x,lastY:p.y,started:false};}
     function handleGroupDrag(p) {
       if(!dragging.started){if(Math.hypot(p.x-dragging.lastX,p.y-dragging.lastY)<2)return;pushHistory();dragging.started=true;}
@@ -19536,7 +19555,6 @@ global.LaserFontKit=load(0);
     }
     function drawMultiSelection(c) {
       c.save();c.strokeStyle='#2563eb';c.lineWidth=2;c.setLineDash([8,5]);
-      if(selectedItem?.type==='group') {const b=selectionBounds();if(b)c.strokeRect(b.left-3,b.top-3,b.right-b.left+6,b.bottom-b.top+6);}
       if(dragging?.type==='marquee'){const {x,y,endX,endY}=dragging;c.fillStyle='rgba(37,99,235,.10)';c.fillRect(x,y,endX-x,endY-y);c.strokeRect(x,y,endX-x,endY-y);}
       c.restore();
     }
@@ -19710,6 +19728,7 @@ global.LaserFontKit=load(0);
 
       targetCtx.save();
       targetCtx.translate(state.centerX, state.centerY);
+      targetCtx.scale(stretchValue(state.canvasScaleX),stretchValue(state.canvasScaleY));
       targetCtx.rotate((state.angleDeg * Math.PI) / 180);
       targetCtx.font = `${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
       targetCtx.textAlign = 'center';
@@ -19849,6 +19868,7 @@ global.LaserFontKit=load(0);
 
         targetCtx.save();
         targetCtx.translate(cx, cy);
+        targetCtx.scale(stretchValue(icon.canvasScaleX),stretchValue(icon.canvasScaleY));
         targetCtx.rotate((icon.angle || 0) * Math.PI / 180);
 
         if (icon.loaded && icon.img) {
@@ -19861,7 +19881,7 @@ global.LaserFontKit=load(0);
           targetCtx.fillText(icon.char, 0, 0);
         }
 
-        if (showSelection && isItemSelected('icon',icon.id)) {
+        if (false) {
           const b = getIconBounds(icon);
           targetCtx.strokeStyle = '#2563eb';
           targetCtx.lineWidth = 1.2;
@@ -19878,7 +19898,7 @@ global.LaserFontKit=load(0);
       targetCtx.imageSmoothingQuality = 'high';
       targetCtx.clearRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
       if (showSelection) drawGuides(targetCtx);
-      texts.forEach(t => renderText(targetCtx, t, showSelection && isItemSelected('text',t.id)));
+      texts.forEach(t => renderText(targetCtx, t, false));
 
       const selected = getSelectedText();
       const draft = getControlState();
@@ -19913,7 +19933,7 @@ global.LaserFontKit=load(0);
     function worldTextBounds(t) {
       const b=computeTextBounds(t);
       const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,t.centerX,t.centerY,t.angleDeg||0));
-      return {left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))};
+      return stretchBounds({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))},t,t.centerX,t.centerY);
     }
 
     // Limites físicos da composição, inclusive rotação, curvatura e contorno.
@@ -19923,7 +19943,7 @@ global.LaserFontKit=load(0);
       t.outlineMM=Math.max(0,Math.min(max,Number(t.outlineMM)||0));
     }
     function constrainText(t) {
-      const before=[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY].join('|');
+      const before=[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY,t.canvasScaleX,t.canvasScaleY].join('|');
       t.sizeMM=Math.max(1,Math.min(MAX_TEXT_SIZE,Number(t.sizeMM)||10));
       clampOutline(t);
       const w=BASE_WIDTH-2*FIT_MARGIN,h=BASE_HEIGHT-2*FIT_MARGIN;
@@ -19937,31 +19957,35 @@ global.LaserFontKit=load(0);
         }
         clampOutline(t);
       }
-      const b=worldTextBounds(t);
+      let b=worldTextBounds(t);
+      const remaining=Math.min(1,w/Math.max(1,b.right-b.left),h/Math.max(1,b.bottom-b.top));
+      if(remaining<1-1e-8){t.canvasScaleX=stretchValue(stretchValue(t.canvasScaleX)*remaining);t.canvasScaleY=stretchValue(stretchValue(t.canvasScaleY)*remaining);b=worldTextBounds(t);}
       if(b.left<FIT_MARGIN)t.centerX+=FIT_MARGIN-b.left;
       else if(b.right>BASE_WIDTH-FIT_MARGIN)t.centerX-=b.right-(BASE_WIDTH-FIT_MARGIN);
       if(b.top<FIT_MARGIN)t.centerY+=FIT_MARGIN-b.top;
       else if(b.bottom>BASE_HEIGHT-FIT_MARGIN)t.centerY-=b.bottom-(BASE_HEIGHT-FIT_MARGIN);
-      return before!==[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY].join('|');
+      return before!==[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY,t.canvasScaleX,t.canvasScaleY].join('|');
     }
     function iconWorldBounds(icon) {
       const d=getIconDimensions(icon), b=icon.loaded&&icon.img?{minX:-d.width/2,maxX:d.width/2,minY:-d.height/2,maxY:d.height/2}:getIconBounds(icon);
       const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,icon.x+d.width/2,icon.y+d.height/2,icon.angle||0));
-      return {left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))};
+      return stretchBounds({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))},icon,icon.x+d.width/2,icon.y+d.height/2);
     }
     function constrainIcon(icon) {
-      const before=[icon.size,icon.x,icon.y].join('|');
+      const before=[icon.size,icon.x,icon.y,icon.canvasScaleX,icon.canvasScaleY].join('|');
       const oldSize=icon.size;
       icon.size=Math.max(10,Math.min(MAX_ICON_SIZE,Number(icon.size)||64));
       let b=iconWorldBounds(icon);
       const factor=Math.min(1,(BASE_WIDTH-2*FIT_MARGIN)/Math.max(1,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(1,b.bottom-b.top));
       if(factor<1)icon.size=Math.max(10,Math.floor(icon.size*factor));
       if(icon.size!==oldSize){invalidateIconCaches(icon);b=iconWorldBounds(icon);}
+      const remaining=Math.min(1,(BASE_WIDTH-2*FIT_MARGIN)/Math.max(1,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(1,b.bottom-b.top));
+      if(remaining<1-1e-8){icon.canvasScaleX=stretchValue(stretchValue(icon.canvasScaleX)*remaining);icon.canvasScaleY=stretchValue(stretchValue(icon.canvasScaleY)*remaining);b=iconWorldBounds(icon);}
       if(b.left<FIT_MARGIN)icon.x+=FIT_MARGIN-b.left;
       else if(b.right>BASE_WIDTH-FIT_MARGIN)icon.x-=b.right-(BASE_WIDTH-FIT_MARGIN);
       if(b.top<FIT_MARGIN)icon.y+=FIT_MARGIN-b.top;
       else if(b.bottom>BASE_HEIGHT-FIT_MARGIN)icon.y-=b.bottom-(BASE_HEIGHT-FIT_MARGIN);
-      return before!==[icon.size,icon.x,icon.y].join('|');
+      return before!==[icon.size,icon.x,icon.y,icon.canvasScaleX,icon.canvasScaleY].join('|');
     }
     function constrainScene() {
       let changed=false;
@@ -20346,7 +20370,7 @@ global.LaserFontKit=load(0);
       const selected=getSelectedText(); const draft=getControlState();
       const measureState=selected || (!selectedItem&&draft.text?{...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2}:null);
       if(measureState&&!selected)constrainText(measureState);
-      const groupBounds=selectedItem?.type==='group'?selectionBounds():null;
+      const groupBounds=selectedItem?selectionBounds():null;
       const bounds=groupBounds?{widthMm:pxToMm(groupBounds.right-groupBounds.left),heightMm:pxToMm(groupBounds.bottom-groupBounds.top)}:measureState?computeTextBounds(measureState):{widthMm:0,heightMm:0};
       const format=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
       document.getElementById('realSizeText').textContent=`Altura: ${format(bounds.heightMm)} mm × Largura: ${format(bounds.widthMm)} mm`;
@@ -20453,82 +20477,66 @@ global.LaserFontKit=load(0);
     }
 
     function getSelectedGeometry() {
-      const text = getSelectedText();
-      if (text) {
-        return {
-          kind: 'text',
-          item: text,
-          cx: text.centerX,
-          cy: text.centerY,
-          angleDeg: text.angleDeg || 0,
-          bounds: computeSelectionBounds(text)
-        };
-      }
-
-      const icon = getSelectedIcon();
-      if (icon) {
-        const dims = getIconDimensions(icon);
-        return {
-          kind: 'icon',
-          item: icon,
-          cx: icon.x + dims.width / 2,
-          cy: icon.y + dims.height / 2,
-          angleDeg: icon.angle || 0,
-          bounds: getIconBounds(icon)
-        };
-      }
-
-      return null;
+      const b=selectionBounds();
+      if(!b)return null;
+      return {bounds:b,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2};
     }
-
     function getResizeHandles(geometry) {
-      if (!geometry) return [];
-      const { minX, minY, maxX, maxY } = geometry.bounds;
-      const corners = [
-        { name: 'nw', lx: minX, ly: minY },
-        { name: 'ne', lx: maxX, ly: minY },
-        { name: 'se', lx: maxX, ly: maxY },
-        { name: 'sw', lx: minX, ly: maxY }
-      ];
-      return corners.map(corner => ({
-        ...corner,
-        ...localToWorld(corner.lx, corner.ly, geometry.cx, geometry.cy, geometry.angleDeg)
-      }));
+      if(!geometry)return [];
+      const {left:l,right:r,top:t,bottom:b}=geometry.bounds, x=(l+r)/2,y=(t+b)/2;
+      return [{name:'nw',x:l,y:t},{name:'n',x,y:t},{name:'ne',x:r,y:t},
+        {name:'e',x:r,y},{name:'se',x:r,y:b},{name:'s',x,y:b},{name:'sw',x:l,y:b},{name:'w',x:l,y}];
     }
-
-    function pickResizeHandle(x, y) {
-      const geometry = getSelectedGeometry();
-      if (!geometry) return null;
-      const handles = getResizeHandles(geometry);
-      for (const handle of handles) {
-        if (Math.hypot(x - handle.x, y - handle.y) <= 14) {
-          return { geometry, handle };
-        }
-      }
-      return null;
+    function resizeHandleRadius() {
+      return Math.max(8,Math.min(32,(matchMedia('(pointer:coarse)').matches?15:9)*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width)));
     }
-
-    function drawResizeHandles(targetCtx) {
-      const geometry = getSelectedGeometry();
-      if (!geometry) return;
-      const handles = getResizeHandles(geometry);
-      targetCtx.save();
-      handles.forEach(handle => {
-        targetCtx.fillStyle = '#ffffff';
-        targetCtx.strokeStyle = '#2563eb';
-        targetCtx.lineWidth = 2;
-        targetCtx.beginPath();
-        targetCtx.rect(handle.x - 6, handle.y - 6, 12, 12);
-        targetCtx.fill();
-        targetCtx.stroke();
-      });
-      targetCtx.restore();
+    function pickResizeHandle(x,y) {
+      const geometry=getSelectedGeometry();if(!geometry)return null;
+      const handles=getResizeHandles(geometry).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+      const handle=handles[0];return handle&&Math.hypot(handle.x-x,handle.y-y)<=resizeHandleRadius()?{geometry,handle}:null;
+    }
+    function drawResizeHandles(c) {
+      const g=getSelectedGeometry();if(!g)return;
+      const b=g.bounds,r=Math.max(5,Math.min(15,resizeHandleRadius()*.48));
+      c.save();c.strokeStyle='#2563eb';c.lineWidth=Math.max(2,r*.2);c.setLineDash([6,4]);
+      c.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);c.setLineDash([]);
+      for(const h of getResizeHandles(g)){c.fillStyle=h.name.length===2?'#ffffff':'#dbeafe';c.beginPath();c.rect(h.x-r,h.y-r,2*r,2*r);c.fill();c.stroke();}c.restore();
+    }
+    function resizeSnapshot(){return selectedEntries().map(({type,item})=>({type,item,center:itemCenter(type,item),sx:stretchValue(item.canvasScaleX),sy:stretchValue(item.canvasScaleY)}));}
+    function startCanvasResize(hit,p){
+      const b=hit.geometry.bounds,h=hit.handle.name;
+      const ax=h.includes('w')?b.right:h.includes('e')?b.left:hit.geometry.cx;
+      const ay=h.includes('n')?b.bottom:h.includes('s')?b.top:hit.geometry.cy;
+      dragging={type:'canvasResize',handle:h,anchor:{x:ax,y:ay},bounds:{...b},start:{...p},entries:resizeSnapshot(),started:false};
+    }
+    function applyCanvasScale(d,fx,fy){
+      const b=d.bounds,a=d.anchor;
+      const maxFactor=(lo,hi,anchor,limit)=>Math.min(lo<anchor?(anchor-FIT_MARGIN)/(anchor-lo):Infinity,hi>anchor?(limit-FIT_MARGIN-anchor)/(hi-anchor):Infinity);
+      const maxX=maxFactor(b.left,b.right,a.x,BASE_WIDTH),maxY=maxFactor(b.top,b.bottom,a.y,BASE_HEIGHT);
+      const limits=(key)=>[Math.max(.0001,...d.entries.map(v=>.0001/v[key])),Math.min(10000,...d.entries.map(v=>10000/v[key]))];
+      const [minX,capX]=limits('sx'),[minY,capY]=limits('sy');
+      if(d.uniform){const f=Math.max(Math.max(minX,minY),Math.min(fx,fy,maxX,maxY,capX,capY));fx=fy=f;}
+      else {fx=Math.max(minX,Math.min(fx,maxX,capX));fy=Math.max(minY,Math.min(fy,maxY,capY));}
+      for(const v of d.entries){const {item,type,center}=v;item.canvasScaleX=v.sx*fx;item.canvasScaleY=v.sy*fy;
+        const x=a.x+(center.x-a.x)*fx,y=a.y+(center.y-a.y)*fy;
+        if(type==='text'){item.centerX=x;item.centerY=y;}else{const dims=getIconDimensions(item);item.x=x-dims.width/2;item.y=y-dims.height/2;}}
+    }
+    function handleCanvasResize(p){
+      const d=dragging,dx=p.x-d.start.x,dy=p.y-d.start.y,h=d.handle,b=d.bounds;
+      if(!d.started){if(Math.hypot(dx,dy)<2)return;pushHistory();d.started=true;}
+      const w=Math.max(.01,b.right-b.left),height=Math.max(.01,b.bottom-b.top);
+      const sx=h.includes('e')?1:h.includes('w')?-1:0,sy=h.includes('s')?1:h.includes('n')?-1:0;
+      let fx=sx?1+sx*dx/w:1,fy=sy?1+sy*dy/height:1;
+      d.uniform=!!(sx&&sy);
+      if(d.uniform)fx=fy=1+(sx*dx*w+sy*dy*height)/(w*w+height*height);
+      applyCanvasScale(d,fx,fy);
     }
 
     function pickText(x, y) {
       for (let i = texts.length - 1; i >= 0; i--) {
         const t = texts[i];
-        const p = rotatePoint(x, y, t.centerX, t.centerY, t.angleDeg);
+        const u=stretchPointBack({x,y},t,t.centerX,t.centerY);
+        const p = rotatePoint(u.x, u.y, t.centerX, t.centerY, t.angleDeg);
         const b = computeSelectionBounds(t);
         if (p.x >= b.minX - 8 && p.x <= b.maxX + 8 && p.y >= b.minY - 8 && p.y <= b.maxY + 8) return t;
       }
@@ -20541,7 +20549,8 @@ global.LaserFontKit=load(0);
         const dims = getIconDimensions(icon);
         const cx = icon.x + dims.width / 2;
         const cy = icon.y + dims.height / 2;
-        const p = rotatePoint(x, y, cx, cy, icon.angle || 0);
+        const u=stretchPointBack({x,y},icon,cx,cy);
+        const p = rotatePoint(u.x, u.y, cx, cy, icon.angle || 0);
         const b = getIconBounds(icon);
         if (p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY) return icon;
       }
@@ -21179,7 +21188,10 @@ global.LaserFontKit=load(0);
       for(const [items,build,label] of [[textSnapshot,buildTextSvg,'Texto'],[iconSnapshot,buildIconSvg,'Ícone']]){
         for(const item of items){
           const name=item.text||item.name||item.char||'sem nome';
-          try{const part=await build(item,report);if(!part||!/<(?:path|rect|circle|ellipse|line|polygon|polyline|use)\b/i.test(part))throw Error('Sem contorno visível.');parts.push(namespaceVectorPart(part,parts.length));}
+          try{const sx=stretchValue(item.canvasScaleX),sy=stretchValue(item.canvasScaleY),center=itemCenter(label==='Texto'?'text':'icon',item);
+            let part=await build({...item,canvasScaleX:1,canvasScaleY:1},report);
+            if(part&&(sx!==1||sy!==1))part=`<g transform="translate(${center.x} ${center.y}) scale(${sx} ${sy}) translate(${-center.x} ${-center.y})">${part}</g>`;
+            if(!part||!/<(?:path|rect|circle|ellipse|line|polygon|polyline|use)\b/i.test(part))throw Error('Sem contorno visível.');parts.push(namespaceVectorPart(part,parts.length));}
           catch(e){throw Error(`${label} “${name}”: ${e.message||'não convertido'}`);}
           await new Promise(resolve=>setTimeout(resolve,0));
         }
@@ -21390,8 +21402,8 @@ global.LaserFontKit=load(0);
       const num=(v,d,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):d;
       const fonts=new Set([...document.getElementById('fontSelect').options].map(o=>o.value));
       const ids=new Set();const idFor=(v,i)=>{let id=Number(v);if(!Number.isSafeInteger(id)||id<1||ids.has(id)){id=i+1;while(ids.has(id))id++;}ids.add(id);return id;};
-      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,120),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
-      ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),name:String(i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
+      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,120),canvasScaleX:stretchValue(t.canvasScaleX),canvasScaleY:stretchValue(t.canvasScaleY),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
+      ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),name:String(i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),canvasScaleX:stretchValue(i.canvasScaleX),canvasScaleY:stretchValue(i.canvasScaleY),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
       const sel=data.selectedItem;const refs=sel?.type==='group'&&Array.isArray(sel.items)?sel.items.slice(0,800):[sel];const valid=[...new Map(refs.filter(r=>r&&((r.type==='text'&&texts.some(t=>t.id===r.id))||(r.type==='icon'&&icons.some(i=>i.id===r.id)))).map(r=>[r.type+':'+r.id,{type:r.type,id:r.id}])).values()];const selectedItem=valid.length>1?{type:'group',items:valid}:valid[0]||null;
       return {texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
     }
@@ -21567,7 +21579,7 @@ global.LaserFontKit=load(0);
     document.getElementById('centerXBtn').onclick=()=>alignSelected(true,false);
     document.getElementById('centerYBtn').onclick=()=>alignSelected(false,true);
     document.getElementById('fitTextBtn').onclick=()=>{const t=getSelectedText();if(!t)return;pushHistory();for(let i=0;i<5;i++){const b=worldTextBounds(t);const factor=Math.min(1,1140/Math.max(1,b.right-b.left),1140/Math.max(1,b.bottom-b.top));if(factor>=.999)break;t.sizeMM=Math.max(1,t.sizeMM*factor);}const b=worldTextBounds(t);t.centerX+=BASE_WIDTH/2-(b.left+b.right)/2;t.centerY+=BASE_HEIGHT/2-(b.top+b.bottom)/2;applyTextToControls(t);drawCanvas();scheduleProjectSave();};
-    document.getElementById('resetStyleBtn').onclick=()=>{const t=getSelectedText();if(t)pushHistory();const defaults={sizeMM:10,angleDeg:0,heightScale:1,widthScale:1,outlineMM:0,curve:0,curveDir:'none',curveSpread:1};if(t){Object.assign(t,defaults);applyTextToControls(t);}else{const keep=newTextInput.value;clearControlsForDraft();newTextInput.value=keep;refreshDraftReadyState();}drawCanvas();scheduleProjectSave();};
+    document.getElementById('resetStyleBtn').onclick=()=>{const t=getSelectedText();if(t)pushHistory();const defaults={sizeMM:10,angleDeg:0,heightScale:1,widthScale:1,canvasScaleX:1,canvasScaleY:1,outlineMM:0,curve:0,curveDir:'none',curveSpread:1};if(t){Object.assign(t,defaults);applyTextToControls(t);}else{const keep=newTextInput.value;clearControlsForDraft();newTextInput.value=keep;refreshDraftReadyState();}drawCanvas();scheduleProjectSave();};
     function alignSelected(horizontal,vertical){
       const b=selectionBounds();if(!b)return;endLiveEditSession();pushHistory();
       moveSelection(horizontal?BASE_WIDTH/2-(b.left+b.right)/2:0,vertical?BASE_HEIGHT/2-(b.top+b.bottom)/2:0);
@@ -21594,35 +21606,9 @@ global.LaserFontKit=load(0);
       const hitIcon=pickIcon(p.x,p.y),hitText=hitIcon?null:pickText(p.x,p.y);
       const hit=hitIcon||hitText, type=hitIcon?'icon':'text';
       if(hit&&(e.shiftKey||e.ctrlKey||e.metaKey)){toggleSelection(type,hit.id);dragging=null;drawCanvas();return;}
-      if(hit&&selectedItem?.type==='group'&&isItemSelected(type,hit.id)){startGroupDrag(p);drawCanvas();return;}
+      if(!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'&&pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}
       const handleHit = pickResizeHandle(p.x, p.y);
-      if (handleHit) {
-        pushHistory();
-        if (handleHit.geometry.kind === 'text') {
-          const text = handleHit.geometry.item;
-          dragging = {
-            type: 'textResize',
-            text,
-            centerX: text.centerX,
-            centerY: text.centerY,
-            startDistance: Math.max(1, Math.hypot(p.x - text.centerX, p.y - text.centerY)),
-            startSizeMM: text.sizeMM
-          };
-          applyTextToControls(text);
-        } else {
-          const icon = handleHit.geometry.item;
-          dragging = {
-            type: 'iconResize',
-            icon,
-            centerX: handleHit.geometry.cx,
-            centerY: handleHit.geometry.cy,
-            startDistance: Math.max(1, Math.hypot(p.x - handleHit.geometry.cx, p.y - handleHit.geometry.cy)),
-            startSize: icon.size
-          };
-        }
-        await drawCanvas();
-        return;
-      }
+      if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
       const icon = pickIcon(p.x, p.y);
       if (icon) {
@@ -21656,10 +21642,11 @@ global.LaserFontKit=load(0);
       const p = getCanvasCoords(e.clientX, e.clientY);
       if (!dragging) {
         const handleHit = pickResizeHandle(p.x, p.y);
-        canvas.style.cursor = handleHit ? 'nwse-resize' : 'grab';
+        canvas.style.cursor = handleHit ? ({n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize'}[handleHit.handle.name]) : 'grab';
         return;
       }
 
+      if(dragging.type==='canvasResize'){handleCanvasResize(p);drawCanvas();return;}
       if(dragging.type==='marquee'){dragging.endX=p.x;dragging.endY=p.y;drawCanvas();return;}
       if(dragging.type==='group'){handleGroupDrag(p);drawCanvas();return;}
       if (dragging.type === 'icon') {
@@ -21697,6 +21684,10 @@ global.LaserFontKit=load(0);
 
     canvas.addEventListener('touchstart', async e => {
       if (e.touches.length === 2) {
+        if(selectedItem?.type==='group'){
+          const b=selectionBounds();if(!b)return;
+          dragging={type:'groupPinch',bounds:b,anchor:{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2},entries:resizeSnapshot(),uniform:true,startDistance:Math.max(1,getTouchDistance(e.touches[0],e.touches[1])),started:false};return;
+        }
         const midpoint = getTouchMidpoint(e.touches[0], e.touches[1]);
         const p = getCanvasCoords(midpoint.x, midpoint.y);
         const icon = pickIcon(p.x, p.y);
@@ -21736,35 +21727,9 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
-      if(e.touches.length===1&&selectedItem?.type==='group'){const i=pickIcon(p.x,p.y),t=i?null:pickText(p.x,p.y);if((i&&isItemSelected('icon',i.id))||(t&&isItemSelected('text',t.id))){startGroupDrag(p);drawCanvas();return;}}
+      if(e.touches.length===1&&!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'){if(pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}}
       const handleHit = pickResizeHandle(p.x, p.y);
-      if (handleHit) {
-        pushHistory();
-        if (handleHit.geometry.kind === 'text') {
-          const text = handleHit.geometry.item;
-          dragging = {
-            type: 'textResize',
-            text,
-            centerX: text.centerX,
-            centerY: text.centerY,
-            startDistance: Math.max(1, Math.hypot(p.x - text.centerX, p.y - text.centerY)),
-            startSizeMM: text.sizeMM
-          };
-          applyTextToControls(text);
-        } else {
-          const icon = handleHit.geometry.item;
-          dragging = {
-            type: 'iconResize',
-            icon,
-            centerX: handleHit.geometry.cx,
-            centerY: handleHit.geometry.cy,
-            startDistance: Math.max(1, Math.hypot(p.x - handleHit.geometry.cx, p.y - handleHit.geometry.cy)),
-            startSize: icon.size
-          };
-        }
-        await drawCanvas();
-        return;
-      }
+      if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
       const icon = pickIcon(p.x, p.y);
       if (icon) {
@@ -21798,6 +21763,11 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('touchmove', async e => {
       if (!dragging) return;
 
+      if(dragging.type==='groupPinch'){
+        if(e.touches.length!==2)return;const f=getTouchDistance(e.touches[0],e.touches[1])/dragging.startDistance;
+        if(!dragging.started){if(Math.abs(f-1)<.01)return;pushHistory();dragging.started=true;}
+        applyCanvasScale(dragging,f,f);drawCanvas();e.preventDefault();return;
+      }
       if (dragging.type === 'iconPinch' && e.touches.length === 2) {
         const distance = getTouchDistance(e.touches[0], e.touches[1]);
         const ratio = distance / Math.max(1, dragging.startDistance);
@@ -21829,6 +21799,7 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
+      if(dragging.type==='canvasResize'){handleCanvasResize(p);drawCanvas();e.preventDefault();return;}
       if(dragging.type==='group'){handleGroupDrag(p);drawCanvas();e.preventDefault();return;}
       if (dragging.type === 'icon') {
         dragging.icon.x = p.x - dragging.offsetX;
