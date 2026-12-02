@@ -20815,25 +20815,118 @@ global.LaserFontKit=load(0);
       }
       return paths.join('');
     }
-    function buildInternalVector(bounds, draw) {
+    // AI: isocontorno subpixel da cobertura alfa, seguido de ajuste adaptativo
+    // de curvas cubicas. Mantem os contornos separados e a regra dos vazados.
+    function traceSmoothAI(image) {
+      const {width:w,height:h,data}=image, stride=w+1;
+      const nodes=new Map(), contours=[];
+      const alpha=(x,y)=>x>=0&&y>=0&&x<w&&y<h?data[(y*w+x)*4+3]:0;
+      // Os vertices de cada aresta sao compartilhados pelas celulas vizinhas.
+      const key=(x,y,vertical)=>2*((y+1)*(stride+1)+(x+1))+(vertical?1:0);
+      function vertex(x,y,vertical,a,b){
+        const id=key(x,y,vertical);let v=nodes.get(id);
+        if(!v){const t=(127.5-a)/(b-a);v={id,p:[x+.5+(vertical?0:t),y+.5+(vertical?t:0)],links:[]};nodes.set(id,v);}
+        return v;
+      }
+      for(let y=-1;y<h;y++)for(let x=-1;x<w;x++){
+        const a=alpha(x,y),b=alpha(x+1,y),c=alpha(x+1,y+1),d=alpha(x,y+1);
+        const bits=(a>=128?1:0)|(b>=128?2:0)|(c>=128?4:0)|(d>=128?8:0);
+        if(bits===0||bits===15)continue;
+        const e=[];
+        if((bits&1)!==((bits&2)>>1))e[0]=vertex(x,y,false,a,b);
+        if(((bits&2)>>1)!==((bits&4)>>2))e[1]=vertex(x+1,y,true,b,c);
+        if(((bits&8)>>3)!==((bits&4)>>2))e[2]=vertex(x,y+1,false,d,c);
+        if((bits&1)!==((bits&8)>>3))e[3]=vertex(x,y,true,a,d);
+        function connect(i,j){e[i].links.push(e[j]);e[j].links.push(e[i]);}
+        const active=e.map((v,i)=>i).filter(i=>e[i]);
+        if(active.length===2)connect(active[0],active[1]);
+        else if(active.length===4){const center=(a+b+c+d)/4>=127.5;
+          if((bits===5)===center){connect(0,1);connect(2,3);}else{connect(0,3);connect(1,2);}
+        }
+      }
+      const seen=new Set();
+      for(const start of nodes.values()){
+        if(seen.has(start.id))continue;
+        const points=[];let prev=null,v=start;
+        do{seen.add(v.id);points.push(v.p);const next=v.links.find(n=>n!==prev);prev=v;v=next;}while(v&&v!==start&&!seen.has(v.id));
+        if(v===start&&points.length>=3)contours.push(points);
+      }
+      const fmt=p=>p.map(svgNumber).join(' '), distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+      const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+      const norm=a=>{const d=Math.hypot(...a);return d?[a[0]/d,a[1]/d]:[0,0];};
+      function fit(points){
+        // A tolerancia e expressa em amostras, nao em milimetros da arte.
+        // Preserva quinas; curvas longas sao divididas somente quando necessario.
+        const n=points.length, result=['M'+fmt(points[0])];
+        function segment(p,lo,hi,depth=0){
+          const a=p[lo],b=p[hi],chord=distance(a,b),v=sub(b,a),len=hi-lo;
+          if(len<=1||depth>=24){for(let i=lo+1;i<=hi;i++)result.push('L'+fmt(p[i]));return;}
+          let straight=chord>0;
+          for(let i=lo+1;i<hi&&straight;i++){const q=sub(p[i],a),t=dot(q,v)/(chord*chord);if(t<0||t>1||Math.abs(v[0]*q[1]-v[1]*q[0])/chord>.32)straight=false;}
+          if(straight){result.push('L'+fmt(b));return;}
+          // Tangentes estimadas em uma vizinhanca curta, para reduzir ruido de pixel.
+          const k=Math.min(3,Math.max(1,Math.floor(len/3))),u=norm(sub(p[lo+k],a)),z=norm(sub(p[hi-k],b));
+          const ts=[0];for(let i=lo+1;i<=hi;i++)ts.push(ts[ts.length-1]+distance(p[i],p[i-1]));
+          const total=ts[len];if(!total){result.push('L'+fmt(b));return;}
+          let c00=0,c01=0,c11=0,x0=0,x1=0;
+          for(let i=0;i<=len;i++){
+            const t=ts[i]/total,r=1-t,B0=r*r*r,B1=3*r*r*t,B2=3*r*t*t,B3=t*t*t;
+            const A=[u[0]*B1,u[1]*B1],B=[z[0]*B2,z[1]*B2];
+            const q=[p[lo+i][0]-(B0+B1)*a[0]-(B2+B3)*b[0],p[lo+i][1]-(B0+B1)*a[1]-(B2+B3)*b[1]];
+            c00+=dot(A,A);c01+=dot(A,B);c11+=dot(B,B);x0+=dot(A,q);x1+=dot(B,q);
+          }
+          const det=c00*c11-c01*c01;
+          let h0=det>1e-10?(x0*c11-x1*c01)/det:total/3,h1=det>1e-10?(c00*x1-c01*x0)/det:total/3;
+          if(h0<=0||h1<=0||h0>total||h1>total){h0=h1=total/3;}
+          const c=[a[0]+u[0]*h0,a[1]+u[1]*h0],d=[b[0]+z[0]*h1,b[1]+z[1]*h1];
+          let max=0,split=lo+Math.floor(len/2);
+          for(let i=1;i<len;i++){
+            const t=ts[i]/total,r=1-t;
+            const q=[r*r*r*a[0]+3*r*r*t*c[0]+3*r*t*t*d[0]+t*t*t*b[0],r*r*r*a[1]+3*r*r*t*c[1]+3*r*t*t*d[1]+t*t*t*b[1]];
+            const e=distance(q,p[lo+i]);if(e>max){max=e;split=lo+i;}
+          }
+          if(max<=.62&&len<=350){result.push('C'+fmt(c)+' '+fmt(d)+' '+fmt(b));return;}
+          segment(p,lo,split,depth+1);segment(p,split,hi,depth+1);
+        }
+        // Identifica quinas por direcao media de ambos os lados, e nao por
+        // mudancas de direcao de um unico pixel. Separa as voltas em arcos.
+        const corners=[];
+        if(n>=12){const k=3, scores=points.map((p,i)=>dot(norm(sub(points[(i+k)%n],p)),norm(sub(p,points[(i-k+n)%n]))));
+          for(let i=0;i<n;i++)if(scores[i]<.35&&scores[i]<=scores[(i+n-1)%n]&&scores[i]<scores[(i+1)%n]){if(!corners.length||i-corners[corners.length-1]>=k)corners.push(i);}
+          if(corners.length>1&&n-corners[corners.length-1]+corners[0]<k)corners.pop();
+        }
+        const cuts=corners.length>=2?corners:[0,Math.floor(n/2)];
+        // O primeiro moveto deve corresponder ao primeiro arco.
+        result[0]='M'+fmt(points[cuts[0]]);
+        for(let j=0;j<cuts.length;j++){
+          const a=cuts[j],b=j===cuts.length-1?cuts[0]+n:cuts[j+1],part=[];
+          for(let i=a;i<=b;i++)part.push(points[i%n]);
+          segment(part,0,part.length-1);
+        }
+        return result.join(' ')+'Z';
+      }
+      return contours.map(fit).join(' ');
+    }
+    function buildInternalVector(bounds, draw, smoothAI=false) {
       // A exportação corresponde à área de gravação exibida, sem guias ou seleção.
       const left=Math.max(0,Math.floor(bounds.left)-4), top=Math.max(0,Math.floor(bounds.top)-4);
       const right=Math.min(BASE_WIDTH,Math.ceil(bounds.right)+4), bottom=Math.min(BASE_HEIGHT,Math.ceil(bounds.bottom)+4);
       if(right<=left || bottom<=top) return '<g/>'; // inteiramente fora da área visível
-      const scale=Math.max(2,Math.min(6,Math.floor(Math.sqrt(12000000/((right-left)*(bottom-top)))))); // até 60 amostras/mm; limita memória
+      const scale=Math.max(2,Math.min(smoothAI?12:6,Math.floor(Math.sqrt((smoothAI?16000000:12000000)/((right-left)*(bottom-top)))))); // até 60 amostras/mm; limita memória
       const c=document.createElement('canvas'); c.width=(right-left)*scale; c.height=(bottom-top)*scale;
       const cx=c.getContext('2d',{willReadFrequently:true});
       if(!cx) throw Error('Não foi possível criar a área de vetorização.');
       cx.scale(scale,scale); cx.translate(-left,-top); draw(cx);
-      let d=traceAlphaContours(cx.getImageData(0,0,c.width,c.height));
+      const pixels=cx.getImageData(0,0,c.width,c.height);
+      let d=smoothAI?traceSmoothAI(pixels):traceAlphaContours(pixels);
       c.width=c.height=1;
       if(!d) return '';
       return `<path d="${d}" fill="#000" fill-rule="evenodd" transform="translate(${left} ${top}) scale(${1/scale})"/>`;
     }
-    async function buildTracedTextSvg(state) {
+    async function buildTracedTextSvg(state, smoothAI=false) {
       // Reproduz a mesma fonte, curvatura, posição e contorno usados na prévia.
       await withDeadline(loadFont(state.font,mmToPx(state.sizeMM)),3500);
-      return buildInternalVector(worldTextBounds(state), cx=>renderText(cx,state,false));
+      return buildInternalVector(worldTextBounds(state), cx=>renderText(cx,state,false), smoothAI);
     }
 
     async function buildTextSvg(state,report) {
@@ -20856,7 +20949,7 @@ global.LaserFontKit=load(0);
           if(body.includes('<path')){if(report)report.original++;return `<g transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate}">${body}</g>`;}
         }catch(e){console.warn('Usando traçado de contingência:',state.font,e);}
       }
-      const traced=await buildTracedTextSvg(state);
+      const traced=await buildTracedTextSvg(state,report?.format==='ai');
       if(traced&&traced.includes('<path')){if(report)report.approx.push('Texto: '+state.text+' ('+state.font+')');return traced;}
       throw Error('Sem contorno visível. Confira a fonte e o texto.');
     }
@@ -20890,7 +20983,7 @@ global.LaserFontKit=load(0);
           c.fillStyle='#000';c.textAlign='center';c.textBaseline='middle';c.fillText(icon.char,0,0);
         }
         c.restore();
-      });
+      },report?.format==='ai');
     }
 
     async function buildIconsSvg() {
@@ -20917,7 +21010,7 @@ global.LaserFontKit=load(0);
       }
       return [...doc.documentElement.childNodes].map(n=>new XMLSerializer().serializeToString(n)).join('');
     }
-    async function prepareVectorArtwork(textSnapshot,iconSnapshot){
+    async function prepareVectorArtwork(textSnapshot,iconSnapshot,format='svg'){
       await withDeadline(loadAllFonts(),3500);
       // Preparar as fontes originais antes de medir e exportar cada elemento.
       await Promise.all([...new Set(textSnapshot.map(t=>t.font))].map(loadOutlineFont));
@@ -20925,7 +21018,7 @@ global.LaserFontKit=load(0);
       // Revalidar o tamanho com as fontes reais e manter a prévia coerente.
       textSnapshot.forEach(constrainText);iconSnapshot.forEach(constrainIcon);
       drawCanvas();
-      const report={original:0,approx:[]},parts=[];
+      const report={original:0,approx:[],format},parts=[];
       for(const [items,build,label] of [[textSnapshot,buildTextSvg,'Texto'],[iconSnapshot,buildIconSvg,'Ícone']]){
         for(const item of items){
           const name=item.text||item.name||item.char||'sem nome';
@@ -21024,7 +21117,7 @@ global.LaserFontKit=load(0);
         const one=root.cloneNode(false);one.setAttribute('xmlns',ns);one.append(el.cloneNode(true));
         const xml=new XMLSerializer().serializeToString(one),url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));
         try{const img=new Image();const ok=await withDeadline(new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=url;}),4000,false);if(!ok)throw Error('Não foi possível renderizar elemento complexo.');
-          const part=buildInternalVector({left:0,top:0,right:BASE_WIDTH,bottom:BASE_HEIGHT},c=>c.drawImage(img,0,0,BASE_WIDTH,BASE_HEIGHT));
+          const part=buildInternalVector({left:0,top:0,right:BASE_WIDTH,bottom:BASE_HEIGHT},c=>c.drawImage(img,0,0,BASE_WIDTH,BASE_HEIGHT),true);
           if(!part||!part.includes('<path'))throw Error('Elemento complexo sem contorno visível.');
           const g=document.createElementNS(ns,'g');g.innerHTML=part;root.append(g);try{walk(g,output);}finally{g.remove();}
           report.approx.push('AI: elemento complexo convertido por traçado');
@@ -21047,7 +21140,7 @@ global.LaserFontKit=load(0);
       svgExportMessage('Preparando curvas vetoriais…');
       const textSnapshot=texts.filter(t=>hasTextContent(t.text)).map(t=>({...t})),iconSnapshot=icons.map(i=>({...i})),base=exportName();
       try{
-        const {svg,report}=await prepareVectorArtwork(textSnapshot,iconSnapshot);
+        const {svg,report}=await prepareVectorArtwork(textSnapshot,iconSnapshot,format);
         const name=base+(format==='ai'?'.ai':'.svg');
         const data=format==='ai'?await illustratorFile(svg,base,report):svg;
         lastSvgDownloadUrl=URL.createObjectURL(new Blob([data],{type:format==='ai'?'application/octet-stream':'image/svg+xml;charset=utf-8'}));
