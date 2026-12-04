@@ -21134,29 +21134,95 @@ global.LaserFontKit=load(0);
       return buildInternalVector(worldTextBounds(state), cx=>renderText(cx,state,false), smoothAI);
     }
 
+    // União booleana de glifos preenchidos. As polilinhas auxiliares são usadas
+    // apenas para localizar cruzamentos e classificar as bordas; o arquivo final
+    // usa as curvas originais, subdivididas por De Casteljau.
+    function weldGlyphPaths(shapes,EPS=.012,JOIN=.055){
+      const segments=[], edges=[], groups=[];
+      const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+      const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+      const clamp=t=>Math.max(0,Math.min(1,t));
+      function split(p,t){if(p.length===2){const a=mix(p[0],p[1],t);return [[p[0],a],[a,p[1]]];}const a=mix(p[0],p[1],t),b=mix(p[1],p[2],t),c=mix(p[2],p[3],t),d=mix(a,b,t),e=mix(b,c,t),f=mix(d,e,t);return [[p[0],a,d,f],[f,e,c,p[3]]];}
+      function at(p,t){return split(p,t)[0].at(-1);}
+      function derivative(p,t){if(p.length===2)return sub(p[1],p[0]);const a=sub(p[1],p[0]),b=sub(p[2],p[1]),c=sub(p[3],p[2]),r=1-t;return [3*(r*r*a[0]+2*r*t*b[0]+t*t*c[0]),3*(r*r*a[1]+2*r*t*b[1]+t*t*c[1])];}
+      function interval(p,a,b){if(a===0&&b===1)return p.slice();const q=b===1?p:split(p,b)[0];return a===0?q:split(q,a/b)[1];}
+      function flatten(s,p,a,b,depth){const first=p[0],last=p.at(-1);let flat=p.length===2;
+        if(!flat){const v=sub(last,first),l=Math.hypot(...v);flat=l>0&&p.slice(1,-1).every(q=>{const z=sub(q,first),t=(z[0]*v[0]+z[1]*v[1])/(l*l);return t>=0&&t<=1&&Math.abs(cross(v,z))/l<=EPS;});}
+        if(flat||depth>=18){if(dist(first,last)>1e-9){const e={s,a,b,p:first,q:last,x0:Math.min(first[0],last[0]),x1:Math.max(first[0],last[0]),y0:Math.min(first[1],last[1]),y1:Math.max(first[1],last[1])};edges.push(e);groups[s.g].push(e);}return;}
+        const [l,r]=split(p,.5),m=(a+b)/2;flatten(s,l,a,m,depth+1);flatten(s,r,m,b,depth+1);
+      }
+      function add(p,g){if(p.every(q=>dist(q,p[0])<1e-9))return;const s={p,g,cuts:[0,1]};segments.push(s);flatten(s,p,0,1,0);}
+      for(const shape of shapes){const g=groups.push([])-1, m=shape.matrix, xy=(x,y)=>m?[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]:[x,y];
+        for(const contour of aiPath(shape.d)){let p=xy(contour.ops[0][1],contour.ops[0][2]),start=p;
+          for(const op of contour.ops.slice(1)){const q=xy(op.at(-2),op.at(-1));add(op[0]==='C'?[p,xy(op[1],op[2]),xy(op[3],op[4]),q]:[p,q],g);p=q;}
+          if(dist(p,start)>1e-9)add([p,start],g);
+        }
+      }
+      if(!edges.length||edges.length>35000)throw Error('Geometria fora do limite da união direta.');
+      function cut(e,t){e.s.cuts.push(clamp(e.a+(e.b-e.a)*t));}
+      function intersect(e,f){if(e.s===f.s)return;const r=sub(e.q,e.p),s=sub(f.q,f.p),d=sub(f.p,e.p),den=cross(r,s),lr=Math.hypot(...r),ls=Math.hypot(...s);
+        if(Math.abs(den)<1e-9*lr*ls){if(Math.abs(cross(d,r))>1e-7*lr)return; // segmentos colineares
+          const proj=(p,a,v,l)=>((p[0]-a[0])*v[0]+(p[1]-a[1])*v[1])/(l*l);
+          for(const t of [proj(f.p,e.p,r,lr),proj(f.q,e.p,r,lr)])if(t>0&&t<1)cut(e,t);
+          for(const t of [proj(e.p,f.p,s,ls),proj(e.q,f.p,s,ls)])if(t>0&&t<1)cut(f,t);return;}
+        const t=cross(d,s)/den,u=cross(d,r)/den;if(t< -1e-7||t>1+1e-7||u< -1e-7||u>1+1e-7)return;
+        let x=clamp(e.a+(e.b-e.a)*t),y=clamp(f.a+(f.b-f.a)*u);
+        // Refinamento no cruzamento real das curvas, em vez da interseção das cordas.
+        for(let k=0;k<10;k++){const z=sub(at(e.s.p,x),at(f.s.p,y)),a=derivative(e.s.p,x),b=derivative(f.s.p,y),D=cross(a,b);if(Math.hypot(...z)<1e-8||Math.abs(D)<1e-12)break;const X=x-cross(z,b)/D,Y=y-cross(z,a)/D;if(X<e.a-.02||X>e.b+.02||Y<f.a-.02||Y>f.b+.02)break;x=clamp(X);y=clamp(Y);}
+        e.s.cuts.push(x);f.s.cuts.push(y);
+      }
+      const sorted=edges.slice().sort((a,b)=>a.x0-b.x0);let active=[];
+      for(const e of sorted){active=active.filter(f=>f.x1>=e.x0-1e-7);for(const f of active)if(f.y1>=e.y0-1e-7&&f.y0<=e.y1+1e-7)intersect(e,f);active.push(e);}
+      const groupBoxes=groups.map(es=>es.reduce((b,e)=>[Math.min(b[0],e.x0),Math.min(b[1],e.y0),Math.max(b[2],e.x1),Math.max(b[3],e.y1)],[Infinity,Infinity,-Infinity,-Infinity]));
+      function inside(p){for(let i=0;i<groups.length;i++){const b=groupBoxes[i];if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])continue;let w=0;for(const e of groups[i]){if(e.y0>p[1]||e.y1<=p[1]||e.x1<p[0])continue;const a=e.p,q=e.q;if((a[1]<=p[1])===(q[1]<=p[1]))continue;const x=a[0]+(p[1]-a[1])*(q[0]-a[0])/(q[1]-a[1]);if(x>p[0])w+=q[1]>a[1]?1:-1;}if(w!==0)return true;}return false;}
+      const pieces=[];
+      for(const s of segments){const cuts=s.cuts.sort((a,b)=>a-b).filter((t,i,a)=>i===0||t-a[i-1]>1e-7);
+        for(let i=1;i<cuts.length;i++){const a=cuts[i-1],b=cuts[i],t=(a+b)/2,p=at(s.p,t),d=derivative(s.p,t),l=Math.hypot(...d);if(l<1e-9)continue;const q=interval(s.p,a,b);if(dist(q[0],q.at(-1))<1e-7&&q.every(v=>dist(v,q[0])<1e-6))continue;
+          const n=[-d[1]/l,d[0]/l],h=3*EPS;const left=inside([p[0]+n[0]*h,p[1]+n[1]*h]),right=inside([p[0]-n[0]*h,p[1]-n[1]*h]);if(left===right)continue;pieces.push(left?q:q.reverse());
+        }
+      }
+      if(!pieces.length)throw Error('União sem bordas visíveis.');
+      // Encontra nós comuns sem arredondar os pontos de controle das Bézier.
+      const nodes=[],buckets=new Map(),cell=p=>[Math.floor(p[0]/JOIN),Math.floor(p[1]/JOIN)];
+      function node(p){const [x,y]=cell(p);let best=null,min=JOIN;for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++)for(const n of buckets.get(i+','+j)||[]){const d=dist(n.p,p);if(d<min){best=n;min=d;}}if(best)return best;const n={id:nodes.length,p,out:[],inc:0};nodes.push(n);const k=x+','+y;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(n);return n;}
+      const unique=new Map(),arcs=[];
+      for(const p of pieces){const a=node(p[0]),b=node(p.at(-1));if(a===b&&p.every(q=>dist(q,a.p)<JOIN))continue;const k=a.id+','+b.id;const old=unique.get(k)||[];if(old.some(o=>dist(at(o.p,.5),at(p,.5))<JOIN))continue;const e={p,a,b,used:false};old.push(e);unique.set(k,old);arcs.push(e);a.out.push(e);b.inc++;}
+      if(nodes.some(n=>n.out.length!==n.inc))throw Error('União direta não fechou todos os contornos.');
+      const out=[],fmt=p=>p.map(svgNumber).join(' ');
+      function tangent(p,end){const q=end?p.at(-1):p[0],list=end?p.slice(0,-1).reverse():p.slice(1);for(const v of list){const d=end?sub(q,v):sub(v,q);if(Math.hypot(...d)>1e-8)return d;}return [1,0];}
+      for(const first of arcs){if(first.used)continue;const start=first.a;let e=first,count=0;out.push('M'+fmt(start.p));
+        while(e){e.used=true;const p=e.p;out.push(p.length===2?'L'+fmt(e.b.p):'C'+fmt(p[1])+' '+fmt(p[2])+' '+fmt(e.b.p));if(e.b===start)break;const options=e.b.out.filter(a=>!a.used);if(!options.length||++count>arcs.length)throw Error('Contorno de união interrompido.');const v=tangent(p,true);e=options.reduce((a,b)=>{const score=x=>{const w=tangent(x.p,false);return (v[0]*w[0]+v[1]*w[1])/(Math.hypot(...v)*Math.hypot(...w));};return score(a)>=score(b)?a:b;});}
+        out.push('Z');
+      }
+      if(arcs.some(e=>!e.used)||!out.length)throw Error('União incompleta.');return out.join(' ');
+    }
     async function buildTextSvg(state,report) {
       if(!hasTextContent(state.text))return '';
       const sizePx=mmToPx(state.sizeMM),outlinePx=mmToPx(state.outlineMM);
       const rotate=state.angleDeg?` rotate(${svgNumber(state.angleDeg)})`:'';
       const font=await loadOutlineFont(state.font);
       if(accentProfiles.has(state.font)&&accentPlan(state.text,accentProfiles.get(state.font)).marks.some(Boolean)&&!font)throw Error("A acentuação vetorial precisa do arquivo original da fonte na pasta fonts/.");
-      if(font){
+      if(font && outlinePx<=0){
         try{
           const c=document.createElement('canvas').getContext('2d');
           c.font=`${sizePx}px "${fontFamilyFor(state.font)}", Arial, sans-serif`;
-          const attrs=`fill="#000" fill-rule="nonzero"${outlinePx>0?` stroke="#000" stroke-width="${svgNumber(outlinePx)}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"`:''}`;
-          const paths=(text)=>preciseFontPath(font,text,sizePx,c).map(d=>`<path d="${d}" ${attrs}/>`).join('');
-          let body='';
+          const shapes=[];
           if(state.curve>0&&state.curveDir!=='none'){
-            // Mantém a disposição por caractere adotada pela prévia do editor.
             const glyphs=buildCurvedGlyphs(state.text,c,state.widthScale,state.heightScale,mmToPx(state.curve),state.curveDir,state.curveSpread,state.font);
-            body=glyphs.map(g=>`<g transform="translate(${svgNumber(g.x)} ${svgNumber(g.y)}) rotate(${svgNumber(g.rotation*180/Math.PI)}) scale(${state.widthScale} ${state.heightScale})">${paths(g.char)}</g>`).join('');
-          }else body=`<g transform="scale(${state.widthScale} ${state.heightScale})">${paths(state.text)}</g>`;
-          if(body.includes('<path')){if(report)report.original++;return `<g transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate}">${body}</g>`;}
-        }catch(e){if(accentProfiles.has(state.font)&&accentPlan(state.text,accentProfiles.get(state.font)).marks.some(Boolean))throw e;console.warn('Usando traçado de contingência:',state.font,e);}
+            for(const g of glyphs){const matrix=new DOMMatrix().translate(g.x,g.y).rotate(g.rotation*180/Math.PI).scale(state.widthScale,state.heightScale);for(const d of preciseFontPath(font,g.char,sizePx,c))shapes.push({d,matrix});}
+          }else{
+            const matrix=new DOMMatrix().scale(state.widthScale,state.heightScale);for(const d of preciseFontPath(font,state.text,sizePx,c))shapes.push({d,matrix});
+          }
+          let d;
+          try{d=weldGlyphPaths(shapes);}catch(e){d=weldGlyphPaths(shapes,.004,.025);}
+          if(d){if(report)report.original++;return `<g transform="translate(${svgNumber(state.centerX)} ${svgNumber(state.centerY)})${rotate}"><path d="${d}" fill="#000" fill-rule="nonzero"/></g>`;}
+        }catch(e){console.warn('União direta indisponível; usando silhueta soldada:',state.font,e);}
       }
-      const traced=await buildTracedTextSvg(state,report?.format==='ai');
-      if(traced&&traced.includes('<path')){if(report)report.approx.push('Texto: '+state.text+' ('+state.font+')');return traced;}
+      // Contingência: rasteriza a silhueta já unida e reconstrói curvas suaves.
+      // Também expande o contorno em uma área preenchida, sem linhas duplicadas.
+      const traced=await buildTracedTextSvg(state,true);
+      if(traced&&traced.includes('<path')){if(report)report.approx.push('Texto soldado por traçado: '+state.text+' ('+state.font+')');return traced;}
       throw Error('Sem contorno visível. Confira a fonte e o texto.');
     }
 
