@@ -526,7 +526,7 @@
           <li class="howto-item"><strong>Usar no celular.</strong> A área de gravação permanece no topo. Para mudar uma barra deslizante, toque em Ajustar e deslize na horizontal. Ao rolar o painel, tocar fora ou ativar outra barra, ela fica protegida novamente.</li>
           <li class="howto-item"><strong>Ícones e emojis.</strong> Escolha uma categoria ou procure pelo nome. Toque no desenho para inseri-lo. O catálogo contém vetores pretos. Também é possível carregar SVG ou PNG próprios e ajustar sua posição, tamanho e ângulo.</li>
           <li class="howto-item"><strong>Gerenciar a arte.</strong> Use Duplicar, Excluir, Desfazer e Refazer. O projeto é salvo automaticamente neste navegador; Salvar local e Carregar local permitem guardar e recuperar a composição. Exporte o projeto em JSON para transferi-lo ou continuar em outro dispositivo.</li>
-          <li class="howto-item"><strong>Baixar para gravação.</strong> Confira a composição e escolha SVG · Curvas ou Adobe Illustrator (.ai) · curvas para arquivos vetoriais. Para enviar uma imagem, escolha PNG com fundo branco ou transparente e a resolução desejada. Se não informar o nome do arquivo, será usado o primeiro nome do texto, quando disponível.</li>
+          <li class="howto-item"><strong>Baixar para gravação.</strong> Confira a composição e escolha SVG · Curvas ou Adobe Illustrator (.ai) · curvas para arquivos vetoriais. Para enviar uma imagem, escolha PNG com fundo branco ou transparente e a resolução desejada. Se não informar o nome do arquivo, será usado o conteúdo do primeiro texto, até 100 caracteres, quando disponível.</li>
           <li class="howto-item"><strong>Compartilhar pelo WhatsApp.</strong> Envie o AI como documento. Se o celular apenas trocar a extensão .ai por .ps, renomeie o arquivo para .ai e confira se abre normalmente no Illustrator ou no CorelDRAW.</li>
         </ol>
         <div class="howto-shortcuts"><strong>Atalhos no computador:</strong> Ctrl/Cmd+A seleciona todos; P centraliza; Ctrl/Cmd+D duplica; Delete exclui; Ctrl/Cmd+Z desfaz; Ctrl/Cmd+Y refaz; Ctrl/Cmd+S salva localmente. Setas movem a seleção.</div>
@@ -665,7 +665,7 @@
     <div class="icon-list" id="iconList"></div>
 
     <div class="group-title">Baixar</div>
-    <label for="fileName">Nome do arquivo</label><input id="fileName" maxlength="100" placeholder="Automático: primeiro nome" />
+    <label for="fileName">Nome do arquivo</label><input id="fileName" maxlength="100" placeholder="Automático: primeiro texto" />
     <label for="pngQuality">Resolução PNG</label><select id="pngQuality"><option value="1">1200 × 1200 px</option><option value="2" selected>2400 × 2400 px (HD)</option><option value="3">3600 × 3600 px</option></select>
     <div id="canvasNote" class="canvas-note" role="status" hidden></div>
     <div class="toolbar png-actions">
@@ -21365,12 +21365,12 @@ global.LaserFontKit=load(0);
         .replace(/\s+/g,' ')
         .trim()
         .replace(/^\.+|\.+$/g,'')
-        .slice(0,60);
+        .slice(0,100).replace(/[. ]+$/g,'');
     }
-    function getFirstTextWord(){
+    function getFirstTextContent(){
       const firstText = texts.find(t=>hasTextContent(t?.text));
       if(!firstText) return '';
-      return String(firstText.text).trim().split(/\s+/)[0] || '';
+      return String(firstText.text).trim();
     }
     function downloadBlob(blob,name){
       if(window.navigator && typeof window.navigator.msSaveOrOpenBlob==='function'){
@@ -21414,7 +21414,7 @@ global.LaserFontKit=load(0);
     function exportName(){
       const manual = sanitizeFileBaseName(document.getElementById('fileName')?.value || '');
       if(manual) return manual;
-      const automatic = sanitizeFileBaseName(getFirstTextWord());
+      const automatic = sanitizeFileBaseName(getFirstTextContent());
       return automatic || 'gravacao';
     }
     function sanitizeSvg(source){
