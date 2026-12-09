@@ -509,6 +509,37 @@
     .icon-tile-name{font:600 .65rem/1.15 Arial,sans-serif;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
     #iconSearch{margin-top:0;margin-bottom:6px;}
     @media(max-width:700px){.icon-category-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));}}
+    /* Contatos fora do canvas: não entram nos arquivos exportados. */
+    .workspace-stage {position:relative;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;}
+    .studio-contacts {width:min(100%,960px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;border-top:1px solid #d5dce6;padding:10px 4px 0;color:#64748b;font-size:.78rem;line-height:1.4;}
+    .studio-credits {text-align:center;}
+    .studio-credits strong {color:#334155;font-weight:750;}
+    .studio-contact {display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;font-weight:650;white-space:nowrap;min-height:30px;border-radius:6px;}
+    .studio-contact svg {width:17px;height:17px;flex:none;}
+    .studio-whatsapp {color:#15803d;}
+    .studio-instagram {color:#be185d;}
+    .studio-contact:hover {text-decoration:underline;}
+    .studio-contact:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
+    @media(max-width:680px), (pointer:coarse) and (max-width:900px) {
+      .workspace-stage {gap:3px;container-type:inline-size;}
+      .studio-contacts {width:100%;padding:2px 0 0;gap:2px 6px;justify-content:space-between;font-size:.68rem;}
+      .studio-credits {display:none;}
+      .studio-contact {min-height:32px;gap:4px;padding:2px 3px;}
+      .studio-contact svg {width:16px;height:16px;}
+      /* Em telas com folga lateral, usar apenas os ícones nas margens,
+         conservando integralmente o tamanho original da área de gravação. */
+      @container (min-width: calc(45vh + 84px)) {
+        .studio-contacts {position:absolute;inset:0;border:0;padding:0;pointer-events:none;align-items:center;flex-wrap:nowrap;}
+        .studio-contact {pointer-events:auto;width:38px;height:38px;min-height:38px;padding:0;background:#fff;border:1px solid #d5dce6;border-radius:10px;}
+        .studio-contact svg {width:22px;height:22px;}
+        .studio-contact span {display:none;}
+      }
+    }
+    @media(max-width:340px) {
+      .studio-contacts {font-size:.63rem;gap:2px;}
+      .studio-contact {gap:3px;padding:2px 0;}
+      .studio-contact svg {width:15px;height:15px;}
+    }
   </style>
 </head>
 <body>
@@ -684,7 +715,20 @@
 
   <div class="preview">
     <div class="workspace-head"><strong>Área de gravação</strong><div class="workspace-tools"><label class="checkline" title="Grade de 10 mm"><input type="checkbox" id="showGrid" /> Grade</label><label class="checkline" title="Guias centrais"><input type="checkbox" id="showGuides" checked /> Guias</label></div></div>
-    <div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" tabindex="0" aria-label="Área de edição da gravação. Ctrl+A seleciona todos; P centraliza."></canvas></div>
+    <div class="workspace-stage">
+      <div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" tabindex="0" aria-label="Área de edição da gravação. Ctrl+A seleciona todos; P centraliza."></canvas></div>
+      <footer class="studio-contacts" aria-label="Contatos do STUDIO GRAVER">
+        <div class="studio-credits">Disponibilizado por <strong>STUDIO GRAVER</strong> — Gravação e Corte a Laser</div>
+        <a class="studio-contact studio-whatsapp" href="https://wa.me/5554996702690" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (54) 9 9670-2690" title="WhatsApp (54) 9 9670-2690">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 11.8a8.8 8.8 0 0 1-13 7.8L3 21l1.4-4.7A8.8 8.8 0 1 1 20.8 11.8Z"/><path d="M9 7.5c-.7-.3-1.5.2-1.6 1.1-.3 2.6 4 6.9 6.6 7.1.8.1 1.7-.7 1.9-1.4l-2.6-1.4-.9 1c-1.6-.6-2.9-1.9-3.4-3.4l.9-.9L9 7.5Z"/></svg>
+          <span>(54) 9 9670-2690</span>
+        </a>
+        <a class="studio-contact studio-instagram" href="https://www.instagram.com/studiograverpersonaliza/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @studiograverpersonaliza" title="Instagram @studiograverpersonaliza">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@studiograverpersonaliza</span>
+        </a>
+      </footer>
+    </div>
   </div>
 
   <script>
