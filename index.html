@@ -565,7 +565,7 @@
       <div id="howToPanel" class="howto-panel" hidden>
         <ol class="howto-list">
           <li class="howto-item"><strong>Adicionar texto.</strong> Digite um nome ou frase em Novo texto, escolha a fonte e clique em Adicionar. Para inserir várias linhas em um único objeto centralizado, marque Texto em várias linhas e pressione Enter a cada quebra de linha. Não há limite específico de linhas. Em uma linha, Enter adiciona o texto; no modo multilinhas, Ctrl/Cmd+Enter adiciona. Repita para inserir outros objetos.</li>
-          <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. Consulte as dimensões em milímetros acima das barras.</li>
+          <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. A barra Tamanho do objeto (mm) redimensiona também ícones, arquivos importados e seleções múltiplas. Consulte as dimensões em milímetros acima das barras.</li>
           <li class="howto-item"><strong>Organizar na área de gravação.</strong> Arraste os elementos para posicioná-los. Use as alças dos cantos para mudar o tamanho proporcionalmente, as laterais para a largura e as superior e inferior para a altura. Grade e Guias auxiliam no alinhamento e não aparecem na exportação.</li>
           <li class="howto-item"><strong>Selecionar vários elementos.</strong> Use Selecionar todos (ou Ctrl/Cmd+A no computador) para selecionar textos e ícones juntos. No computador, Shift+clique alterna a seleção de cada item. Mova ou redimensione o conjunto pelas alças. Use Centralizar para posicioná-lo no centro.</li>
           <li class="howto-item"><strong>Usar no celular.</strong> A área de gravação permanece no topo. Para mudar uma barra deslizante, toque em Ajustar e deslize na horizontal. Ao rolar o painel, tocar fora ou ativar outra barra, ela fica protegida novamente.</li>
@@ -649,7 +649,7 @@
     <p id="realSizeText" class="hint" title="Dimensões aproximadas da seleção no Canvas, incluindo rotação e redimensionamento.">Altura: 0,0 mm x Largura: 0,0 mm</p>
 
     <p class="touch-range-hint">Para evitar alterações ao rolar, toque em <strong>Ajustar</strong> na barra desejada e deslize na horizontal. As demais ficam protegidas.</p>
-    <label for="sizeInput">Tamanho do Texto (mm)</label>
+    <label for="sizeInput">Tamanho do objeto (mm)</label>
     <input type="range" id="sizeInput" min="1" max="120" step="0.1" value="10" />
 
     <label for="angleInput">Ângulo (°)</label>
@@ -19575,6 +19575,41 @@ global.LaserFontKit=load(0);
       selectedInfo.textContent = 'Nenhum item selecionado';
     }
 
+    let sizeControlMode='text',lastTextSize=10;
+    function longestBounds(b){return b?Math.max(.01,b.right-b.left,b.bottom-b.top):0;}
+    function refreshObjectSizeControl(){
+      const el=document.getElementById('sizeInput'),t=getSelectedText();
+      if(selectedItem&&!t){
+        if(sizeControlMode!=='object')lastTextSize=Number(el.value)||10;
+        sizeControlMode='object';
+        const b=selectionBounds();
+        if(b)el.value=String(Math.max(1,Math.min(120,Math.round(pxToMm(longestBounds(b))*10)/10)));
+      }else{
+        if(t)el.value=String(t.sizeMM);
+        else if(sizeControlMode==='object')el.value=String(lastTextSize);
+        sizeControlMode='text';lastTextSize=Number(el.value)||10;
+      }
+    }
+    // Redimensiona ícones/arquivos e conjuntos proporcionalmente pelo maior
+    // lado visível, preservando a proporção e mantendo a arte dentro do Canvas.
+    function resizeObjectsToMM(targetMM,entries=selectedEntries()){
+      if(!entries.length||!Number.isFinite(targetMM))return;
+      const b=selectionBounds(entries);if(!b)return;
+      const w=Math.max(.01,b.right-b.left),h=Math.max(.01,b.bottom-b.top);
+      const a={x:(b.left+b.right)/2,y:(b.top+b.bottom)/2};
+      const snapshot=entries.map(({type,item})=>({type,item,center:itemCenter(type,item),sx:stretchValue(item.canvasScaleX),sy:stretchValue(item.canvasScaleY)}));
+      const low=Math.max(.0001,...snapshot.map(v=>Math.max(.0001/v.sx,.0001/v.sy)));
+      const high=Math.min((BASE_WIDTH-2*FIT_MARGIN)/w,(BASE_HEIGHT-2*FIT_MARGIN)/h,...snapshot.map(v=>Math.min(10000/v.sx,10000/v.sy)));
+      const f=Math.max(low,Math.min(high,mmToPx(Math.max(1,Math.min(120,targetMM)))/Math.max(w,h)));
+      for(const v of snapshot){
+        const {type,item,center}=v;
+        item.canvasScaleX=v.sx*f;item.canvasScaleY=v.sy*f;
+        const x=a.x+(center.x-a.x)*f,y=a.y+(center.y-a.y)*f;
+        if(type==='text'){item.centerX=x;item.centerY=y;}
+        else{const dims=getIconDimensions(item);item.x=x-dims.width/2;item.y=y-dims.height/2;}
+      }
+      moveSelection(0,0,entries);
+    }
     let axisSelectionKey='', axisReference=null;
     function setAxisPercent(id, percent) {
       const el=document.getElementById(id);
@@ -19623,6 +19658,7 @@ global.LaserFontKit=load(0);
       suppressSync = true;
       document.getElementById('fontSelect').value = 'Dancing Script';
       document.getElementById('sizeInput').value = '10';
+      sizeControlMode='text';lastTextSize=10;
       document.getElementById('angleInput').value = '0';
       setAxisPercent('heightInput',100);
       setAxisPercent('widthInput',100);
@@ -20106,6 +20142,7 @@ global.LaserFontKit=load(0);
       const selected = getSelectedText();
       const axis=controlId==='widthInput'?'X':controlId==='heightInput'?'Y':null;
       if(!selected){
+        if(controlId==='sizeInput'&&selectedItem){resizeObjectsToMM(Number(document.getElementById('sizeInput').value));refreshObjectSizeControl();return;}
         if(!axis||!selectedItem||!axisReference)return;
         const b=selectionBounds();if(!b)return;
         const current=axis==='X'?b.right-b.left:b.bottom-b.top;
@@ -20278,10 +20315,11 @@ global.LaserFontKit=load(0);
         const wrapper = document.createElement('div');
         if (isItemSelected('icon',icon.id)) wrapper.classList.add('selected-layer');
 
+        const visibleSize=longestBounds(iconWorldBounds(icon));
         wrapper.innerHTML = `
           <div style="font-size:18px; margin-bottom:6px; color:#111;"></div>
-          <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Tamanho <span class="icon-size-value" data-icon-size-value="${index}">${pxToMm(icon.size).toFixed(1).replace('.',',')} mm</span></label>
-          <input type="range" class="icon-size-slider" min="10" max="220" step="1" value="${Math.round(icon.size)}" data-size="${index}">
+          <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Tamanho <span class="icon-size-value" data-icon-size-value="${index}">${pxToMm(visibleSize).toFixed(1).replace('.',',')} mm</span></label>
+          <input type="range" class="icon-size-slider" min="10" max="${BASE_WIDTH}" step="1" value="${Math.round(visibleSize)}" data-size="${index}">
           <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Rotação</label>
           <input type="range" class="icon-rotate-slider" min="-180" max="180" value="${Math.round(icon.angle || 0)}" data-rotate="${index}">
           <div class="icon-row">
@@ -20328,12 +20366,11 @@ global.LaserFontKit=load(0);
           const icon = icons[i];
           if (!icon) return;
           selectItem('icon', icon.id);
-          icon.size = Number(e.target.value);
-          invalidateIconCaches(icon);
-          constrainIcon(icon);
-          e.target.value=String(icon.size);
+          resizeObjectsToMM(pxToMm(Number(e.target.value)),[{type:'icon',item:icon}]);
+          const visibleSize=longestBounds(iconWorldBounds(icon));
+          e.target.value=String(Math.round(visibleSize));
           const readout=iconList.querySelector(`[data-icon-size-value="${i}"]`);
-          if(readout)readout.textContent=pxToMm(icon.size).toFixed(1).replace('.',',')+' mm';
+          if(readout)readout.textContent=pxToMm(visibleSize).toFixed(1).replace('.',',')+' mm';
           await drawCanvas();
         });
         slider.addEventListener('change', () => endLiveEditSession());
@@ -20420,6 +20457,7 @@ global.LaserFontKit=load(0);
       loadAllFonts();
       constrainScene();
       refreshAxisControls();
+      refreshObjectSizeControl();
       updateExtraFontStatus();
       renderScene(ctx,true); drawResizeHandles(ctx); drawMultiSelection(ctx);
       const selected=getSelectedText(); const draft=getControlState();
@@ -20433,7 +20471,7 @@ global.LaserFontKit=load(0);
       const outside=texts.some(t=>{const b=worldTextBounds(t);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;}) || icons.some(i=>{const d=getIconDimensions(i), b=getIconBounds(i);const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,i.x+d.width/2,i.y+d.height/2,i.angle||0));return pts.some(p=>p.x<0||p.x>BASE_WIDTH||p.y<0||p.y>BASE_HEIGHT);});
       note.hidden=!outside;note.classList.toggle('warn',outside);note.textContent=outside?'Atenção: há elementos fora da área de gravação. Ajuste antes de exportar.':'';
       updateSelectedInfo(); rebuildTextLayers(); updateNumericControls();
-      const sig=JSON.stringify([icons.map(i=>[i.id,i.name,i.size,i.angle]),selectedItem]);
+      const sig=JSON.stringify([icons.map(i=>[i.id,i.name,i.size,i.angle,i.canvasScaleX,i.canvasScaleY]),selectedItem]);
       if(!iconSliderEditing && sig!==iconControlSignature){iconControlSignature=sig;rebuildIconControls();}
     }
 
@@ -21767,7 +21805,7 @@ global.LaserFontKit=load(0);
     });
     const liveEditControls = ['fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
     liveEditControls.forEach(el=>{
-      el.addEventListener('input',()=>{if(getSelectedText()||(selectedItem&&['widthInput','heightInput'].includes(el.id))){beginLiveEditSession();syncSelectedFromControls(el.id);scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
+      el.addEventListener('input',()=>{if(getSelectedText()||(selectedItem&&['sizeInput','widthInput','heightInput'].includes(el.id))){beginLiveEditSession();syncSelectedFromControls(el.id);scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
       el.addEventListener('blur',endLiveEditSession);el.addEventListener('change',endLiveEditSession);el.addEventListener('pointerup',()=>{if(el.type==='range')endLiveEditSession();});
     });
     document.getElementById('fontSelect').addEventListener('change',e=>{loadFont(e.target.value,100);updateExtraFontStatus();});
