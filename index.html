@@ -424,6 +424,25 @@
     .layer-btn {display:flex;text-align:left;gap:8px;align-items:center;margin:3px 0;padding:7px;font-size:.84rem;}
     .layer-btn span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .layer-btn[aria-pressed=true] {background:#dbeafe;border-color:#2563eb;}
+    .tool-section {background:#fff;border:1px solid #dbe2ea;border-radius:9px;padding:9px;margin:10px 0;}
+    .tool-section summary {cursor:pointer;font-weight:750;font-size:.86rem;color:#334155;}
+    .tool-section[open] summary {margin-bottom:9px;}
+    .tool-section label {font-size:.8rem;color:#334155;}
+    .field-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+    .field-pair input {width:100%;min-width:0;}
+    .align-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;}
+    .align-grid button,.tool-section .compact button {font-size:.74rem;min-height:34px;margin:0;padding:5px 2px;}
+    #multiPickBtn[aria-pressed=true],#panViewBtn[aria-pressed=true] {background:#2563eb;color:white;border-color:#2563eb;}
+    #lineSpacingPanel[hidden] {display:none;}
+    #lineSpacingPanel {margin:0 0 12px;}
+    #lineSpacingPanel label {color:#7c3aed;}
+    .frame-card {border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:10px;margin:14px 0;}
+    .frame-card .group-title {margin:0 0 9px;color:#334155;}
+    .frame-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px;}
+    .frame-grid button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;margin:0;font-size:.68rem;min-width:0;}
+    .frame-grid button:hover {background:#e0f2fe;border-color:#0284c7;}
+    .frame-grid svg {width:32px;height:25px;fill:none;stroke:#111;stroke-width:2;}
+    .frame-card label {font-size:.86rem;color:#334155;}
     .range-wrap {display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;margin-bottom:8px;}
     .range-wrap input {margin:0;min-width:0;}
     .range-wrap input[type=number] {padding:5px;font-size:.83rem;text-align:right;}
@@ -554,6 +573,48 @@
       .studio-contact {gap:3px;padding:2px 0;}
       .studio-contact svg {width:15px;height:15px;}
     }
+    /* A página física fica independente da escala de visualização. */
+    #artViewport {width:min(100%,1000px);height:min(740px,calc(100vh - 180px));min-height:120px;overflow:auto;overscroll-behavior:contain;background:#e9eef4;scrollbar-width:thin;position:relative;}
+    #artBoard {display:grid;grid-template-columns:24px auto;grid-template-rows:24px auto;width:max-content;margin:0 auto;}
+    #artBoard .canvas-shell {width:auto;height:auto;grid-area:2/2;box-shadow:0 3px 12px #1e293b25;}
+    #designCanvas {display:block;aspect-ratio:auto;max-width:none;max-height:none;}
+    #rulerCorner {grid-area:1/1;background:#dbe3ec;color:#64748b;font-size:9px;display:grid;place-items:center;}
+    #rulerH {grid-area:1/2;display:block;background:#f8fafc;}
+    #rulerV {grid-area:2/1;display:block;background:#f8fafc;}
+    .zoom-tools {width:min(100%,760px);display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;}
+    .zoom-tools button {width:auto;min-width:34px;min-height:28px;padding:4px 8px;margin:0;font-size:.78rem;}
+    #zoomReadout {min-width:47px;text-align:center;color:#334155;font-size:.78rem;font-variant-numeric:tabular-nums;}
+    #areaReadout {font-size:.72rem;font-weight:600;color:#475569;white-space:nowrap;}
+    #batchDialog {width:min(92vw,500px);border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 20px 70px #0004;padding:17px;color:#111827;}
+    #batchDialog::backdrop {background:#0f172a88;}
+    #batchDialog textarea {width:100%;min-height:120px;resize:vertical;border:1px solid #cbd5e1;border-radius:7px;padding:8px;font:inherit;}
+    #batchDialog h3 {margin:0 0 10px;}
+    .batch-main-button {width:100%;margin:0 0 8px;background:#e0f2fe!important;border:1px solid #7dd3fc!important;color:#075985!important;font-weight:700;min-height:40px;}
+    #batchDialog {max-height:90dvh;overflow:auto;}
+    #batchCount {font-size:.78rem;font-weight:700;color:#075985;text-align:right;margin:2px 0 7px;}
+    #batchPreviewWrap {display:flex;align-items:center;justify-content:center;min-height:65px;max-height:145px;overflow:hidden;border:1px solid #e2e8f0;border-radius:8px;background:#f1f5f9;margin:5px 0 8px;padding:5px;}
+    #batchPreview {display:block;max-width:100%;max-height:130px;background:#fff;object-fit:contain;}
+    #batchDialog select {width:100%;}
+    #batchFolder {width:100%;margin-top:6px;color:#075985;background:#e0f2fe;border-color:#7dd3fc;}
+    #batchDialog [hidden] {display:none!important;}
+
+    #batchProgress {font-size:.82rem;color:#475569;min-height:18px;overflow-wrap:anywhere;}
+    #shapeOptions[hidden],#shapeSidesWrap[hidden],#cornerRadiusWrap[hidden] {display:none!important;}
+    @media(max-width:680px), (pointer:coarse) and (max-width:900px) {
+      #artViewport {height:min(calc(45dvh + 24px),calc(100vw - 16px));width:100%;min-height:105px;}
+      .zoom-tools button {min-height:30px;font-size:.72rem;padding:3px 6px;}
+      #areaReadout {font-size:.67rem;}
+      .workspace-stage .studio-contacts {position:static;inset:auto;border:0;padding:0;pointer-events:auto;}
+      .workspace-stage .studio-contact {width:auto;height:auto;min-height:24px;}
+      .workspace-stage .studio-contact span {display:inline;}
+      @container (min-width: calc(45vh + 110px)) {
+        .workspace-stage .studio-contacts {position:absolute;inset:0;pointer-events:none;align-items:center;}
+        .workspace-stage .studio-contact {pointer-events:auto;width:34px;height:34px;min-height:34px;}
+        .workspace-stage .studio-contact span {display:none;}
+        #artViewport {width:calc(100% - 78px);}
+      }
+    }
+    @media(max-height:440px) and (orientation:landscape) and (max-width:900px){#artViewport{height:34dvh;min-height:90px;}}
   </style>
 </head>
 <body>
@@ -565,11 +626,14 @@
       <div id="howToPanel" class="howto-panel" hidden>
         <ol class="howto-list">
           <li class="howto-item"><strong>Adicionar texto.</strong> Digite um nome ou frase em Novo texto, escolha a fonte e clique em Adicionar. Para inserir várias linhas em um único objeto centralizado, marque Texto em várias linhas e pressione Enter a cada quebra de linha. Não há limite específico de linhas. Em uma linha, Enter adiciona o texto; no modo multilinhas, Ctrl/Cmd+Enter adiciona. Repita para inserir outros objetos.</li>
-          <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. A barra Tamanho do objeto (mm) redimensiona também ícones, arquivos importados e seleções múltiplas. Consulte as dimensões em milímetros acima das barras.</li>
+          <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. Use Espaçamento entre linhas para aproximá-las ou afastá-las. A barra Tamanho do objeto (mm) redimensiona também ícones, arquivos importados e seleções múltiplas. Consulte as dimensões em milímetros acima das barras.</li>
           <li class="howto-item"><strong>Organizar na área de gravação.</strong> Arraste os elementos para posicioná-los. Use as alças dos cantos para mudar o tamanho proporcionalmente, as laterais para a largura e as superior e inferior para a altura. Grade e Guias auxiliam no alinhamento e não aparecem na exportação.</li>
           <li class="howto-item"><strong>Selecionar vários elementos.</strong> Use Selecionar todos (ou Ctrl/Cmd+A no computador) para selecionar textos e ícones juntos. No computador, Shift+clique alterna a seleção de cada item. Mova ou redimensione o conjunto pelas alças. Use Centralizar para posicioná-lo no centro.</li>
           <li class="howto-item"><strong>Usar no celular.</strong> A área de gravação permanece no topo. Para mudar uma barra deslizante, toque em Ajustar e deslize na horizontal. Ao rolar o painel, tocar fora ou ativar outra barra, ela fica protegida novamente.</li>
-          <li class="howto-item"><strong>Ícones e emojis.</strong> Escolha uma categoria ou procure pelo nome. Toque no desenho para inseri-lo. O catálogo contém vetores pretos, inclusive escudos em Futebol · Times brasileiros e a bandeira do Brasil. Também é possível carregar AI (Adobe Illustrator), SVG ou PNG próprios e ajustar sua posição, tamanho e ângulo.</li>
+          <li class="howto-item"><strong>Ícones e emojis.</strong> Escolha uma categoria ou procure pelo nome. Toque no desenho para inseri-lo. O catálogo contém vetores pretos, inclusive escudos em Futebol · Times brasileiros e a bandeira do Brasil. Também é possível carregar AI (Adobe Illustrator), SVG, PNG, JPG ou WebP próprios e ajustar sua posição, tamanho e ângulo.</li>
+          <li class="howto-item"><strong>Molduras.</strong> Escolha formas geométricas, linhas, setas e ornamentos. Ajuste preenchimento, contorno simples ou duplo, espessura, tamanho e alças de largura e altura. Clique na borda da moldura ou no seu nome na lista para selecioná-la. O interior fica transparente, permitindo editar o texto normalmente.</li>
+          <li class="howto-item"><strong>Precisão e alinhamento.</strong> Selecione um objeto no Canvas para visualizar a largura × altura em mm junto dele. As medidas são atualizadas ao redimensionar e não saem no arquivo. Use Maximizar na área para ocupar a maior área possível sem distorção. Selecione vários objetos por toque/clique, use Alinhar e distribuir; o ímã encaixa bordas e centros ao arrastar. A régua e o zoom não modificam a arte.</li>
+          <li class="howto-item"><strong>Modelos e lote.</strong> Escolha ou salve uma área de gravação com medidas próprias. Para gerar várias artes com nomes diferentes, digite um nome por linha no campo Novo texto (marque Texto em várias linhas) e clique em Salvar vários nomes em lote: a lista será preenchida automaticamente. Também é possível digitar diretamente na janela; se um texto de várias linhas estiver selecionado no Canvas, suas linhas serão reaproveitadas. Confira a prévia e selecione o formato. Baixe um ZIP com um arquivo por nome ou, nos navegadores compatíveis, salve diretamente em uma pasta. A composição original permanece intacta.</li>
           <li class="howto-item"><strong>Gerenciar a arte.</strong> Use Duplicar, Excluir, Desfazer e Refazer. O projeto é salvo automaticamente neste navegador; Salvar local e Carregar local permitem guardar e recuperar a composição. Exporte o projeto em JSON para transferi-lo ou continuar em outro dispositivo.</li>
           <li class="howto-item"><strong>Baixar para gravação.</strong> Confira a composição e escolha SVG · Curvas ou Adobe Illustrator (.ai) · curvas para arquivos vetoriais. Para enviar uma imagem, escolha PNG com fundo branco ou transparente e a resolução desejada. Se não informar o nome do arquivo, será usado o conteúdo do primeiro texto, até 100 caracteres, quando disponível.</li>
           <li class="howto-item"><strong>Compartilhar pelo WhatsApp.</strong> Envie o AI como documento. Se o celular apenas trocar a extensão .ai por .ps, renomeie o arquivo para .ai e confira se abre normalmente no Illustrator ou no CorelDRAW.</li>
@@ -584,8 +648,9 @@
         <label class="multiline-toggle"><input type="checkbox" id="multilineText" /> Texto em várias linhas</label>
       </div>
       <textarea id="newTextInput" rows="1" maxlength="500" placeholder="Digite um nome ou frase…" autocomplete="off" enterkeyhint="done" aria-describedby="newTextHint"></textarea>
-      <p id="newTextHint" class="text-entry-hint">Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas.</p>
+      <p id="newTextHint" class="text-entry-hint">Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas. Para salvar um arquivo por linha, use Salvar vários nomes em lote.</p>
     </div>
+    <button type="button" id="batchOpenTop" class="batch-main-button">Salvar vários nomes em lote</button>
     <div class="toolbar-4 compact">
       <button type="button" id="addTextBtn">+ Adicionar</button>
       <button type="button" id="duplicateTextBtn">Duplicar</button>
@@ -595,7 +660,29 @@
     <button type="button" id="selectAllBtn" style="background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:8px;font-weight:700;margin-bottom:8px">Selecionar todos (Ctrl+A)</button>
     <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
     <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
-    <details id="layersPanel" open><summary>Textos do projeto <span id="textCount">0</span></summary><div id="textLayers"></div></details>
+    <button type="button" id="multiPickBtn" aria-pressed="false" style="font-size:.8rem;margin:0 0 8px">Selecionar vários por toque/clique</button>
+    <button type="button" id="maximizeArt" disabled style="margin:0 0 8px;font-size:.8rem;min-height:34px;background:#e0f2fe;color:#075985;border-color:#7dd3fc">Maximizar na área</button>
+    <details class="tool-section" id="alignTools">
+      <summary>Alinhar e distribuir</summary>
+      <label for="alignRelative">Referência</label>
+      <select id="alignRelative"><option value="selection">Entre os selecionados</option><option value="page">Área de gravação</option></select>
+      <div class="align-grid">
+        <button type="button" data-align="left">Esquerda</button><button type="button" data-align="cx">Centro H</button><button type="button" data-align="right">Direita</button>
+        <button type="button" data-align="top">Topo</button><button type="button" data-align="cy">Centro V</button><button type="button" data-align="bottom">Base</button>
+      </div>
+      <div class="toolbar compact" style="margin-top:8px"><button type="button" data-distribute="x">Distribuir H</button><button type="button" data-distribute="y">Distribuir V</button></div>
+      <p class="hint" style="font-weight:400;font-size:.75rem;margin:6px 0 0">Selecione 3 ou mais elementos para distribuir com espaços iguais.</p>
+    </details>
+    <details class="tool-section" id="pageTools">
+      <summary>Área de gravação e modelos</summary>
+      <label for="areaModel">Modelos de área (mm)</label>
+      <select id="areaModel"><option value="">Personalizada</option><option value="120,120">Padrão · 120 × 120</option><option value="65,8">Caneta · 65 × 8</option><option value="50,60">Cuia · 50 × 60</option><option value="40,60">Copo · 40 × 60</option><option value="45,25">Chaveiro · 45 × 25</option><option value="240,160">Tábua · 240 × 160</option></select>
+      <div class="field-pair"><label>Largura (mm)<input id="pageWidth" type="number" min="5" max="300" step=".1" value="120"></label><label>Altura (mm)<input id="pageHeight" type="number" min="5" max="300" step=".1" value="120"></label></div>
+      <div class="toolbar compact"><button type="button" id="applyAreaBtn">Aplicar área</button><button type="button" id="saveAreaModelBtn">Salvar modelo</button></div>
+      <button type="button" id="deleteAreaModelBtn" style="font-size:.75rem;margin:5px 0 0" hidden>Excluir modelo personalizado</button>
+      <div class="hint" style="font-size:.75rem;font-weight:400;margin:5px 0 0">Medidas sugeridas; confira a área útil do produto.</div>
+    </details>
+    <details id="layersPanel" open><summary>Textos e formas <span id="textCount">0</span></summary><div id="textLayers"></div></details>
 
     <div class="font-picker-card">
     <label for="fontSelect">Escolher fonte</label>
@@ -671,6 +758,12 @@
     <label for="outlineInput">Contorno (NEGRITO)</label>
     <input type="range" id="outlineInput" min="0" max="0.8" step="0.05" value="0" />
 
+    <div id="lineSpacingPanel" hidden>
+      <label for="lineSpacingInput">Espaçamento entre linhas (%)</label>
+      <input type="range" id="lineSpacingInput" min="-100" max="400" step="5" value="100" />
+      <div class="hint" style="font-size:.78rem;font-weight:400">0 = sem espaço · 100 = padrão · valores negativos aproximam ainda mais.</div>
+    </div>
+
     <label for="curveDirection">Curvatura</label>
     <select id="curveDirection">
       <option value="none">Sem curva</option>
@@ -684,6 +777,34 @@
     <label for="curveSpreadInput">Abertura da Curva</label>
     <input type="range" id="curveSpreadInput" min="70" max="150" value="100" step="1" />
     <div class="hint">Menor = mais fechada | Maior = mais aberta</div>
+
+    <div class="frame-card">
+      <div class="group-title">Formas e molduras</div>
+      <div class="frame-grid">
+        <button type="button" data-frame="circle"><svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="20" cy="15" r="12"/></svg>Círculo</button>
+        <button type="button" data-frame="oval"><svg viewBox="0 0 40 30" aria-hidden="true"><ellipse cx="20" cy="15" rx="17" ry="10"/></svg>Oval</button>
+        <button type="button" data-frame="square"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="8" y="3" width="24" height="24"/></svg>Quadrado</button>
+        <button type="button" data-frame="rectangle"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="5" width="34" height="20"/></svg>Retângulo</button>
+      </div>
+      <div class="frame-grid more-forms">
+        <button type="button" data-frame="line"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 15H36"/></svg>Linha</button>
+        <button type="button" data-frame="rounded" title="Retângulo com cantos arredondados"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="5" width="34" height="20" rx="6"/></svg>Cantos red.</button>
+        <button type="button" data-frame="triangle"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 3L35 26H5Z"/></svg>Triângulo</button>
+        <button type="button" data-frame="star"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 2L24 11H35L27 17L30 27L20 21L10 27L13 17L5 11H16Z"/></svg>Estrela</button>
+        <button type="button" data-frame="polygon"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M10 3H30L37 15L30 27H10L3 15Z"/></svg>Polígono</button>
+        <button type="button" data-frame="arrow"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 10H23V3L37 15L23 27V20H3Z"/></svg>Seta</button>
+        <button type="button" data-frame="ornament"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 15Q10 5 17 15T31 15L37 15M3 15Q10 25 17 15T31 15"/></svg>Decorativa</button>
+        <button type="button" data-frame="flourish"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 15Q7 5 14 15Q20 23 25 15Q31 5 38 15M14 15Q12 26 6 22M25 15Q28 26 34 22"/></svg>Arabesco</button>
+      </div>
+      <div id="shapeOptions">
+        <label for="shapeFill">Preenchimento</label>
+        <select id="shapeFill"><option value="outline">Vazada · contorno</option><option value="solid">Preenchida · preto</option><option value="double">Contorno duplo</option></select>
+        <label id="shapeSidesWrap">Lados do polígono <input id="shapeSides" type="number" min="3" max="12" step="1" value="6"></label>
+        <label id="cornerRadiusWrap">Cantos arredondados (%) <input id="cornerRadius" type="number" min="1" max="50" step="1" value="20"></label>
+      </div>
+      <label for="frameThicknessInput">Espessura do contorno (mm)</label>
+      <input type="range" id="frameThicknessInput" min="0.1" max="5" step="0.1" value="0.6" />
+    </div>
 
     <div class="group-title">Projeto</div>
     <div class="toolbar-3 compact">
@@ -702,8 +823,8 @@
     <div class="group-title">Ícones e Emojis</div>
 
     <label for="iconUpload">Upload de arquivos</label>
-    <input type="file" id="iconUpload" multiple accept=".ai,.svg,.png,application/illustrator,application/postscript,image/svg+xml,image/png" />
-    <p class="hint" style="font-size:.76rem;font-weight:400">AI, SVG ou PNG · até 12 MB por arquivo. Para AI recente, salve com compatibilidade PDF (primeira página/prancheta).</p>
+    <input type="file" id="iconUpload" multiple accept=".ai,.svg,.png,.jpg,.jpeg,.webp,application/illustrator,application/postscript,image/svg+xml,image/png,image/jpeg,image/webp" />
+    <p class="hint" style="font-size:.76rem;font-weight:400">AI, SVG, PNG, JPG ou WebP · até 12 MB. Importação em preto; branco vira transparência. Para AI recente, salve com compatibilidade PDF.</p>
 
     <label for="iconCategorySelect">Categoria</label>
     <select id="iconCategorySelect"></select>
@@ -714,6 +835,7 @@
     <div class="icon-list" id="iconList"></div>
 
     <div class="group-title">Baixar</div>
+    <button type="button" id="batchOpen" style="background:#e0f2fe;border:1px solid #7dd3fc;color:#075985;min-height:42px">Salvar vários nomes em lote</button>
     <label for="fileName">Nome do arquivo</label><input id="fileName" maxlength="100" placeholder="Automático: primeiro texto" />
     <label for="pngQuality">Resolução PNG</label><select id="pngQuality"><option value="1">1200 × 1200 px</option><option value="2" selected>2400 × 2400 px (HD)</option><option value="3">3600 × 3600 px</option></select>
     <div id="canvasNote" class="canvas-note" role="status" hidden></div>
@@ -732,9 +854,10 @@
   </div>
 
   <div class="preview">
-    <div class="workspace-head"><strong>Área de gravação</strong><div class="workspace-tools"><label class="checkline" title="Grade de 10 mm"><input type="checkbox" id="showGrid" /> Grade</label><label class="checkline" title="Guias centrais"><input type="checkbox" id="showGuides" checked /> Guias</label></div></div>
+    <div class="workspace-head"><strong>Área de gravação</strong><div class="workspace-tools"><label class="checkline" title="Grade de 10 mm"><input type="checkbox" id="showGrid" /> Grade</label><label class="checkline" title="Guias centrais"><input type="checkbox" id="showGuides" checked /> Guias</label><label class="checkline" title="Encaixar ao arrastar perto das bordas e centros"><input type="checkbox" id="magneticGuides" checked /> Ímã</label></div></div>
+    <div class="zoom-tools"><button type="button" id="zoomOut" title="Diminuir zoom">−</button><span id="zoomReadout">100%</span><button type="button" id="zoomIn" title="Aumentar zoom">+</button><button type="button" id="zoomFit">Ajustar</button><button type="button" id="panViewBtn" aria-pressed="false">Mover visão</button><span id="areaReadout">120 × 120 mm</span></div>
     <div class="workspace-stage">
-      <div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" tabindex="0" aria-label="Área de edição da gravação. Ctrl+A seleciona todos; P centraliza."></canvas></div>
+      <div id="artViewport"><div id="artBoard"><div id="rulerCorner">mm</div><svg id="rulerH" aria-hidden="true"></svg><svg id="rulerV" aria-hidden="true"></svg><div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" tabindex="0" aria-label="Área de edição da gravação. Ctrl+A seleciona todos; P centraliza."></canvas></div></div></div>
       <footer class="studio-contacts" aria-label="Contatos do STUDIO GRAVER">
         <div class="studio-credits">Disponibilizado por <strong>STUDIO GRAVER</strong> — Gravação e Corte a Laser</div>
         <a class="studio-contact studio-whatsapp" href="https://wa.me/5554996702690" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (54) 9 9670-2690" title="WhatsApp (54) 9 9670-2690">
@@ -749,6 +872,24 @@
     </div>
   </div>
 
+  <dialog id="batchDialog" aria-labelledby="batchHeading">
+    <h3 id="batchHeading">Salvar vários nomes em lote</h3>
+    <label for="batchTarget">Como criar as artes?</label>
+    <select id="batchTarget"></select>
+    <label id="batchNamesLabel" for="batchNames">Digite ou cole um nome por linha</label>
+    <textarea id="batchNames" rows="5" placeholder="Ana Maria&#10;João Pedro&#10;Dr. Julia" spellcheck="false"></textarea>
+    <div id="batchCount" aria-live="polite">0 nomes</div>
+    <label for="batchFormat">Formato dos arquivos</label><select id="batchFormat"><option value="svg">SVG · curvas</option><option value="ai">Adobe Illustrator · curvas</option><option value="png">PNG · fundo branco</option><option value="transparent">PNG · transparente</option></select>
+    <label class="checkline" id="batchFitRow"><input type="checkbox" id="batchFit" checked> Encaixar nomes no tamanho do texto original</label>
+    <label for="batchPreviewName">Prévia da arte (escolha um nome)</label>
+    <select id="batchPreviewName" disabled><option value="">Digite os nomes acima</option></select>
+    <div id="batchPreviewWrap" hidden><canvas id="batchPreview" width="300" height="150" aria-label="Prévia da arte"></canvas></div>
+    <p class="hint" style="font-weight:400;font-size:.78rem">Até 100 nomes por lote (500 caracteres por linha). Um arquivo por linha, com o nome correspondente. Os outros elementos da arte permanecem iguais.</p>
+    <p id="batchProgress" role="status" aria-live="polite"></p>
+    <a id="batchDownload" hidden style="display:none;padding:9px;border:1px solid #16a34a;border-radius:8px;color:#166534;text-align:center;margin:5px 0 9px;font-weight:700">Baixar ZIP das artes</a>
+    <div class="toolbar compact"><button type="button" id="batchClose">Fechar</button><button type="button" id="batchGenerate" style="background:#2563eb;color:#fff">Baixar todos (ZIP)</button></div>
+    <button type="button" id="batchFolder" hidden>Salvar os arquivos em uma pasta</button>
+  </dialog>
   <dialog id="editTextDialog" aria-labelledby="editTextHeading">
     <form id="editTextForm">
       <h3 id="editTextHeading">Alterar texto</h3>
@@ -19114,12 +19255,9 @@ global.LaserFontKit=load(0);
 
 </script>
   <script>
-    const DESIGN_WIDTH_MM = 120;
-    const DESIGN_HEIGHT_MM = 120;
-    const BASE_WIDTH = 1200;
-    const BASE_HEIGHT = 1200;
-    const PX_PER_MM = BASE_WIDTH / DESIGN_WIDTH_MM;
-    const MM_PER_PX = DESIGN_WIDTH_MM / BASE_WIDTH;
+    let DESIGN_WIDTH_MM=120,DESIGN_HEIGHT_MM=120;
+    let BASE_WIDTH=1200,BASE_HEIGHT=1200;
+    const PX_PER_MM=10,MM_PER_PX=.1,MAX_AREA_MM=300;
     const PROJECT_KEY = 'laser_editor_project_v200';
     const LEGACY_PROJECT_KEYS = ['laser_editor_project_v100', 'laser_fontes_project_auto_v2'];
     const AUTO_SAVE_DELAY = 450;
@@ -19199,9 +19337,23 @@ global.LaserFontKit=load(0);
       }
     }
 
+    const FRAME_SHAPES = Object.freeze({circle:'Círculo',oval:'Oval',square:'Quadrado',rectangle:'Retângulo',rounded:'Retângulo arredondado',triangle:'Triângulo',star:'Estrela',polygon:'Polígono',arrow:'Seta',line:'Linha',ornament:'Linha decorativa',flourish:'Arabesco'});
+    const SOLID_SHAPES=new Set(['line','ornament','flourish']);
+    const frameName=shape=>'Forma · '+FRAME_SHAPES[shape];
+    const shapeFillMode=i=>SOLID_SHAPES.has(i.frameShape)?'solid':(['solid','outline','double'].includes(i.shapeFill)?i.shapeFill:'outline');
+    const shapeSidesValue=v=>Math.max(3,Math.min(12,Math.round(Number(v)||6)));
+    const cornerRadiusValue=v=>Math.max(1,Math.min(50,Number(v)||20));
+    const DEFAULT_FRAME_THICKNESS=0.6;
+    function isFrame(icon){return !!icon&&Object.hasOwn(FRAME_SHAPES,icon.frameShape);}
+    function frameThickness(value){return Number.isFinite(Number(value))&&value!=null?Math.max(.1,Math.min(5,Number(value))):DEFAULT_FRAME_THICKNESS;}
+    function lineSpacing(value){return Number.isFinite(Number(value))&&value!=null?Math.max(-100,Math.min(400,Number(value))):100;}
+
     function serializeIcons() {
       return icons.map(icon => ({
         id: icon.id,
+        frameShape: isFrame(icon)?icon.frameShape:null,
+        shapeFill:isFrame(icon)?shapeFillMode(icon):null,shapeSides:shapeSidesValue(icon.shapeSides),cornerRadius:cornerRadiusValue(icon.cornerRadius),
+        frameThicknessMM: isFrame(icon)?frameThickness(icon.frameThicknessMM):null,
         name: icon.name || null,
         char: icon.char || null,
         x: icon.x,
@@ -19213,6 +19365,7 @@ global.LaserFontKit=load(0);
         loaded: !!icon.loaded,
         originalSvg: icon.originalSvg || null,
         srcData: icon.srcData || null,
+        monoPrepared:!!icon.monoPrepared,
         naturalWidth: icon.naturalWidth || null,
         naturalHeight: icon.naturalHeight || null
       }));
@@ -19220,6 +19373,7 @@ global.LaserFontKit=load(0);
 
     function cloneState() {
       return JSON.stringify({
+        pageWidthMM:DESIGN_WIDTH_MM,pageHeightMM:DESIGN_HEIGHT_MM,
         texts,
         icons: serializeIcons(),
         selectedItem,
@@ -19231,6 +19385,7 @@ global.LaserFontKit=load(0);
     async function restoreState(serialized) {
       let data = typeof serialized === 'string' ? JSON.parse(serialized) : serialized;
       data = validateProject(data);
+      setAreaDimensions(data.pageWidthMM,data.pageHeightMM);
       texts = data.texts;
       icons = [];
       selectedItem = data.selectedItem || null;
@@ -19243,6 +19398,9 @@ global.LaserFontKit=load(0);
       for (const icon of restoredIcons) {
         const baseIcon = {
           id: icon.id || nextIconId++,
+          frameShape: icon.frameShape || null,
+          shapeFill:shapeFillMode(icon),shapeSides:shapeSidesValue(icon.shapeSides),cornerRadius:cornerRadiusValue(icon.cornerRadius),
+          frameThicknessMM: frameThickness(icon.frameThicknessMM),
           name: icon.name || null,
           char: icon.char || null,
           x: Number.isFinite(Number(icon.x)) ? Number(icon.x) : 100,
@@ -19254,10 +19412,15 @@ global.LaserFontKit=load(0);
           loaded: !!icon.loaded,
           originalSvg: icon.originalSvg || null,
           srcData: icon.srcData || null,
+          monoPrepared:!!icon.monoPrepared,
           naturalWidth: icon.naturalWidth || null,
           naturalHeight: icon.naturalHeight || null
         };
 
+        if (isFrame(baseIcon)) {
+          icons.push(baseIcon);
+          continue;
+        }
         if (baseIcon.char && !baseIcon.srcData && !baseIcon.originalSvg) {
           icons.push(baseIcon);
           continue;
@@ -19454,6 +19617,7 @@ global.LaserFontKit=load(0);
         heightScale: parseFloat(document.getElementById('heightInput').value) / 100,
         widthScale: parseFloat(document.getElementById('widthInput').value) / 100,
         outlineMM: parseFloat(document.getElementById('outlineInput').value),
+        lineSpacing: lineSpacing(document.getElementById('lineSpacingInput').value),
         curve: parseFloat(document.getElementById('curveInput').value),
         curveDir: document.getElementById('curveDirection').value,
         curveSpread: parseFloat(document.getElementById('curveSpreadInput').value) / 100
@@ -19517,10 +19681,11 @@ global.LaserFontKit=load(0);
       for(const {type,item} of entries)if(type==='text'){item.centerX+=dx;item.centerY+=dy;}else{item.x+=dx;item.y+=dy;}
     }
     function pointInsideSelection(p){const b=selectionBounds();return !!b&&p.x>=b.left&&p.x<=b.right&&p.y>=b.top&&p.y<=b.bottom;}
-    function startGroupDrag(p) {dragging={type:'group',lastX:p.x,lastY:p.y,started:false};}
+    function startGroupDrag(p) {dragging={type:'group',startX:p.x,startY:p.y,entries:resizeSnapshot(),started:false};}
     function handleGroupDrag(p) {
-      if(!dragging.started){if(Math.hypot(p.x-dragging.lastX,p.y-dragging.lastY)<2)return;pushHistory();dragging.started=true;}
-      moveSelection(p.x-dragging.lastX,p.y-dragging.lastY);dragging.lastX=p.x;dragging.lastY=p.y;
+      if(!dragging.started){if(Math.hypot(p.x-dragging.startX,p.y-dragging.startY)<2)return;pushHistory();dragging.started=true;}
+      for(const v of dragging.entries){setItemCenter(v.type,v.item,v.center.x+p.x-dragging.startX,v.center.y+p.y-dragging.startY);}
+      snapDraggedSelection();
     }
     function drawMultiSelection(c) {
       c.save();c.strokeStyle='#2563eb';c.lineWidth=2;c.setLineDash([8,5]);
@@ -19579,11 +19744,12 @@ global.LaserFontKit=load(0);
     function longestBounds(b){return b?Math.max(.01,b.right-b.left,b.bottom-b.top):0;}
     function refreshObjectSizeControl(){
       const el=document.getElementById('sizeInput'),t=getSelectedText();
+      el.max=String(Math.max(DESIGN_WIDTH_MM,DESIGN_HEIGHT_MM,t?.sizeMM||0));
       if(selectedItem&&!t){
         if(sizeControlMode!=='object')lastTextSize=Number(el.value)||10;
         sizeControlMode='object';
         const b=selectionBounds();
-        if(b)el.value=String(Math.max(1,Math.min(120,Math.round(pxToMm(longestBounds(b))*10)/10)));
+        if(b)el.value=String(Math.max(1,Math.min(Math.max(DESIGN_WIDTH_MM,DESIGN_HEIGHT_MM),Math.round(pxToMm(longestBounds(b))*10)/10)));
       }else{
         if(t)el.value=String(t.sizeMM);
         else if(sizeControlMode==='object')el.value=String(lastTextSize);
@@ -19600,7 +19766,7 @@ global.LaserFontKit=load(0);
       const snapshot=entries.map(({type,item})=>({type,item,center:itemCenter(type,item),sx:stretchValue(item.canvasScaleX),sy:stretchValue(item.canvasScaleY)}));
       const low=Math.max(.0001,...snapshot.map(v=>Math.max(.0001/v.sx,.0001/v.sy)));
       const high=Math.min((BASE_WIDTH-2*FIT_MARGIN)/w,(BASE_HEIGHT-2*FIT_MARGIN)/h,...snapshot.map(v=>Math.min(10000/v.sx,10000/v.sy)));
-      const f=Math.max(low,Math.min(high,mmToPx(Math.max(1,Math.min(120,targetMM)))/Math.max(w,h)));
+      const f=Math.max(low,Math.min(high,mmToPx(Math.max(1,Math.min(Math.max(DESIGN_WIDTH_MM,DESIGN_HEIGHT_MM),targetMM)))/Math.max(w,h)));
       for(const v of snapshot){
         const {type,item,center}=v;
         item.canvasScaleX=v.sx*f;item.canvasScaleY=v.sy*f;
@@ -19646,6 +19812,7 @@ global.LaserFontKit=load(0);
       setAxisPercent('heightInput', textObj.heightScale * stretchValue(textObj.canvasScaleY) * 100);
       setAxisPercent('widthInput', textObj.widthScale * stretchValue(textObj.canvasScaleX) * 100);
       document.getElementById('outlineInput').value = textObj.outlineMM;
+      document.getElementById('lineSpacingInput').value = lineSpacing(textObj.lineSpacing);
       document.getElementById('curveInput').value = textObj.curve;
       document.getElementById('curveDirection').value = textObj.curveDir;
       document.getElementById('curveSpreadInput').value = Math.round(textObj.curveSpread * 100);
@@ -19658,11 +19825,12 @@ global.LaserFontKit=load(0);
       suppressSync = true;
       document.getElementById('fontSelect').value = 'Dancing Script';
       document.getElementById('sizeInput').value = '10';
-      sizeControlMode='text';lastTextSize=10;
+      sizeControlMode='text';lastTextSize=10;frameAngleMode=false;savedDraftAngle=0;
       document.getElementById('angleInput').value = '0';
       setAxisPercent('heightInput',100);
       setAxisPercent('widthInput',100);
       document.getElementById('outlineInput').value = '0';
+      document.getElementById('lineSpacingInput').value = '100';
       document.getElementById('curveInput').value = '0';
       document.getElementById('curveDirection').value = 'none';
       document.getElementById('curveSpreadInput').value = '100';
@@ -19748,7 +19916,7 @@ global.LaserFontKit=load(0);
         }else if(line)include(line,0,0,0);
         if(!Number.isFinite(top)){left=right=0;top=-sizePx*state.heightScale/2;bottom=-top;}
         // Separação automática a partir da altura visual, incluindo contornos e curvas.
-        const offset=prevBottom===null?0:prevBottom+sizePx*state.heightScale*.22-top;
+        const offset=prevBottom===null?0:prevBottom+sizePx*state.heightScale*.22*lineSpacing(state.lineSpacing)/100-top;
         prevBottom=bottom+offset;
         for(const run of rowRuns)runs.push({...run,y:run.y+offset});
         minX=Math.min(minX,left);maxX=Math.max(maxX,right);
@@ -19828,10 +19996,14 @@ global.LaserFontKit=load(0);
       const octx = off.getContext('2d');
       octx.clearRect(0, 0, w, h);
       octx.drawImage(icon.img, 0, 0, w, h);
-      octx.globalCompositeOperation = 'source-in';
-      octx.fillStyle = '#000';
-      octx.fillRect(0, 0, w, h);
-      octx.globalCompositeOperation = 'source-over';
+      if(icon.srcData&&!icon.monoPrepared){
+        const pixels=octx.getImageData(0,0,w,h);blackenPixels(pixels);octx.putImageData(pixels,0,0);
+      }else{
+        octx.globalCompositeOperation = 'source-in';
+        octx.fillStyle = '#000';
+        octx.fillRect(0, 0, w, h);
+        octx.globalCompositeOperation = 'source-over';
+      }
 
       icon._renderCache = off;
       icon._renderCacheKey = cacheKey;
@@ -19859,8 +20031,100 @@ global.LaserFontKit=load(0);
       targetCtx.drawImage(blackCanvas,-dims.width/2,-dims.height/2,dims.width,dims.height);
     }
 
+    // Uma moldura é um caminho composto, sem preenchimento branco ou imagem.
+    // As espessuras são compensadas no espaço físico quando se redimensionam as alças.
+    function frameGeometry(icon,dims=getIconDimensions(icon)){
+      const rx=dims.width/2,ry=dims.height/2,a=(icon.angle||0)*Math.PI/180,sx=stretchValue(icon.canvasScaleX),sy=stretchValue(icon.canvasScaleY);
+      const ux=Math.hypot(sx*Math.cos(a),sy*Math.sin(a)),uy=Math.hypot(sx*Math.sin(a),sy*Math.cos(a)),nx=sx*sy/uy,ny=sx*sy/ux;
+      const count=shapeFillMode(icon)==='double'?3:1;
+      const stroke=Math.min(mmToPx(frameThickness(icon.frameThicknessMM)),.9*rx*nx/count,.9*ry*ny/count);
+      return {rx,ry,ix:rx-stroke/nx,iy:ry-stroke/ny,nx,ny,stroke,oval:icon.frameShape==='circle'||icon.frameShape==='oval'};
+    }
+    function normalizedPolygon(shape,sides){
+      if(shape==='triangle')return [[0,-1],[1,1],[-1,1]];
+      if(shape==='arrow')return [[-1,-.34],[.05,-.34],[.05,-1],[1,0],[.05,1],[.05,.34],[-1,.34]];
+      const n=shape==='star'?10:shapeSidesValue(sides);
+      const points=Array.from({length:n},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n,r=shape==='star'&&i%2?.44:1;return [Math.cos(a)*r,Math.sin(a)*r];});
+      const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+      return points.map(([x,y])=>[2*(x-minX)/(maxX-minX)-1,2*(y-minY)/(maxY-minY)-1]);
+    }
+    function framePathData(icon,dims=getIconDimensions(icon)){
+      const {rx,ry,nx,ny,stroke,oval}=frameGeometry(icon,dims),shape=icon.frameShape,mode=shapeFillMode(icon);
+      const n=v=>Number(v.toFixed(8)),pt=(x,y)=>n(x)+' '+n(y);
+      if(shape==='ornament'){ // tapered, smooth double wave
+        return `M${pt(-rx,0)} C${pt(-rx*.65,-ry)} ${pt(-rx*.35,-ry)} ${pt(0,0)} C${pt(rx*.35,ry)} ${pt(rx*.65,ry)} ${pt(rx,0)} C${pt(rx*.65,ry*.38)} ${pt(rx*.35,ry*.38)} ${pt(0,0)} C${pt(-rx*.35,-ry*.38)} ${pt(-rx*.65,-ry*.38)} ${pt(-rx,0)} Z`;
+      }
+      if(shape==='flourish'){
+        const half=(sign)=>{const p=(x,y)=>pt(x*rx*sign,y*ry);return `M${p(0,0)} C${p(.25,-1.33)} ${p(.73,-1.33)} ${p(1,-.05)} C${p(.85,-.70)} ${p(.50,-.85)} ${p(.28,-.16)} C${p(.44,.62)} ${p(.69,.62)} ${p(.83,.08)} C${p(.93,.83)} ${p(.45,1.33)} ${p(0,0)} Z`;};
+        return half(1)+' '+half(-1)+` M${pt(0,-ry*.25)} L${pt(rx*.07,0)} L${pt(0,ry*.25)} L${pt(-rx*.07,0)} Z`;
+      }
+      function contour(x,y,reverse,ring){
+        if(oval){const sweep=reverse?0:1;return `M${n(x)} 0 A${n(x)} ${n(y)} 0 0 ${sweep} ${n(-x)} 0 A${n(x)} ${n(y)} 0 0 ${sweep} ${n(x)} 0 Z`;}
+        if(['triangle','star','polygon','arrow'].includes(shape)){
+          let ps=normalizedPolygon(shape,icon.shapeSides);if(reverse)ps=ps.reverse();
+          return 'M'+ps.map(([u,v])=>pt(x*u,y*v)).join(' L')+' Z';
+        }
+        if(shape==='rounded'){
+          const k=cornerRadiusValue(icon.cornerRadius)/50,r=Math.max(.001,Math.min(x,y,Math.min(rx,ry)*k-ring*stroke/Math.max(nx,ny)));
+          const h=n(x-r),v=n(y-r),xx=n(x),yy=n(y),rr=n(r);
+          return `M${-h} ${-yy} H${h} A${rr} ${rr} 0 0 1 ${xx} ${-v} V${v} A${rr} ${rr} 0 0 1 ${h} ${yy} H${-h} A${rr} ${rr} 0 0 1 ${-xx} ${v} V${-v} A${rr} ${rr} 0 0 1 ${-h} ${-yy} Z`;
+        }
+        return reverse?`M${pt(-x,-y)} V${n(y)} H${n(x)} V${n(-y)} Z`:`M${pt(-x,-y)} H${n(x)} V${n(y)} H${n(-x)} Z`;
+      }
+      const rings=mode==='solid'?1:mode==='double'?4:2;
+      return Array.from({length:rings},(_,i)=>contour(rx-i*stroke/nx,ry-i*stroke/ny,i%2===1,i)).join(' ');
+    }
+    function frameHit(icon,p){
+      const {nx,ny}=frameGeometry(icon),path=new Path2D(framePathData(icon));
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);const hit=ctx.isPointInPath(path,p.x,p.y,'evenodd');ctx.restore();
+      if(hit)return true;
+      // Tolerância de toque apenas ao redor da borda; o centro vazado permanece selecionável.
+      const tol=Math.max(3,resizeHandleRadius()*.55),tx=tol/nx,ty=tol/ny;
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);
+      let near=false;for(const [x,y] of [[tx,0],[-tx,0],[0,ty],[0,-ty],[tx*.7,ty*.7],[-tx*.7,-ty*.7],[tx*.7,-ty*.7],[-tx*.7,ty*.7]])if(ctx.isPointInPath(path,p.x+x,p.y+y,'evenodd')){near=true;break;}
+      ctx.restore();return near;
+    }
+    function addFrame(shape){
+      if(!Object.hasOwn(FRAME_SHAPES,shape))return;
+      endLiveEditSession();pushHistory();
+      const wide=['oval','rectangle','rounded','arrow','ornament','flourish','line'].includes(shape),size=200,scale=wide?3.5:3;
+      const mode=SOLID_SHAPES.has(getSelectedIcon()?.frameShape)?'outline':document.getElementById('shapeFill').value,thickness=frameThickness(document.getElementById('frameThicknessInput').value);
+      const h=shape==='line'?10:shape==='ornament'?55:shape==='flourish'?65:wide?120:200;
+      const icon={id:nextIconId++,name:frameName(shape),frameShape:shape,shapeFill:SOLID_SHAPES.has(shape)?'solid':mode,shapeSides:shapeSidesValue(document.getElementById('shapeSides').value),cornerRadius:cornerRadiusValue(document.getElementById('cornerRadius').value),frameThicknessMM:thickness,size,naturalWidth:200,naturalHeight:h,angle:0,canvasScaleX:scale,canvasScaleY:shape==='line'?thickness*PX_PER_MM/h:scale,loaded:false};
+      const dims=getIconDimensions(icon);icon.x=BASE_WIDTH/2-dims.width/2;icon.y=BASE_HEIGHT/2-dims.height/2;
+      icons.push(icon);selectItem('icon',icon.id);drawCanvas();scheduleProjectSave();
+    }
+    let frameAngleMode=false,savedDraftAngle=0;
+    function refreshFrameAndLineControls(){
+      const current=getSelectedIcon(),t=getSelectedText();
+      const linePanel=document.getElementById('lineSpacingPanel');
+      const showLines=t?/[\r\n]/.test(t.text):!selectedItem&&(document.getElementById('multilineText').checked||/[\r\n]/.test(document.getElementById('newTextInput').value));
+      if(!showLines&&!linePanel.hidden&&activeSafeRange&&linePanel.contains(activeSafeRange))lockSafeRange();
+      linePanel.hidden=!showLines;
+      const angle=document.getElementById('angleInput');
+      if(isFrame(current)){
+        if(!frameAngleMode)savedDraftAngle=Number(angle.value)||0;
+        frameAngleMode=true;angle.value=String(current.angle||0);
+        const mode=document.getElementById('shapeFill');
+        mode.value=shapeFillMode(current);
+        document.getElementById('shapeSides').value=shapeSidesValue(current.shapeSides);
+        document.getElementById('cornerRadius').value=cornerRadiusValue(current.cornerRadius);
+        document.getElementById('frameThicknessInput').value=String(frameThickness(current.frameThicknessMM));
+      }else if(frameAngleMode){
+        if(!t)angle.value=String(savedDraftAngle);
+        frameAngleMode=false;
+      }
+      document.getElementById('shapeFill').disabled=isFrame(current)&&SOLID_SHAPES.has(current.frameShape);
+      document.getElementById('shapeSidesWrap').hidden=!isFrame(current)||current.frameShape!=='polygon';
+      document.getElementById('cornerRadiusWrap').hidden=!isFrame(current)||current.frameShape!=='rounded';
+      const thickness=document.getElementById('frameThicknessInput');
+      thickness.disabled=isFrame(current)&&current.frameShape!=='line'&&shapeFillMode(current)==='solid';
+      if(thickness.disabled&&activeSafeRange&&activeSafeRange.contains(thickness))lockSafeRange();
+    }
+
     function getIconBounds(icon) {
       const dims = getIconDimensions(icon);
+      if(isFrame(icon))return {minX:-dims.width/2,maxX:dims.width/2,minY:-dims.height/2,maxY:dims.height/2};
       if (icon.loaded && icon.img) {
         if (!icon._alphaBounds) {
           const w = Math.max(1, icon.img.naturalWidth || icon.img.width || Math.round(dims.width) || 1);
@@ -19911,8 +20175,8 @@ global.LaserFontKit=load(0);
       return { minX: -left, minY: -ascent, maxX: right, maxY: descent };
     }
 
-    function renderIcons(targetCtx, showSelection = false) {
-      icons.forEach(icon => {
+    function renderIcons(targetCtx, showSelection = false, iconItems=icons) {
+      iconItems.forEach(icon => {
         const dims = getIconDimensions(icon);
         const cx = icon.x + dims.width / 2;
         const cy = icon.y + dims.height / 2;
@@ -19922,7 +20186,10 @@ global.LaserFontKit=load(0);
         targetCtx.scale(stretchValue(icon.canvasScaleX),stretchValue(icon.canvasScaleY));
         targetCtx.rotate((icon.angle || 0) * Math.PI / 180);
 
-        if (icon.loaded && icon.img) {
+        if (isFrame(icon)) {
+          targetCtx.fillStyle='#000';
+          targetCtx.fill(new Path2D(framePathData(icon,dims)),'evenodd');
+        } else if (icon.loaded && icon.img) {
           renderLoadedIcon(targetCtx, icon, dims);
         } else if (icon.char) {
           targetCtx.font = `${icon.size}px "Segoe UI Symbol","Noto Sans Symbols 2","Arial Unicode MS",sans-serif`;
@@ -19944,15 +20211,14 @@ global.LaserFontKit=load(0);
       });
     }
 
-    function renderScene(targetCtx, showSelection = false) {
+    function renderScene(targetCtx, showSelection = false, textItems=texts, iconItems=icons) {
       targetCtx.imageSmoothingEnabled = true;
       targetCtx.imageSmoothingQuality = 'high';
       targetCtx.clearRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
       if (showSelection) drawGuides(targetCtx);
-      texts.forEach(t => renderText(targetCtx, t, false));
+      textItems.forEach(t => renderText(targetCtx, t, false));
 
-      const selected = getSelectedText();
-      const draft = getControlState();
+      const draft = showSelection?getControlState():null;
       const hasDraft = showSelection && draftReadyToAdd && draft.text && !selectedItem;
       if (hasDraft) {
         targetCtx.save(); targetCtx.globalAlpha = 0.45;
@@ -19962,7 +20228,7 @@ global.LaserFontKit=load(0);
         targetCtx.restore();
       }
 
-      renderIcons(targetCtx, showSelection);
+      renderIcons(targetCtx, showSelection,iconItems);
     }
 
     function getNextTextPosition(draft) {
@@ -19988,7 +20254,7 @@ global.LaserFontKit=load(0);
     }
 
     // Limites físicos da composição, inclusive rotação, curvatura e contorno.
-    const FIT_MARGIN=2, MAX_TEXT_SIZE=120, MAX_OUTLINE=0.8, MAX_ICON_SIZE=220;
+    const FIT_MARGIN=2, MAX_TEXT_SIZE=MAX_AREA_MM, MAX_OUTLINE=0.8, MAX_ICON_SIZE=220;
     function clampOutline(t) {
       const max=Math.floor((Math.min(MAX_OUTLINE,t.sizeMM*0.08)+1e-9)*20)/20;
       t.outlineMM=Math.max(0,Math.min(max,Number(t.outlineMM)||0));
@@ -20018,9 +20284,30 @@ global.LaserFontKit=load(0);
       return before!==[t.sizeMM,t.outlineMM,t.widthScale,t.heightScale,t.centerX,t.centerY,t.canvasScaleX,t.canvasScaleY].join('|');
     }
     function iconWorldBounds(icon) {
-      const d=getIconDimensions(icon), b=icon.loaded&&icon.img?{minX:-d.width/2,maxX:d.width/2,minY:-d.height/2,maxY:d.height/2}:getIconBounds(icon);
-      const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,icon.x+d.width/2,icon.y+d.height/2,icon.angle||0));
-      return stretchBounds({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))},icon,icon.x+d.width/2,icon.y+d.height/2);
+      const d=getIconDimensions(icon),cx=icon.x+d.width/2,cy=icon.y+d.height/2;
+      if(isFrame(icon)){
+        const a=(icon.angle||0)*Math.PI/180,sx=stretchValue(icon.canvasScaleX),sy=stretchValue(icon.canvasScaleY);
+        if(['circle','oval'].includes(icon.frameShape)){
+          const x=Math.hypot(d.width/2*Math.cos(a),d.height/2*Math.sin(a))*sx,y=Math.hypot(d.width/2*Math.sin(a),d.height/2*Math.cos(a))*sy;
+          return {left:cx-x,right:cx+x,top:cy-y,bottom:cy+y};
+        }
+        const tr=(x,y)=>[cx+(x*Math.cos(a)-y*Math.sin(a))*sx,cy+(x*Math.sin(a)+y*Math.cos(a))*sy];
+        let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+        const include=([x,y])=>{l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);};
+        const evalC=(p,q,u,v,z)=>{const m=1-z;return m*m*m*p+3*m*m*z*q+3*m*z*z*u+z*z*z*v;};
+        const extrema=(p,q,u,v)=>{const A=-p+3*q-3*u+v,B=2*(p-2*q+u),C=q-p;if(Math.abs(A)<1e-10)return Math.abs(B)>1e-10?[-C/B]:[];const disc=B*B-4*A*C;return disc>=0?[(-B+Math.sqrt(disc))/(2*A),(-B-Math.sqrt(disc))/(2*A)]:[];};
+        for(const path of aiPath(framePathData(icon,d))){
+          let p;
+          for(const op of path.ops){if(op[0]==='C'){
+            const q=tr(op[1],op[2]),u=tr(op[3],op[4]),v=tr(op[5],op[6]);include(v);
+            for(const z of [...extrema(p[0],q[0],u[0],v[0]),...extrema(p[1],q[1],u[1],v[1])])if(z>0&&z<1)include([evalC(p[0],q[0],u[0],v[0],z),evalC(p[1],q[1],u[1],v[1],z)]);p=v;
+          }else{p=tr(op[1],op[2]);include(p);}}
+        }
+        if(Number.isFinite(l))return {left:l,right:r,top:t,bottom:b};
+      }
+      const b=icon.loaded&&icon.img?{minX:-d.width/2,maxX:d.width/2,minY:-d.height/2,maxY:d.height/2}:getIconBounds(icon);
+      const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,cx,cy,icon.angle||0));
+      return stretchBounds({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))},icon,cx,cy);
     }
     function constrainIcon(icon) {
       const before=[icon.size,icon.x,icon.y,icon.canvasScaleX,icon.canvasScaleY].join('|');
@@ -20142,6 +20429,16 @@ global.LaserFontKit=load(0);
       const selected = getSelectedText();
       const axis=controlId==='widthInput'?'X':controlId==='heightInput'?'Y':null;
       if(!selected){
+        const frame=getSelectedIcon();
+        if(controlId==='frameThicknessInput'&&isFrame(frame)){
+          const v=frameThickness(document.getElementById(controlId).value);
+          if(frame.frameShape==='line')frame.canvasScaleY=stretchValue(stretchValue(frame.canvasScaleY)*v/frameThickness(frame.frameThicknessMM));
+          frame.frameThicknessMM=v;return;
+        }
+        if(['shapeFill','shapeSides','cornerRadius'].includes(controlId)&&isFrame(frame)){
+          const v=document.getElementById(controlId).value;frame[controlId]=controlId==='shapeFill'?v:controlId==='shapeSides'?shapeSidesValue(v):cornerRadiusValue(v);return;
+        }
+        if(controlId==='angleInput'&&isFrame(frame)){frame.angle=Number(document.getElementById(controlId).value)||0;return;}
         if(controlId==='sizeInput'&&selectedItem){resizeObjectsToMM(Number(document.getElementById('sizeInput').value));refreshObjectSizeControl();return;}
         if(!axis||!selectedItem||!axisReference)return;
         const b=selectionBounds();if(!b)return;
@@ -20162,7 +20459,7 @@ global.LaserFontKit=load(0);
           selected[external]=stretchValue(desired/Math.max(.0001,selected[field]));
         }else selected[field]=desired;
       }else{
-        const fields={fontSelect:'font',sizeInput:'sizeMM',angleInput:'angleDeg',outlineInput:'outlineMM',curveInput:'curve',curveDirection:'curveDir',curveSpreadInput:'curveSpread'};
+        const fields={fontSelect:'font',sizeInput:'sizeMM',angleInput:'angleDeg',outlineInput:'outlineMM',lineSpacingInput:'lineSpacing',curveInput:'curve',curveDirection:'curveDir',curveSpreadInput:'curveSpread'};
         const field=fields[controlId];if(field)selected[field]=s[field];
       }
       if(constrainText(selected))applyTextToControls(selected);
@@ -20319,7 +20616,7 @@ global.LaserFontKit=load(0);
         wrapper.innerHTML = `
           <div style="font-size:18px; margin-bottom:6px; color:#111;"></div>
           <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Tamanho <span class="icon-size-value" data-icon-size-value="${index}">${pxToMm(visibleSize).toFixed(1).replace('.',',')} mm</span></label>
-          <input type="range" class="icon-size-slider" min="10" max="${BASE_WIDTH}" step="1" value="${Math.round(visibleSize)}" data-size="${index}">
+          <input type="range" class="icon-size-slider" min="10" max="${Math.max(BASE_WIDTH,BASE_HEIGHT)}" step="1" value="${Math.round(visibleSize)}" data-size="${index}">
           <label style="font-size:0.88rem; margin-bottom:4px; color:#111;">Rotação</label>
           <input type="range" class="icon-rotate-slider" min="-180" max="180" value="${Math.round(icon.angle || 0)}" data-rotate="${index}">
           <div class="icon-row">
@@ -20330,7 +20627,7 @@ global.LaserFontKit=load(0);
         wrapper.firstElementChild.textContent = (icon.name || icon.char || 'Ícone').replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F\u200D]/gu,'').trim() || 'Ícone';
         wrapper.addEventListener('click', async (e) => {
           if (e.target.matches('input, button')) return;
-          selectItem('icon', icon.id);
+          if(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)toggleSelection('icon',icon.id);else selectItem('icon', icon.id);
           await drawCanvas();
         });
         iconList.appendChild(wrapper);
@@ -20446,20 +20743,22 @@ global.LaserFontKit=load(0);
       c.restore();
     }
     function rebuildTextLayers() {
-      const signature=JSON.stringify([texts.map(t=>[t.id,t.text]),selectedItem]);
+      const frames=icons.filter(isFrame);const signature=JSON.stringify([texts.map(t=>[t.id,t.text]),frames.map(i=>[i.id,i.name]),selectedItem]);
       if(signature===layerSignature)return; layerSignature=signature;
       const list=document.getElementById('textLayers'); list.replaceChildren();
-      document.getElementById('textCount').textContent=texts.length;
-      texts.forEach((t,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='layer-btn';btn.setAttribute('aria-pressed',String(isItemSelected('text',t.id)));const span=document.createElement('span');span.textContent=`${i+1}. ${t.text}`;btn.append(span);btn.title=t.text;btn.onclick=e=>{endLiveEditSession();if(e.shiftKey||e.ctrlKey||e.metaKey)toggleSelection('text',t.id);else selectItem('text',t.id);drawCanvas();};list.append(btn);});
-      if(!texts.length)list.textContent='Nenhum texto adicionado.';
+      document.getElementById('textCount').textContent=texts.length+frames.length;
+      texts.forEach((t,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='layer-btn';btn.setAttribute('aria-pressed',String(isItemSelected('text',t.id)));const span=document.createElement('span');span.textContent=`${i+1}. ${t.text}`;btn.append(span);btn.title=t.text;btn.onclick=e=>{endLiveEditSession();if(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)toggleSelection('text',t.id);else selectItem('text',t.id);drawCanvas();};list.append(btn);});
+      frames.forEach(i=>{const btn=document.createElement('button');btn.type='button';btn.className='layer-btn';btn.setAttribute('aria-pressed',String(isItemSelected('icon',i.id)));const span=document.createElement('span');span.textContent=i.name;btn.append(span);btn.title=i.name;btn.onclick=e=>{endLiveEditSession();if(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)toggleSelection('icon',i.id);else selectItem('icon',i.id);drawCanvas();};list.append(btn);});
+      if(!texts.length&&!frames.length)list.textContent='Nenhum texto ou moldura adicionado.';
     }
     async function drawCanvas() {
       loadAllFonts();
       constrainScene();
       refreshAxisControls();
       refreshObjectSizeControl();
+      refreshFrameAndLineControls();
       updateExtraFontStatus();
-      renderScene(ctx,true); drawResizeHandles(ctx); drawMultiSelection(ctx);
+      renderScene(ctx,true); drawMagneticGuides(ctx); drawResizeHandles(ctx); drawMultiSelection(ctx); drawObjectDimensions(ctx);
       const selected=getSelectedText(); const draft=getControlState();
       const measureState=selected || (!selectedItem&&draft.text?{...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2}:null);
       if(measureState&&!selected)constrainText(measureState);
@@ -20468,10 +20767,10 @@ global.LaserFontKit=load(0);
       const format=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
       document.getElementById('realSizeText').textContent=`Altura: ${format(bounds.heightMm)} mm × Largura: ${format(bounds.widthMm)} mm`;
       const note=document.getElementById('canvasNote');
-      const outside=texts.some(t=>{const b=worldTextBounds(t);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;}) || icons.some(i=>{const d=getIconDimensions(i), b=getIconBounds(i);const pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]].map(([x,y])=>localToWorld(x,y,i.x+d.width/2,i.y+d.height/2,i.angle||0));return pts.some(p=>p.x<0||p.x>BASE_WIDTH||p.y<0||p.y>BASE_HEIGHT);});
+      const outside=texts.some(t=>{const b=worldTextBounds(t);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;}) || icons.some(i=>{const b=iconWorldBounds(i);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;});
       note.hidden=!outside;note.classList.toggle('warn',outside);note.textContent=outside?'Atenção: há elementos fora da área de gravação. Ajuste antes de exportar.':'';
-      updateSelectedInfo(); rebuildTextLayers(); updateNumericControls();
-      const sig=JSON.stringify([icons.map(i=>[i.id,i.name,i.size,i.angle,i.canvasScaleX,i.canvasScaleY]),selectedItem]);
+      updateSelectedInfo(); rebuildTextLayers(); updateNumericControls(); refreshSelectionActions();
+      const sig=JSON.stringify([BASE_WIDTH,BASE_HEIGHT,icons.map(i=>[i.id,i.name,i.size,i.angle,i.canvasScaleX,i.canvasScaleY]),selectedItem]);
       if(!iconSliderEditing && sig!==iconControlSignature){iconControlSignature=sig;rebuildIconControls();}
     }
 
@@ -20581,7 +20880,7 @@ global.LaserFontKit=load(0);
         {name:'e',x:r,y},{name:'se',x:r,y:b},{name:'s',x,y:b},{name:'sw',x:l,y:b},{name:'w',x:l,y}];
     }
     function resizeHandleRadius() {
-      return Math.max(8,Math.min(32,(matchMedia('(pointer:coarse)').matches?15:9)*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width)));
+      return Math.max(2,(matchMedia('(pointer:coarse)').matches?13:8)*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width));
     }
     function pickResizeHandle(x,y) {
       const geometry=getSelectedGeometry();if(!geometry)return null;
@@ -20594,6 +20893,30 @@ global.LaserFontKit=load(0);
       c.save();c.strokeStyle='#2563eb';c.lineWidth=Math.max(2,r*.2);c.setLineDash([6,4]);
       c.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);c.setLineDash([]);
       for(const h of getResizeHandles(g)){c.fillStyle=h.name.length===2?'#ffffff':'#dbeafe';c.beginPath();c.rect(h.x-r,h.y-r,2*r,2*r);c.fill();c.stroke();}c.restore();
+    }
+    // Dimensões de seleção: camada de edição, nunca renderizada nos arquivos.
+    function drawObjectDimensions(c){
+      const b=selectionBounds();if(!b)return;
+      const rect=canvas.getBoundingClientRect();
+      const unit=BASE_WIDTH/Math.max(1,rect.width),margin=3*unit;
+      const fmt=n=>pxToMm(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+      const label=fmt(b.right-b.left)+' × '+fmt(b.bottom-b.top)+' mm';
+      let font=Math.min(12*unit,(BASE_HEIGHT-2*margin)/1.65);
+      if(font<1)return;
+      c.save();
+      c.font='600 '+font+'px Arial, sans-serif';
+      let pad=font*.4,w=c.measureText(label).width+2*pad;
+      if(w>BASE_WIDTH-2*margin){font*=Math.max(.1,(BASE_WIDTH-2*margin)/w);c.font='600 '+font+'px Arial, sans-serif';pad=font*.4;w=c.measureText(label).width+2*pad;}
+      const h=font*1.65,gap=Math.max(9*unit,resizeHandleRadius()*.55+2*unit);
+      let x=(b.left+b.right-w)/2,y=b.bottom+gap;
+      if(y+h>BASE_HEIGHT-margin)y=b.top-gap-h;
+      if(y<margin)y=Math.min(BASE_HEIGHT-margin-h,Math.max(margin,b.bottom-gap-h));
+      x=Math.max(margin,Math.min(BASE_WIDTH-w-margin,x));y=Math.max(margin,Math.min(BASE_HEIGHT-h-margin,y));
+      c.fillStyle='#f0f9ff';c.strokeStyle='#2563eb';c.lineWidth=Math.max(.5,unit);
+      c.beginPath();
+      if(typeof c.roundRect==='function')c.roundRect(x,y,w,h,Math.min(4*unit,h/3));else c.rect(x,y,w,h);
+      c.fill();c.stroke();c.fillStyle='#1e40af';c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+w/2,y+h/2);
+      c.restore();
     }
     function resizeSnapshot(){return selectedEntries().map(({type,item})=>({type,item,center:itemCenter(type,item),sx:stretchValue(item.canvasScaleX),sy:stretchValue(item.canvasScaleY)}));}
     function startCanvasResize(hit,p){
@@ -20644,6 +20967,7 @@ global.LaserFontKit=load(0);
         const cy = icon.y + dims.height / 2;
         const u=stretchPointBack({x,y},icon,cx,cy);
         const p = rotatePoint(u.x, u.y, cx, cy, icon.angle || 0);
+        if(isFrame(icon)){if(frameHit(icon,p))return icon;continue;}
         const b = getIconBounds(icon);
         if (p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY) return icon;
       }
@@ -20835,8 +21159,8 @@ global.LaserFontKit=load(0);
       try{
         const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Falha ao ler as curvas do AI.'));img.src=url;});
         const scale=aiImportResolution(w,h);c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*scale));c.height=Math.max(1,Math.ceil(h*scale));
-        const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-        return aiArtworkFromCanvas(c);
+        const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
+        const crop=cropMonochrome(c);try{return aiArtworkFromCanvas(crop);}finally{crop.width=crop.height=1;}
       }finally{URL.revokeObjectURL(url);if(c)c.width=c.height=1;}
     }
     async function importAiArtwork(file){
@@ -20850,6 +21174,95 @@ global.LaserFontKit=load(0);
       throw Error('Formato AI não reconhecido. No Illustrator, salve marcando “Criar arquivo compatível com PDF”.');
     }
 
+    // Branco é o suporte não gravável. Não tentamos separar fundo fotográfico.
+    // Caso especial: uma logomarca inteiramente branca sobre transparência
+    // torna-se preta preservando exatamente sua máscara alfa.
+    function blackenPixels(pixels){
+      const d=pixels.data,w=pixels.width,h=pixels.height;
+      let hasDark=false,hasTransparency=false,opaque=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const k=(y*w+x)*4,a=d[k+3];if(a>40&&Math.min(d[k],d[k+1],d[k+2])<240)hasDark=true;if(a>20)opaque++;
+        if(a<16)hasTransparency=true;
+      }
+      const pureWhiteMark=!hasDark&&hasTransparency&&opaque>0;
+      let l=w,t=h,r=-1,b=-1;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const k=(y*w+x)*4,min=Math.min(d[k],d[k+1],d[k+2]),a=d[k+3];
+        // Opacidade original é respeitada. Somente a luminosidade quase branca é retirada.
+        const strength=pureWhiteMark?1:Math.max(0,Math.min(1,(250-min)/45));
+        d[k]=d[k+1]=d[k+2]=0;d[k+3]=Math.round(a*strength);
+        if(d[k+3]>4){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+      }
+      return r>=l&&b>=t?{l,t,r,b}:null;
+    }
+    function cropMonochrome(c){
+      const g=c.getContext('2d',{willReadFrequently:true}),p=g.getImageData(0,0,c.width,c.height),b=blackenPixels(p);
+      if(!b)throw Error('Nenhuma arte visível após a conversão em preto. Confira se o arquivo não está vazio ou inteiramente branco.');
+      g.putImageData(p,0,0);const out=document.createElement('canvas');out.width=b.r-b.l+1;out.height=b.b-b.t+1;out.getContext('2d').drawImage(c,b.l,b.t,out.width,out.height,0,0,out.width,out.height);return out;
+    }
+    function safePresentationSvg(source){
+      const doc=new DOMParser().parseFromString(String(source),'image/svg+xml'),root=doc.documentElement;
+      if(root.localName!=='svg'||doc.querySelector('parsererror'))throw Error('SVG inválido.');
+      const attrs=new Set(['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-miterlimit','stroke-dasharray','stroke-dashoffset','fill-rule','clip-rule','opacity','fill-opacity','stroke-opacity','color','display','visibility','stop-color','stop-opacity','clip-path','mask','font-size','font-family','font-weight','text-anchor']);
+      const apply=(el,css)=>{for(const pair of css.split(';')){const at=pair.indexOf(':');if(at<0)continue;const key=pair.slice(0,at).trim().toLowerCase(),value=pair.slice(at+1).replace(/\s*!important\s*$/i,'').trim();
+        if(attrs.has(key)&&value&&!/javascript:|data:|@import|expression\s*\(/i.test(value)&&(!/url\s*\(/i.test(value)||/^url\(\s*#[\w.:-]+\s*\)$/i.test(value)))el.setAttribute(key,value);
+      }};
+      // Estilos internos comuns de SVG exportado pelo Illustrator/Corel.
+      for(const style of root.querySelectorAll('style')){
+        const rules=style.textContent.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]+)\}/g);
+        for(const rule of rules){const selector=rule[1].trim();if(!selector||selector.startsWith('@'))continue;try{for(const el of root.querySelectorAll(selector))apply(el,rule[2]);}catch(_){}}
+      }
+      for(const el of [root,...root.querySelectorAll('*')])if(el.hasAttribute('style'))apply(el,el.getAttribute('style'));
+      return sanitizeSvg(new XMLSerializer().serializeToString(root));
+    }
+    function svgViewBox(root){
+      const vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+      if(vb.length===4&&vb.every(Number.isFinite)&&vb[2]>0&&vb[3]>0)return vb;
+      const w=parseFloat(root.getAttribute('width'))||300,h=parseFloat(root.getAttribute('height'))||150;return [0,0,Math.max(1,w),Math.max(1,h)];
+    }
+    async function rasterSvg(svg,max=2400){
+      const doc=new DOMParser().parseFromString(svg,'image/svg+xml'),root=doc.documentElement,vb=svgViewBox(root);
+      const scale=Math.min(max/Math.max(vb[2],vb[3]),Math.sqrt(4500000/(vb[2]*vb[3])));
+      const w=Math.max(1,Math.ceil(vb[2]*scale)),h=Math.max(1,Math.ceil(vb[3]*scale));
+      root.setAttribute('viewBox',vb.join(' '));root.setAttribute('width',w);root.setAttribute('height',h);
+      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}));
+      try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Não foi possível rasterizar o SVG.'));image.src=url;});
+        const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(image,0,0,w,h);return c;
+      }finally{URL.revokeObjectURL(url);}
+    }
+    function paintIsWhite(value){
+      const v=String(value||'').trim().toLowerCase();if(!v||v==='none'||v==='transparent'||v==='currentcolor'||v==='inherit'||v.startsWith('url('))return false;
+      const c=document.createElement('canvas').getContext('2d');c.fillStyle='#000';c.fillStyle=v;const color=String(c.fillStyle);
+      if(/^#[0-9a-f]{6}$/i.test(color)){const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16));return Math.min(...rgb)>=245;}
+      const rgb=color.match(/[-+]?[0-9]*\.?[0-9]+/g)?.map(Number);return !!rgb&&rgb.length>=3&&Math.min(...rgb.slice(0,3))>=245;
+    }
+    async function importSvgArtwork(source){
+      const clean=safePresentationSvg(source),doc=new DOMParser().parseFromString(clean,'image/svg+xml'),root=doc.documentElement,vb=svgViewBox(root);
+      root.setAttribute('viewBox',vb.join(' '));
+      // Retângulo branco integral, atrás da arte, é removível sem tocar nos vetores.
+      const first=[...root.children].find(e=>!['title','desc','defs'].includes(e.localName));
+      if(first?.localName==='rect'&&paintIsWhite(first.getAttribute('fill')||root.getAttribute('fill'))&&!first.hasAttribute('transform')&&(!first.hasAttribute('stroke')||first.getAttribute('stroke')==='none')){
+        const v=(key,def)=>{const x=first.getAttribute(key);if(x===null)return def;if(x.endsWith('%'))return parseFloat(x)/100*(key==='width'||key==='x'?vb[2]:vb[3]);return parseFloat(x);};
+        if(v('x',0)<=vb[0]&&v('y',0)<=vb[1]&&v('x',0)+v('width',0)>=vb[0]+vb[2]&&v('y',0)+v('height',0)>=vb[1]+vb[3]&&!first.hasAttribute('rx')&&!first.hasAttribute('ry'))first.remove();
+      }
+      const all=[root,...root.querySelectorAll('*')],complex=!!root.querySelector('linearGradient,radialGradient,mask,clipPath,text,tspan')||all.some(el=>['fill','stroke','color','stop-color'].some(k=>paintIsWhite(el.getAttribute(k)))||el.getAttribute('display')==='none'||el.getAttribute('visibility')==='hidden'||el.getAttribute('opacity')==='0');
+      // Com branco interno, recortes ou sombras, a silhueta precisa ser reconstruída para manter os vazados.
+      if(complex){
+        const c=await rasterSvg(new XMLSerializer().serializeToString(root));try{const crop=cropMonochrome(c);try{return {svg:aiArtworkFromCanvas(crop),traced:true};}finally{crop.width=crop.height=1;}}finally{c.width=c.height=1;}
+      }
+      // Cores planas: conservar os caminhos originais e aparar só a margem transparente do SVG.
+      for(const el of all){for(const k of ['fill','stroke'])if(el.getAttribute(k)==='transparent')el.setAttribute(k,'none');}
+      const normalized=forceBlackMonochromeSvg(new XMLSerializer().serializeToString(root)),c=await rasterSvg(normalized,1600);
+      try{
+        const pix=c.getContext('2d').getImageData(0,0,c.width,c.height),b=blackenPixels(pix);
+        if(!b)throw Error('SVG sem arte visível.');
+        const d=new DOMParser().parseFromString(normalized,'image/svg+xml'),el=d.documentElement;
+        const l=Math.max(0,b.l-1),t=Math.max(0,b.t-1),r=Math.min(c.width,b.r+2),bottom=Math.min(c.height,b.b+2);
+        const crop=[vb[0]+l/c.width*vb[2],vb[1]+t/c.height*vb[3],(r-l)/c.width*vb[2],(bottom-t)/c.height*vb[3]];
+        el.setAttribute('viewBox',crop.join(' '));el.setAttribute('width',String(crop[2]));el.setAttribute('height',String(crop[3]));
+        return {svg:new XMLSerializer().serializeToString(el),traced:false};
+      }finally{c.width=c.height=1;}
+    }
     async function handleImageFile(file) {
       try {
         if(file.size>12*1024*1024)throw Error('Arquivo acima de 12 MB.');
@@ -20859,19 +21272,21 @@ global.LaserFontKit=load(0);
           aiImport=await importAiArtwork(file);
           icon=await createSvgIconObject(aiImport.svg,file.name.replace(/\.ai$/i,''),100,100,64);
         } else if(/\.svg$/i.test(file.name)) {
-          icon=await createSvgIconObject(sanitizeSvg(await file.text()),file.name.replace(/\.svg$/i,''),100,100,64);
-        } else if(/\.png$/i.test(file.name)) {
+          aiImport=await importSvgArtwork(await file.text());
+          icon=await createSvgIconObject(aiImport.svg,file.name.replace(/\.svg$/i,''),100,100,64);
+        } else if(/\.(png|jpe?g|webp)$/i.test(file.name)) {
           const url=URL.createObjectURL(file);
           try {
             const img=new Image(); await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
-            const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+            const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight),Math.sqrt(4500000/(img.naturalWidth*img.naturalHeight)));
             const off=document.createElement('canvas');off.width=Math.max(1,Math.round(img.naturalWidth*scale));off.height=Math.max(1,Math.round(img.naturalHeight*scale));off.getContext('2d').drawImage(img,0,0,off.width,off.height);
-            const srcData=off.toDataURL('image/png');const reduced=new Image();await new Promise((resolve,reject)=>{reduced.onload=resolve;reduced.onerror=reject;reduced.src=srcData;});
-            icon={id:nextIconId++,img:reduced,loaded:true,x:100,y:100,size:64,angle:0,name:file.name.replace(/\.png$/i,''),srcData,naturalWidth:off.width,naturalHeight:off.height};
+            const cropped=cropMonochrome(off),srcData=cropped.toDataURL('image/png');const reduced=new Image();await new Promise((resolve,reject)=>{reduced.onload=resolve;reduced.onerror=reject;reduced.src=srcData;});
+            icon={id:nextIconId++,img:reduced,loaded:true,x:100,y:100,size:64,angle:0,name:file.name.replace(/\.(png|jpe?g|webp)$/i,''),srcData,monoPrepared:true,naturalWidth:cropped.width,naturalHeight:cropped.height};
+            cropped.width=cropped.height=off.width=off.height=1;
           } finally {URL.revokeObjectURL(url);}
-        } else throw Error('Use um arquivo AI, SVG ou PNG.');
+        } else throw Error('Use AI, SVG, PNG, JPG ou WebP.');
         pushHistory();icons.push(icon);selectItem('icon',icon.id);scheduleProjectSave();await drawCanvas();
-        if(aiImport)setProjectStatus(aiImport.traced?'AI importado em curvas aproximadas'+(aiImport.multiple?' (primeira página)':'')+'.':'AI importado com curvas originais.','success',true);
+        if(aiImport)setProjectStatus(aiImport.traced?'Arte importada em curvas aproximadas'+(aiImport.multiple?' (primeira página)':'')+'.':'Arte importada em preto, com curvas originais.','success',true);else setProjectStatus('Imagem importada em preto.','success',true);
       }catch(e){setProjectStatus(`Não foi possível importar ${file.name}: ${e.message||'imagem inválida'}`, 'error');}
     }
     async function saveAsPNG(whiteBackground = true) {
@@ -20881,11 +21296,7 @@ global.LaserFontKit=load(0);
         await ensureExtraFonts(texts);
         for(const t of texts){if(accentProfiles.has(t.font)&&accentPlan(t.text,accentProfiles.get(t.font)).marks.some(Boolean)){const f=await loadOutlineFont(t.font);if(!f)throw Error('A acentuação vetorial precisa do arquivo original da fonte na pasta fonts/: '+t.font);const c=document.createElement('canvas').getContext('2d');c.font=`${mmToPx(t.sizeMM)}px "${fontFamilyFor(t.font)}"`;preciseFontPath(f,t.text,mmToPx(t.sizeMM),c);}}
         constrainScene();
-        const scale=Number(document.getElementById('pngQuality').value)||2;
-        const tempCanvas=document.createElement('canvas');tempCanvas.width=BASE_WIDTH*scale;tempCanvas.height=BASE_HEIGHT*scale;
-        const c=tempCanvas.getContext('2d');c.scale(scale,scale);renderScene(c,false);
-        if(whiteBackground){c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,BASE_WIDTH,BASE_HEIGHT);c.restore();}
-        const blob=await new Promise(resolve=>tempCanvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Falha ao gerar imagem.');
+        const blob=await makePngBlob(texts,icons,whiteBackground);
         downloadBlob(blob,exportName()+(whiteBackground?'':' - transparente')+'.png');setProjectStatus(whiteBackground?'PNG com fundo branco exportado.':'PNG com fundo transparente exportado.','success',true);
       }catch(e){setProjectStatus('Falha ao exportar PNG: '+e.message,'error');}
     }
@@ -21176,9 +21587,10 @@ global.LaserFontKit=load(0);
         if (!(width > 0)) width = icon.naturalWidth || 100;
         if (!(height > 0)) height = icon.naturalHeight || 100;
 
-        const body = normalizeSourceSvgBody(extractSvgBody(String(svgText || '')));
+        let body = normalizeSourceSvgBody(extractSvgBody(String(svgText || '')));
         if (!body) return null;
-
+        const inherited=['fill','stroke','stroke-width','stroke-linejoin','stroke-linecap','stroke-miterlimit','stroke-dasharray','stroke-dashoffset','fill-rule','clip-rule','opacity','fill-opacity','stroke-opacity','color'].map(k=>svgEl.hasAttribute(k)?' '+k+'="'+escapeXml(svgEl.getAttribute(k))+'"':'').join('');
+        if(inherited)body='<g'+inherited+'>'+body+'</g>';
         return { minX, minY, width, height, body };
       } catch (err) {
         console.warn('Falha ao interpretar SVG original do ícone:', err);
@@ -21455,6 +21867,10 @@ global.LaserFontKit=load(0);
     }
 
     async function buildIconSvg(icon,report) {
+      if(isFrame(icon)){
+        const {x,y}=itemCenter('icon',icon);if(report)report.original++;
+        return `<g transform="translate(${svgNumber(x)} ${svgNumber(y)}) rotate(${svgNumber(icon.angle||0)})"><path d="${framePathData(icon)}" fill="#000" fill-rule="evenodd"/></g>`;
+      }
       if (icon.originalSvg) {
         try {
           const preserved = buildOriginalVectorIconSvg({...icon, originalSvg:sanitizeSvg(icon.originalSvg)});
@@ -21523,7 +21939,7 @@ global.LaserFontKit=load(0);
         for(const item of items){
           const name=item.text||item.name||item.char||'sem nome';
           try{const sx=stretchValue(item.canvasScaleX),sy=stretchValue(item.canvasScaleY),center=itemCenter(label==='Texto'?'text':'icon',item);
-            let part=await build({...item,canvasScaleX:1,canvasScaleY:1},report);
+            let part=await build(isFrame(item)?item:{...item,canvasScaleX:1,canvasScaleY:1},report);
             if(part&&(sx!==1||sy!==1))part=`<g transform="translate(${center.x} ${center.y}) scale(${sx} ${sy}) translate(${-center.x} ${-center.y})">${part}</g>`;
             if(!part||!/<(?:path|rect|circle|ellipse|line|polygon|polyline|use)\b/i.test(part))throw Error('Sem contorno visível.');parts.push(namespaceVectorPart(part,parts.length));}
           catch(e){throw Error(`${label} “${name}”: ${e.message||'não convertido'}`);}
@@ -21590,8 +22006,8 @@ global.LaserFontKit=load(0);
     async function illustratorFile(svg,name,report){
       const ns='http://www.w3.org/2000/svg',doc=new DOMParser().parseFromString(svg,'image/svg+xml');
       const root=document.importNode(doc.documentElement,true);root.setAttribute('width',BASE_WIDTH);root.setAttribute('height',BASE_HEIGHT);
-      const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;height:1200px;pointer-events:none;';host.append(root);document.body.append(host);
-      const unit=DESIGN_WIDTH_MM*72/25.4/BASE_WIDTH,height=DESIGN_HEIGHT_MM*72/25.4,width=DESIGN_WIDTH_MM*72/25.4;
+      const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:'+BASE_WIDTH+'px;height:'+BASE_HEIGHT+'px;pointer-events:none;';host.append(root);document.body.append(host);
+      const unit=MM_PER_PX*72/25.4,height=DESIGN_HEIGHT_MM*72/25.4,width=DESIGN_WIDTH_MM*72/25.4;
       const num=x=>{if(!Number.isFinite(x))throw Error('Coordenada inválida no AI.');return Number(x.toFixed(6)).toString();};
       const output=[];
       function emit(paths,m,style,out){
@@ -21738,10 +22154,10 @@ global.LaserFontKit=load(0);
       const num=(v,d,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):d;
       const fonts=new Set([...document.getElementById('fontSelect').options].map(o=>o.value));
       const ids=new Set();const idFor=(v,i)=>{let id=Number(v);if(!Number.isSafeInteger(id)||id<1||ids.has(id)){id=i+1;while(ids.has(id))id++;}ids.add(id);return id;};
-      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,120),canvasScaleX:stretchValue(t.canvasScaleX),canvasScaleY:stretchValue(t.canvasScaleY),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
-      ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),name:String(i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),canvasScaleX:stretchValue(i.canvasScaleX),canvasScaleY:stretchValue(i.canvasScaleY),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
+      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,MAX_AREA_MM),canvasScaleX:stretchValue(t.canvasScaleX),canvasScaleY:stretchValue(t.canvasScaleY),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),lineSpacing:lineSpacing(t.lineSpacing),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
+      ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),frameShape:isFrame(i)?i.frameShape:null,shapeFill:shapeFillMode(i),shapeSides:shapeSidesValue(i.shapeSides),cornerRadius:cornerRadiusValue(i.cornerRadius),frameThicknessMM:isFrame(i)?frameThickness(i.frameThicknessMM):null,name:String(isFrame(i)?frameName(i.frameShape):i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),canvasScaleX:stretchValue(i.canvasScaleX),canvasScaleY:stretchValue(i.canvasScaleY),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,monoPrepared:!!i.monoPrepared,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
       const sel=data.selectedItem;const refs=sel?.type==='group'&&Array.isArray(sel.items)?sel.items.slice(0,800):[sel];const valid=[...new Map(refs.filter(r=>r&&((r.type==='text'&&texts.some(t=>t.id===r.id))||(r.type==='icon'&&icons.some(i=>i.id===r.id)))).map(r=>[r.type+':'+r.id,{type:r.type,id:r.id}])).values()];const selectedItem=valid.length>1?{type:'group',items:valid}:valid[0]||null;
-      return {texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
+      return {pageWidthMM:areaValue(data.pageWidthMM,120),pageHeightMM:areaValue(data.pageHeightMM,120),texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
     }
 
     function bindRangeDefaults(element, defaultValue, snapDistance = 2) {
@@ -21762,10 +22178,14 @@ global.LaserFontKit=load(0);
       ['heightInput', 100, 4],
       ['widthInput', 100, 4],
       ['outlineInput', 0, 0.05],
+      ['lineSpacingInput', 100, 5],
+      ['frameThicknessInput', DEFAULT_FRAME_THICKNESS, 0.1],
       ['curveInput', 0, 4],
       ['curveSpreadInput', 100, 4]
     ].forEach(([id, value, snap]) => bindRangeDefaults(document.getElementById(id), value, snap));
 
+    document.querySelectorAll('[data-frame]').forEach(btn=>btn.addEventListener('click',()=>addFrame(btn.dataset.frame)));
+    for(const id of ['shapeFill','shapeSides','cornerRadius'])document.getElementById(id).addEventListener('change',()=>{if(isFrame(getSelectedIcon())){endLiveEditSession();pushHistory();syncSelectedFromControls(id);drawCanvas();scheduleProjectSave();}});
     document.getElementById('selectAllBtn').addEventListener('click',selectAllItems);
     document.getElementById('addTextBtn').addEventListener('click', () => addText());
     document.getElementById('duplicateTextBtn').addEventListener('click', () => duplicateSelected());
@@ -21789,11 +22209,11 @@ global.LaserFontKit=load(0);
     function updateMultilineMode(){
       newTextInput.rows=multilineText.checked?3:1;
       newTextInput.setAttribute('enterkeyhint',multilineText.checked?'enter':'done');
-      document.getElementById('newTextHint').textContent=multilineText.checked?'Enter cria uma nova linha. Use + Adicionar ou Ctrl/Cmd+Enter para inserir o conjunto.':'Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas.';
+      document.getElementById('newTextHint').textContent=multilineText.checked?'Enter cria uma nova linha. Use + Adicionar para inserir o conjunto, ou Salvar vários nomes em lote para criar um arquivo por linha.':'Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para criar uma lista de nomes e salvar em lote.';
     }
     multilineText.addEventListener('change',()=>{
       if(!multilineText.checked&&newTextInput.value.includes('\n')){newTextInput.value=newTextInput.value.replace(/\n/g,' ');newTextInput.dispatchEvent(new Event('input'));}
-      updateMultilineMode();
+      updateMultilineMode();drawCanvas();
     });
     newTextInput.addEventListener('keydown',e=>{
       if(e.key!=='Enter'||e.isComposing)return;
@@ -21803,9 +22223,9 @@ global.LaserFontKit=load(0);
       if(newTextInput.value.includes('\n')&&!multilineText.checked){multilineText.checked=true;updateMultilineMode();}
       endLiveEditSession();selectedItem=null;refreshDraftReadyState();drawCanvas();
     });
-    const liveEditControls = ['fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
+    const liveEditControls = ['fontSelect','sizeInput','angleInput','heightInput','widthInput','outlineInput','lineSpacingInput','frameThicknessInput','curveDirection','curveInput','curveSpreadInput'].map(id=>document.getElementById(id));
     liveEditControls.forEach(el=>{
-      el.addEventListener('input',()=>{if(getSelectedText()||(selectedItem&&['sizeInput','widthInput','heightInput'].includes(el.id))){beginLiveEditSession();syncSelectedFromControls(el.id);scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
+      el.addEventListener('input',()=>{if((getSelectedText()&&el.id!=='frameThicknessInput')||(['frameThicknessInput','angleInput'].includes(el.id)&&isFrame(getSelectedIcon()))||(selectedItem&&['sizeInput','widthInput','heightInput'].includes(el.id))){beginLiveEditSession();syncSelectedFromControls(el.id);scheduleProjectSave();}refreshDraftReadyState();drawCanvas();});
       el.addEventListener('blur',endLiveEditSession);el.addEventListener('change',endLiveEditSession);el.addEventListener('pointerup',()=>{if(el.type==='range')endLiveEditSession();});
     });
     document.getElementById('fontSelect').addEventListener('change',e=>{loadFont(e.target.value,100);updateExtraFontStatus();});
@@ -21835,13 +22255,13 @@ global.LaserFontKit=load(0);
     });
     let lastTouchTap = null, touchOrigin = null, lastTouchEdit = 0;
     canvas.addEventListener('dblclick', e => {
-      if (selectedItem?.type==='group'||Date.now()-lastTouchEdit<700) return;
+      if (viewPan||multiPick||selectedItem?.type==='group'||Date.now()-lastTouchEdit<700) return;
       const p=getCanvasCoords(e.clientX,e.clientY);
       const t=pickText(p.x,p.y);
       if(t&&!pickIcon(p.x,p.y)) editTextContent(t);
     });
     canvas.addEventListener('touchstart', e => {
-      touchOrigin=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now()}:null;
+      touchOrigin=!viewPan&&!multiPick&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now()}:null;
       if(!touchOrigin)lastTouchTap=null;
     }, {passive:true});
     canvas.addEventListener('touchmove', e => {
@@ -21871,7 +22291,7 @@ global.LaserFontKit=load(0);
     }
     function protectRange(range, name) {
       if (range.closest('.safe-range')) return;
-      const precision=range.id==='sizeInput'||range.id==='outlineInput'||range.hasAttribute('data-size');
+      const precision=range.id==='sizeInput'||range.id==='outlineInput'||range.id==='frameThicknessInput'||range.hasAttribute('data-size');
       const shell = document.createElement('div'); shell.className = 'safe-range';
       if(precision)shell.classList.add('precision-range');
       shell.classList.toggle('desktop-precision',precision&&!touchRangeMode.matches);
@@ -21884,7 +22304,7 @@ global.LaserFontKit=load(0);
       range.tabIndex = touchRangeMode.matches ? -1 : 0;
       button.addEventListener('click', e => {
         e.stopPropagation();
-        if (!touchRangeMode.matches) return;
+        if (!touchRangeMode.matches||range.disabled) return;
         if (activeSafeRange === shell) { lockSafeRange(); return; }
         lockSafeRange(); activeSafeRange = shell; shell.classList.add('is-active');
         button.textContent = 'Ativo'; button.setAttribute('aria-pressed','true'); range.tabIndex=0;
@@ -21893,7 +22313,7 @@ global.LaserFontKit=load(0);
       hit.addEventListener('click', e => e.stopPropagation());
       hit.addEventListener('pointerdown', e => {
         e.stopPropagation();
-        if ((touchRangeMode.matches?activeSafeRange!==shell:!precision) || !e.isPrimary || e.button !== 0) return;
+        if (range.disabled||(touchRangeMode.matches?activeSafeRange!==shell:!precision) || !e.isPrimary || e.button !== 0) return;
         if(!touchRangeMode.matches)e.preventDefault();
         gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,value:Number(range.value),started:false};
         try { hit.setPointerCapture(e.pointerId); } catch (_) {}
@@ -21908,7 +22328,7 @@ global.LaserFontKit=load(0);
           range.dispatchEvent(new Event('pointerdown'));
         }
         const min=Number(range.min),max=Number(range.max),step=Number(range.step)||1;
-        const gain=range.id==='outlineInput'?0.5:precision?0.28:1;
+        const gain=['outlineInput','frameThicknessInput'].includes(range.id)?0.5:precision?0.28:1;
         const raw=gesture.value+dx*(max-min)*gain/Math.max(1,track.clientWidth-16);
         const next=Math.min(max,Math.max(min,min+Math.round((raw-min)/step)*step));
         const before=range.value; range.value=String(Number(next.toFixed(8)));
@@ -21943,7 +22363,7 @@ global.LaserFontKit=load(0);
       n.addEventListener('change',()=>{if(n.value!==''&&Number.isFinite(Number(n.value))){el.value=Math.max(Number(el.min),Math.min(Number(el.max),Number(n.value)));el.dispatchEvent(new Event('input'));}n.value=el.value;endLiveEditSession();});
       n.addEventListener('blur',()=>{n.value=el.value;endLiveEditSession();});
     }
-    function updateNumericControls(){for(const [el,n] of numericControls){n.min=el.min;n.max=el.max;n.step=el.step;if(document.activeElement!==n)n.value=el.value;}}
+    function updateNumericControls(){for(const [el,n] of numericControls){n.min=el.min;n.max=el.max;n.step=el.step;n.disabled=el.disabled;if(document.activeElement!==n)n.value=el.value;}}
     for(const id of ['showGrid','showGuides'])document.getElementById(id).addEventListener('change',drawCanvas);
     function alignSelected(horizontal,vertical){
       const b=selectionBounds();if(!b)return;endLiveEditSession();pushHistory();
@@ -21965,12 +22385,13 @@ global.LaserFontKit=load(0);
     });
 
     canvas.addEventListener('mousedown', async e => {
+      if(viewPan||Date.now()-lastCanvasTouch<650)return;
       if(e.button!==0)return;
       canvas.focus({preventScroll:true});endLiveEditSession();
       const p = getCanvasCoords(e.clientX, e.clientY);
       const hitIcon=pickIcon(p.x,p.y),hitText=hitIcon?null:pickText(p.x,p.y);
       const hit=hitIcon||hitText, type=hitIcon?'icon':'text';
-      if(hit&&(e.shiftKey||e.ctrlKey||e.metaKey)){toggleSelection(type,hit.id);dragging=null;drawCanvas();return;}
+      if(hit&&(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)){toggleSelection(type,hit.id);dragging=null;drawCanvas();return;}
       if(!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'&&pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
@@ -22004,6 +22425,7 @@ global.LaserFontKit=load(0);
     });
 
     canvas.addEventListener('mousemove', async e => {
+      if(viewPan)return;
       const p = getCanvasCoords(e.clientX, e.clientY);
       if (!dragging) {
         const handleHit = pickResizeHandle(p.x, p.y);
@@ -22017,9 +22439,11 @@ global.LaserFontKit=load(0);
       if (dragging.type === 'icon') {
         dragging.icon.x = p.x - dragging.offsetX;
         dragging.icon.y = p.y - dragging.offsetY;
+        snapDraggedSelection();
       } else if (dragging.type === 'text') {
         dragging.text.centerX = p.x - dragging.offsetX;
         dragging.text.centerY = p.y - dragging.offsetY;
+        snapDraggedSelection();
       } else if (dragging.type === 'textResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
         dragging.text.sizeMM = Math.max(1, Math.min(MAX_TEXT_SIZE, dragging.startSizeMM * ratio));
@@ -22038,18 +22462,19 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('mouseup', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
-      dragging = null;
+      dragging = null;clearMagneticGuides();
     });
 
     canvas.addEventListener('mouseleave', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
-      dragging = null;
+      dragging = null;clearMagneticGuides();
     });
 
     canvas.addEventListener('touchstart', async e => {
+      lastCanvasTouch=Date.now();if(viewPan)return;
       if (e.touches.length === 2) {
-        if(selectedItem?.type==='group'){
+        if(selectedItem?.type==='group'||isFrame(getSelectedIcon())){
           const b=selectionBounds();if(!b)return;
           dragging={type:'groupPinch',bounds:b,anchor:{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2},entries:resizeSnapshot(),uniform:true,startDistance:Math.max(1,getTouchDistance(e.touches[0],e.touches[1])),started:false};return;
         }
@@ -22058,6 +22483,11 @@ global.LaserFontKit=load(0);
         const icon = pickIcon(p.x, p.y);
         if (icon) {
           selectItem('icon', icon.id);
+          if(isFrame(icon)){
+            const b=selectionBounds();
+            dragging={type:'groupPinch',bounds:b,anchor:{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2},entries:resizeSnapshot(),uniform:true,startDistance:Math.max(1,getTouchDistance(e.touches[0],e.touches[1])),started:false};
+            return;
+          }
           const dims = getIconDimensions(icon);
           dragging = {
             type: 'iconPinch',
@@ -22092,6 +22522,7 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
+      if(multiPick&&e.touches.length===1){const i=pickIcon(p.x,p.y),t=i?null:pickText(p.x,p.y);if(i||t)toggleSelection(i?'icon':'text',(i||t).id);dragging=null;drawCanvas();return;}
       if(e.touches.length===1&&!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'){if(pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
@@ -22126,6 +22557,7 @@ global.LaserFontKit=load(0);
     }, { passive: true });
 
     canvas.addEventListener('touchmove', async e => {
+      if(viewPan)return;
       if (!dragging) return;
 
       if(dragging.type==='groupPinch'){
@@ -22169,9 +22601,11 @@ global.LaserFontKit=load(0);
       if (dragging.type === 'icon') {
         dragging.icon.x = p.x - dragging.offsetX;
         dragging.icon.y = p.y - dragging.offsetY;
+        snapDraggedSelection();
       } else if (dragging.type === 'text') {
         dragging.text.centerX = p.x - dragging.offsetX;
         dragging.text.centerY = p.y - dragging.offsetY;
+        snapDraggedSelection();
       } else if (dragging.type === 'textResize') {
         const ratio = Math.max(0.2, Math.min(8, Math.hypot(p.x - dragging.centerX, p.y - dragging.centerY) / dragging.startDistance));
         dragging.text.sizeMM = Math.max(1, Math.min(MAX_TEXT_SIZE, dragging.startSizeMM * ratio));
@@ -22189,8 +22623,8 @@ global.LaserFontKit=load(0);
     }, { passive: false });
 
     canvas.addEventListener('touchend', () => {
-      if (dragging) scheduleProjectSave();
-      dragging = null;
+      lastCanvasTouch=Date.now();if (dragging) scheduleProjectSave();
+      dragging = null;clearMagneticGuides();
     });
 
     window.addEventListener('pointerup', () => {
@@ -22210,7 +22644,7 @@ global.LaserFontKit=load(0);
     window.addEventListener('keydown', async e => {
       const tag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
       const editingTextField = tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable;
-      if(e.isComposing||editTextDialog.open)return;
+      if(e.isComposing||document.querySelector('dialog[open]'))return;
       if(!editingTextField&&(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='a'){e.preventDefault();selectAllItems();return;}
       if(!editingTextField&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='p'){if(selectedItem){e.preventDefault();if(!e.repeat)centerSelected();}return;}
       if (editingTextField && (e.ctrlKey||e.metaKey) && ['z','y','d'].includes(e.key.toLowerCase())) return;
@@ -22288,6 +22722,378 @@ global.LaserFontKit=load(0);
       }
     });
 
+
+
+    // ----- Área física, modelos, réguas e zoom -----
+    const areaValue=(v,fallback=120)=>v!==null&&v!==''&&Number.isFinite(Number(v))?Math.round(Math.max(5,Math.min(MAX_AREA_MM,Number(v)))*10)/10:fallback;
+    const $=id=>document.getElementById(id);
+    const allEntries=()=>[...texts.map(item=>({type:'text',item})),...icons.map(item=>({type:'icon',item}))];
+    const entryBounds=e=>e.type==='text'?worldTextBounds(e.item):iconWorldBounds(e.item);
+    function setItemCenter(type,item,x,y){
+      if(type==='text'){item.centerX=x;item.centerY=y;}
+      else {const d=getIconDimensions(item);item.x=x-d.width/2;item.y=y-d.height/2;}
+    }
+    let zoomLevel=1,viewPan=false,panGesture=null,viewportSignature='';
+    let multiPick=false,lastCanvasTouch=0,magneticLines={x:null,y:null};
+    const viewport=$('artViewport'),rulerH=$('rulerH'),rulerV=$('rulerV');
+    const MODEL_KEY='studio_graver_area_models_v1';
+    let customAreas=[];
+    try{const a=JSON.parse(localStorage.getItem(MODEL_KEY)||'[]');if(Array.isArray(a))customAreas=a.filter(v=>v&&typeof v.name==='string').slice(0,20).map(v=>({name:v.name.slice(0,60),w:areaValue(v.w),h:areaValue(v.h)}));}catch(e){}
+    function populateAreaModels(){
+      const sel=$('areaModel');sel.querySelectorAll('[data-custom]').forEach(o=>o.remove());
+      customAreas.forEach((v,i)=>{const o=document.createElement('option');o.value='custom:'+i;o.dataset.custom='1';o.textContent=v.name+' · '+v.w+' × '+v.h;sel.append(o);});
+      syncAreaModel();
+    }
+    function syncAreaModel(){
+      const sel=$('areaModel'),match=[...sel.options].find(o=>o.value===DESIGN_WIDTH_MM+','+DESIGN_HEIGHT_MM);
+      const i=customAreas.findIndex(v=>v.w===DESIGN_WIDTH_MM&&v.h===DESIGN_HEIGHT_MM);
+      sel.value=match?match.value:i>=0?'custom:'+i:'';
+      $('deleteAreaModelBtn').hidden=!sel.value.startsWith('custom:');
+    }
+    function pngDimensions(requested){
+      // Preserva pelo menos 1200/2400/3600 px no maior lado, inclusive nos
+      // modelos pequenos. Limita a memória para funcionamento em celulares.
+      const q=Number(requested)||2,target=Math.max(q,1200*q/Math.max(BASE_WIDTH,BASE_HEIGHT));
+      const scale=Math.min(target,Math.sqrt(16000000/(BASE_WIDTH*BASE_HEIGHT)),8192/Math.max(BASE_WIDTH,BASE_HEIGHT));
+      return {w:Math.max(1,Math.floor(BASE_WIDTH*scale)),h:Math.max(1,Math.floor(BASE_HEIGHT*scale))};
+    }
+    function updateAreaFields(){
+      $('pageWidth').value=DESIGN_WIDTH_MM;$('pageHeight').value=DESIGN_HEIGHT_MM;
+      $('areaReadout').textContent=DESIGN_WIDTH_MM+' × '+DESIGN_HEIGHT_MM+' mm';
+      syncAreaModel();
+      for(const o of $('pngQuality').options){const d=pngDimensions(o.value);o.textContent=d.w+' × '+d.h+' px'+(o.value==='2'?' (HD)':o.value==='3'?' (Máx.)':'');}
+    }
+    function setAreaDimensions(w,h){
+      DESIGN_WIDTH_MM=areaValue(w);DESIGN_HEIGHT_MM=areaValue(h);
+      BASE_WIDTH=Math.round(DESIGN_WIDTH_MM*PX_PER_MM);BASE_HEIGHT=Math.round(DESIGN_HEIGHT_MM*PX_PER_MM);
+      canvas.width=BASE_WIDTH;canvas.height=BASE_HEIGHT;
+      zoomLevel=1;viewportSignature='';updateAreaFields();refreshViewport();
+    }
+    function applyArea(){
+      if(!$('pageWidth').validity.valid||!$('pageHeight').validity.valid||$('pageWidth').value===''||$('pageHeight').value===''){setProjectStatus('Informe medidas entre 5 e 300 mm.','error',true);return;}
+      const w=areaValue($('pageWidth').value),h=areaValue($('pageHeight').value);
+      if(w===DESIGN_WIDTH_MM&&h===DESIGN_HEIGHT_MM){updateAreaFields();return;}
+      endLiveEditSession();pushHistory();
+      const oldC={x:BASE_WIDTH/2,y:BASE_HEIGHT/2},entries=allEntries(),b=selectionBounds(entries);
+      const snapshot=entries.map(e=>({...e,c:itemCenter(e.type,e.item),sx:stretchValue(e.item.canvasScaleX),sy:stretchValue(e.item.canvasScaleY)}));
+      setAreaDimensions(w,h);
+      if(b){
+        const f=Math.min(1,(BASE_WIDTH-2*FIT_MARGIN)/Math.max(.01,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(.01,b.bottom-b.top));
+        for(const e of snapshot){e.item.canvasScaleX=stretchValue(e.sx*f);e.item.canvasScaleY=stretchValue(e.sy*f);setItemCenter(e.type,e.item,BASE_WIDTH/2+(e.c.x-oldC.x)*f,BASE_HEIGHT/2+(e.c.y-oldC.y)*f);}
+        moveSelection(0,0,entries);
+      }
+      axisSelectionKey='';axisReference=null;drawCanvas();scheduleProjectSave();setProjectStatus('Área de gravação atualizada.','success',true);
+    }
+    function modelValues(value){
+      if(value.startsWith('custom:')){const v=customAreas[Number(value.slice(7))];return v?[v.w,v.h]:null;}
+      if(!value)return null;return value.split(',').map(Number);
+    }
+    $('areaModel').onchange=()=>{const v=modelValues($('areaModel').value);if(v){$('pageWidth').value=v[0];$('pageHeight').value=v[1];}$('deleteAreaModelBtn').hidden=!$('areaModel').value.startsWith('custom:');};
+    $('applyAreaBtn').onclick=applyArea;
+    $('saveAreaModelBtn').onclick=()=>{
+      if(!$('pageWidth').validity.valid||!$('pageHeight').validity.valid||!$('pageWidth').value||!$('pageHeight').value){setProjectStatus('Informe medidas válidas.','error',true);return;}
+      const name=prompt('Nome do modelo:','Meu produto');if(!name||!name.trim())return;
+      const item={name:name.trim().slice(0,60),w:areaValue($('pageWidth').value),h:areaValue($('pageHeight').value)};
+      const index=customAreas.findIndex(v=>v.name===item.name);
+      if(index<0&&customAreas.length>=20){setProjectStatus('Limite de 20 modelos personalizados.','error',true);return;}
+      if(index>=0)customAreas[index]=item;else customAreas.push(item);
+      try{localStorage.setItem(MODEL_KEY,JSON.stringify(customAreas));}catch(e){setProjectStatus('O navegador não permitiu salvar o modelo.','error');return;}
+      populateAreaModels();$('areaModel').value='custom:'+(index>=0?index:customAreas.length-1);$('deleteAreaModelBtn').hidden=false;$('pageWidth').value=item.w;$('pageHeight').value=item.h;
+      setProjectStatus('Modelo salvo neste navegador.','success',true);
+    };
+    $('deleteAreaModelBtn').onclick=()=>{
+      const m=$('areaModel').value;if(!m.startsWith('custom:')||!confirm('Excluir este modelo salvo?'))return;
+      customAreas.splice(Number(m.slice(7)),1);try{localStorage.setItem(MODEL_KEY,JSON.stringify(customAreas));}catch(e){}populateAreaModels();
+    };
+    function drawRuler(svg,length,screen,horizontal){
+      const ratio=screen/length,step=ratio>=6?1:ratio>=2?5:ratio>=.8?10:20,labelStep=step*(ratio*step>=32?1:Math.ceil(32/(ratio*step)));
+      const dim=horizontal?'width':'height';svg.setAttribute(dim,screen);svg.setAttribute(horizontal?'height':'width',24);
+      svg.setAttribute('viewBox',horizontal?`0 0 ${screen} 24`:`0 0 24 ${screen}`);
+      let path='',labels='';
+      for(let mm=0;mm<=length+.001;mm+=step){
+        const p=mm*ratio,major=mm%labelStep===0,len=major?11:mm%10===0?8:4;
+        path+=horizontal?`M${p} 24v-${len}`:`M24 ${p}h-${len}`;
+        if(major&&p+13<screen){labels+=horizontal?`<text x="${p+2}" y="10">${mm}</text>`:`<text x="2" y="${p+10}">${mm}</text>`;}
+      }
+      svg.innerHTML=`<path d="${path}" fill="none" stroke="#94a3b8" stroke-width="1"/><g fill="#475569" font-size="9" font-family="Arial">${labels}</g>`;
+    }
+    function refreshViewport(){
+      const vw=Math.max(50,viewport.clientWidth-26),vh=Math.max(50,viewport.clientHeight-26);
+      const fit=Math.min(vw/BASE_WIDTH,vh/BASE_HEIGHT),w=Math.max(1,Math.round(BASE_WIDTH*fit*zoomLevel)),h=Math.max(1,Math.round(BASE_HEIGHT*fit*zoomLevel));
+      const sig=[w,h,BASE_WIDTH,BASE_HEIGHT].join('|');if(sig===viewportSignature)return;viewportSignature=sig;
+      canvas.style.width=w+'px';canvas.style.height=h+'px';
+      drawRuler(rulerH,DESIGN_WIDTH_MM,w,true);drawRuler(rulerV,DESIGN_HEIGHT_MM,h,false);
+      $('zoomReadout').textContent=Math.round(zoomLevel*100)+'%';
+      $('zoomOut').disabled=zoomLevel<=.5;$('zoomIn').disabled=zoomLevel>=4;
+      requestAnimationFrame(()=>drawCanvas());
+    }
+    function changeZoom(level){
+      const oldW=viewport.scrollWidth,oldH=viewport.scrollHeight,cx=(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(1,oldW),cy=(viewport.scrollTop+viewport.clientHeight/2)/Math.max(1,oldH);
+      zoomLevel=Math.max(.5,Math.min(4,Math.round(level*100)/100));viewportSignature='';refreshViewport();
+      if(zoomLevel<=1){viewport.scrollLeft=viewport.scrollTop=0;}else{viewport.scrollLeft=cx*viewport.scrollWidth-viewport.clientWidth/2;viewport.scrollTop=cy*viewport.scrollHeight-viewport.clientHeight/2;}
+    }
+    $('zoomIn').onclick=()=>changeZoom(zoomLevel*1.25);
+    $('zoomOut').onclick=()=>changeZoom(zoomLevel/1.25);
+    $('zoomFit').onclick=()=>changeZoom(1);
+    $('panViewBtn').onclick=()=>{viewPan=!viewPan;$('panViewBtn').setAttribute('aria-pressed',String(viewPan));canvas.style.cursor=viewPan?'move':'grab';};
+    canvas.addEventListener('pointerdown',e=>{if(!viewPan)return;e.preventDefault();panGesture={id:e.pointerId,x:e.clientX,y:e.clientY,l:viewport.scrollLeft,t:viewport.scrollTop};try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+    canvas.addEventListener('pointermove',e=>{if(!panGesture||panGesture.id!==e.pointerId)return;viewport.scrollLeft=panGesture.l-(e.clientX-panGesture.x);viewport.scrollTop=panGesture.t-(e.clientY-panGesture.y);});
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>{panGesture=null;});
+    if(typeof ResizeObserver==='function')new ResizeObserver(refreshViewport).observe(viewport);else window.addEventListener('resize',refreshViewport);
+    // ----- Seleção, medidas, alinhamento e distribuição -----
+    $('multiPickBtn').onclick=()=>{multiPick=!multiPick;$('multiPickBtn').setAttribute('aria-pressed',String(multiPick));$('multiPickBtn').textContent=multiPick?'Concluir seleção múltipla':'Selecionar vários por toque/clique';};
+    function refreshSelectionActions(){
+      const n=selectedEntries().length;
+      $('maximizeArt').disabled=!n;
+      for(const e of document.querySelectorAll('[data-align]'))e.disabled=!n;
+      for(const e of document.querySelectorAll('[data-distribute]'))e.disabled=n<3;
+    }
+    function maximizeSelected(){
+      const entries=selectedEntries(),b=selectionBounds(entries);if(!b)return;
+      const w=Math.max(.001,b.right-b.left),h=Math.max(.001,b.bottom-b.top),f=Math.min((BASE_WIDTH-2*FIT_MARGIN)/w,(BASE_HEIGHT-2*FIT_MARGIN)/h),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
+      endLiveEditSession();pushHistory();
+      for(const e of entries){const c=itemCenter(e.type,e.item);e.item.canvasScaleX=stretchValue(stretchValue(e.item.canvasScaleX)*f);e.item.canvasScaleY=stretchValue(stretchValue(e.item.canvasScaleY)*f);setItemCenter(e.type,e.item,BASE_WIDTH/2+(c.x-x)*f,BASE_HEIGHT/2+(c.y-y)*f);}
+      moveSelection(0,0,entries);drawCanvas();scheduleProjectSave();
+    }
+    $('maximizeArt').onclick=maximizeSelected;
+    function alignEntries(mode,relative){
+      const entries=selectedEntries();if(!entries.length)return;
+      const reference=relative==='page'||entries.length===1?{left:FIT_MARGIN,right:BASE_WIDTH-FIT_MARGIN,top:FIT_MARGIN,bottom:BASE_HEIGHT-FIT_MARGIN}:selectionBounds(entries);
+      const value=(b,m)=>m==='cx'?(b.left+b.right)/2:m==='cy'?(b.top+b.bottom)/2:b[m];
+      const horizontal=['left','cx','right'].includes(mode);
+      endLiveEditSession();pushHistory();
+      for(const e of entries){const d=value(reference,mode)-value(entryBounds(e),mode);moveSelection(horizontal?d:0,horizontal?0:d,[e]);}
+      drawCanvas();scheduleProjectSave();
+    }
+    function distributeEntries(axis,relative){
+      const entries=selectedEntries();if(entries.length<3)return;
+      const lo=axis==='x'?'left':'top',hi=axis==='x'?'right':'bottom',limit=axis==='x'?BASE_WIDTH:BASE_HEIGHT;
+      const sorted=entries.map(e=>({...e,b:entryBounds(e)})).sort((a,b)=>a.b[lo]-b.b[lo]);
+      const start=relative==='page'?FIT_MARGIN:Math.min(...sorted.map(e=>e.b[lo])),end=relative==='page'?limit-FIT_MARGIN:Math.max(...sorted.map(e=>e.b[hi]));
+      const sizes=sorted.map(e=>e.b[hi]-e.b[lo]),gap=(end-start-sizes.reduce((a,b)=>a+b,0))/(entries.length-1);
+      if(gap<0){setProjectStatus('Não há espaço suficiente para distribuir sem sobreposição. Afaste ou diminua os objetos.','error',true);return;}
+      endLiveEditSession();pushHistory();let cursor=start;
+      sorted.forEach((e,i)=>{const delta=cursor-e.b[lo];moveSelection(axis==='x'?delta:0,axis==='y'?delta:0,[e]);cursor+=sizes[i]+gap;});
+      drawCanvas();scheduleProjectSave();
+    }
+    document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>alignEntries(b.dataset.align,$('alignRelative').value));
+    document.querySelectorAll('[data-distribute]').forEach(b=>b.onclick=()=>distributeEntries(b.dataset.distribute,$('alignRelative').value));
+    function snapDraggedSelection(){
+      magneticLines={x:null,y:null};
+      if(!$('magneticGuides').checked)return;
+      const selected=selectedEntries(),b=selectionBounds(selected);if(!b)return;
+      const other=allEntries().filter(e=>!isItemSelected(e.type,e.item.id)).map(entryBounds);
+      const xTargets=[FIT_MARGIN,BASE_WIDTH/2,BASE_WIDTH-FIT_MARGIN],yTargets=[FIT_MARGIN,BASE_HEIGHT/2,BASE_HEIGHT-FIT_MARGIN];
+      for(const r of other){xTargets.push(r.left,(r.left+r.right)/2,r.right);yTargets.push(r.top,(r.top+r.bottom)/2,r.bottom);}
+      const tol=7*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width);
+      const nearest=(points,targets)=>{let d=tol+1,p=null;for(const x of points)for(const target of targets)if(Math.abs(target-x)<Math.abs(d)&&Math.abs(target-x)<=tol){d=target-x;p=target;}return p===null?{d:0,p:null}:{d,p};};
+      const x=nearest([b.left,(b.left+b.right)/2,b.right],xTargets),y=nearest([b.top,(b.top+b.bottom)/2,b.bottom],yTargets);
+      moveSelection(x.d,y.d,selected);magneticLines={x:x.p,y:y.p};
+    }
+    function drawMagneticGuides(c){
+      if(!dragging||!$('magneticGuides').checked||magneticLines.x===null&&magneticLines.y===null)return;
+      c.save();c.strokeStyle='#db2777';c.lineWidth=Math.max(1,BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width));c.setLineDash([6,4]);c.beginPath();
+      if(magneticLines.x!==null){c.moveTo(magneticLines.x,0);c.lineTo(magneticLines.x,BASE_HEIGHT);}
+      if(magneticLines.y!==null){c.moveTo(0,magneticLines.y);c.lineTo(BASE_WIDTH,magneticLines.y);}
+      c.stroke();c.restore();
+    }
+    function clearMagneticGuides(){if(magneticLines.x!==null||magneticLines.y!==null){magneticLines={x:null,y:null};drawCanvas();}}
+    $('magneticGuides').onchange=()=>{clearMagneticGuides();drawCanvas();};
+    // ----- Exportação PNG respeita as dimensões físicas, sem guias ou zoom -----
+    async function makePngBlob(textItems,iconItems,whiteBackground){
+      const {w,h}=pngDimensions($('pngQuality').value);
+      const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+      try{
+        const c=tmp.getContext('2d');c.scale(w/BASE_WIDTH,h/BASE_HEIGHT);renderScene(c,false,textItems,iconItems);
+        if(whiteBackground){c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,BASE_WIDTH,BASE_HEIGHT);c.restore();}
+        const blob=await new Promise(resolve=>tmp.toBlob(resolve,'image/png'));if(!blob)throw Error('Falha ao gerar imagem.');return blob;
+      }finally{tmp.width=tmp.height=1;}
+    }
+    // ----- Personalização em lote, ZIP local (sem dependência de CDN) -----
+    const batchDialog=$('batchDialog'),batchProgress=$('batchProgress');
+    let batchRunning=false,batchCancelled=false,batchUrl=null,batchDraft=null,batchPreviewFrame=0,batchPreviewFonts=null,batchImportedSource=null;
+    const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+    function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+    function zipStore(files){
+      const parts=[],central=[],encoder=new TextEncoder();let offset=0,cdSize=0;
+      const date=new Date(),dosDate=((Math.max(1980,date.getFullYear())-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate(),dosTime=(date.getHours()<<11)|(date.getMinutes()<<5)|(date.getSeconds()>>1);
+      for(const f of files){
+        const name=encoder.encode(f.name),bytes=f.bytes,crc=crc32(bytes),h=new Uint8Array(30),v=new DataView(h.buffer);
+        v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(10,dosTime,true);v.setUint16(12,dosDate,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);
+        const c=new Uint8Array(46),q=new DataView(c.buffer);q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x800,true);q.setUint16(12,dosTime,true);q.setUint16(14,dosDate,true);q.setUint32(16,crc,true);q.setUint32(20,bytes.length,true);q.setUint32(24,bytes.length,true);q.setUint16(28,name.length,true);q.setUint32(42,offset,true);
+        parts.push(h,name,bytes);central.push(c,name);offset+=h.length+name.length+bytes.length;cdSize+=c.length+name.length;
+      }
+      const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,offset,true);
+      return new Blob([...parts,...central,end],{type:'application/zip'});
+    }
+    function splitBatchNames(value){
+      return String(value||'').split(/\r\n|\n|\r/).map(s=>s.trim()).filter(hasTextContent);
+    }
+    function getBatchNames(){return splitBatchNames($('batchNames').value);}
+    // Reutiliza uma lista existente sem sobrescrever as correções manuais do usuário
+    // quando ele fecha e reabre a janela com a mesma lista de origem.
+    function batchSourceFromEditor(draftValue,selected,textItems,draftReady){
+      const draftNames=splitBatchNames(draftValue);
+      if(draftReady&&draftNames.length)return {key:'draft:'+draftNames.join('\n'),names:draftNames,target:'new',label:'Lista reaproveitada do campo Novo texto.'};
+      const item=selected||(textItems.length===1?textItems[0]:null);
+      if(item){
+        const names=splitBatchNames(item.text);
+        if(names.length>1)return {key:'text:'+item.id+':'+names.join('\n'),names,target:String(item.id),label:'Lista reaproveitada das linhas do texto no Canvas.'};
+      }
+      return null;
+    }
+    function applyBatchSource(source){
+      if(!source){batchImportedSource=null;return '';}
+      if(batchImportedSource!==source.key){
+        $('batchNames').value=source.names.join('\n');
+        $('batchPreviewName').value='';
+        batchImportedSource=source.key;
+        return source.label;
+      }
+      return '';
+    }
+    function clearBatchDownload(){
+      const dl=$('batchDownload');dl.hidden=true;dl.style.display='none';
+      if(batchUrl){URL.revokeObjectURL(batchUrl);batchUrl=null;}
+    }
+    function openBatch(){
+      if(batchRunning)return;
+      const target=$('batchTarget');target.replaceChildren();
+      const fresh=document.createElement('option');fresh.value='new';fresh.textContent='Novo texto · fonte e ajustes atuais';target.append(fresh);
+      texts.forEach((t,i)=>{const o=document.createElement('option');o.value=String(t.id);o.textContent='Substituir: '+(i+1)+'. '+t.text.replace(/\s+/g,' ').slice(0,90);target.append(o);});
+      const selected=getSelectedText(),source=batchSourceFromEditor($('newTextInput').value,selected,texts,draftReadyToAdd);
+      target.value=source?source.target:selected?String(selected.id):texts.length?String(texts[0].id):'new';
+      const imported=applyBatchSource(source);
+      $('batchNamesLabel').textContent=imported?'Nomes da lista (revise se necessário)':'Digite ou cole um nome por linha';
+      batchDraft={...getControlState(),id:nextTextId,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};batchPreviewFonts=new Set();
+      $('batchFolder').hidden=!(window.isSecureContext&&typeof window.showDirectoryPicker==='function');
+      batchProgress.textContent=imported;clearBatchDownload();batchDialog.showModal();updateBatchForm();
+    }
+    function updateBatchForm(){
+      const names=getBatchNames(),count=names.length,sel=$('batchPreviewName'),old=sel.value;
+      $('batchCount').textContent=count+' '+(count===1?'nome':'nomes')+(count>100?' · limite de 100':'');
+      $('batchFitRow').hidden=$('batchTarget').value==='new';
+      sel.replaceChildren();
+      if(!count){const o=document.createElement('option');o.value='';o.textContent='Digite os nomes acima';sel.append(o);}
+      else names.slice(0,100).forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'. '+name.slice(0,100);sel.append(o);});
+      if(old!==''&&Number(old)<Math.min(count,100))sel.value=old;
+      sel.disabled=!count;
+      if(!batchRunning){const invalid=!count||count>100||names.some(n=>n.length>500);$('batchGenerate').disabled=invalid;$('batchFolder').disabled=invalid;}
+      queueBatchPreview();
+    }
+    function batchItemsForName(textItems,target,name,fit,draft){
+      if(target==='new'){
+        const item={...draft,text:name,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};
+        constrainText(item);
+        const b=worldTextBounds(item);
+        item.centerX+=(BASE_WIDTH-b.left-b.right)/2;item.centerY+=(BASE_HEIGHT-b.top-b.bottom)/2;
+        constrainText(item);
+        return [...textItems.map(t=>({...t})),item];
+      }
+      const template=textItems.find(t=>String(t.id)===target);
+      if(!template)throw Error('O texto do modelo não existe mais.');
+      return textItems.map(t=>t.id===template.id?batchText(template,name,fit):{...t});
+    }
+    function queueBatchPreview(){
+      if(batchPreviewFrame)cancelAnimationFrame(batchPreviewFrame);
+      batchPreviewFrame=requestAnimationFrame(()=>{
+        batchPreviewFrame=0;if(!batchDialog.open||batchRunning)return;
+        const names=getBatchNames(),name=names[Number($('batchPreviewName').value)],wrap=$('batchPreviewWrap');
+        wrap.hidden=!name||name.length>500;if(wrap.hidden)return;
+        try{
+          const items=batchItemsForName(texts,$('batchTarget').value,name,$('batchFit').checked,batchDraft);
+          const p=$('batchPreview'),factor=Math.min(600/BASE_WIDTH,260/BASE_HEIGHT);
+          p.width=Math.max(1,Math.round(BASE_WIDTH*factor));p.height=Math.max(1,Math.round(BASE_HEIGHT*factor));
+          const c=p.getContext('2d');c.scale(p.width/BASE_WIDTH,p.height/BASE_HEIGHT);renderScene(c,false,items,icons);
+          const missing=[...new Set(items.map(t=>t.font))].filter(f=>!batchPreviewFonts.has(f));if(missing.length){missing.forEach(f=>batchPreviewFonts.add(f));Promise.all(missing.map(async f=>{await loadFont(f,60);await loadOutlineFont(f);})).then(queueBatchPreview).catch(()=>{});}
+        }catch(e){wrap.hidden=true;console.warn('Prévia em lote:',e);}
+      });
+    }
+    $('batchOpen').onclick=$('batchOpenTop').onclick=openBatch;
+    for(const id of ['batchNames','batchTarget','batchFit','batchFormat'])$(id).addEventListener(id==='batchNames'?'input':'change',()=>{if(!batchRunning){clearBatchDownload();batchProgress.textContent='';updateBatchForm();}});
+    $('batchPreviewName').onchange=queueBatchPreview;
+    $('batchClose').onclick=()=>{if(batchRunning){batchCancelled=true;batchProgress.textContent='Cancelando após este arquivo…';}else batchDialog.close();};
+    batchDialog.addEventListener('cancel',e=>{if(batchRunning){e.preventDefault();batchCancelled=true;}});
+    function batchText(template,name,fit){
+      const item={...template,text:name},b=worldTextBounds(template),n=worldTextBounds(item);
+      if(fit){
+        const f=Math.min(1,(b.right-b.left)/Math.max(.01,n.right-n.left),(b.bottom-b.top)/Math.max(.01,n.bottom-n.top));
+        item.canvasScaleX=stretchValue(stretchValue(item.canvasScaleX)*f);item.canvasScaleY=stretchValue(stretchValue(item.canvasScaleY)*f);
+      }
+      const next=worldTextBounds(item);item.centerX+=(b.left+b.right-next.left-next.right)/2;item.centerY+=(b.top+b.bottom-next.top-next.bottom)/2;
+      constrainText(item);return item;
+    }
+    function uniqueBatchFilename(base,ext,used){
+      // Nomes reservados no Windows não podem ser criados como arquivos normais.
+      if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(base))base='_'+base;
+      let name=base+'.'+ext,j=2;
+      while(used.has(name.toLowerCase()))name=base+' ('+(j++)+').'+ext;
+      used.add(name.toLowerCase());return name;
+    }
+    async function saveBatchFolder(dir,files){
+      const used=new Set();let saved=0;
+      try{
+        for await(const name of dir.keys())used.add(name.toLowerCase());
+        for(const f of files){
+          if(batchCancelled)break;
+          const dot=f.name.lastIndexOf('.'),name=uniqueBatchFilename(f.name.slice(0,dot),f.name.slice(dot+1),used);
+          batchProgress.textContent='Salvando '+(saved+1)+'/'+files.length+' · '+name;
+          const handle=await dir.getFileHandle(name,{create:true}),writer=await handle.createWritable();
+          try{await writer.write(f.bytes);await writer.close();}catch(e){try{await writer.abort();}catch(_){}throw e;}
+          saved++;
+        }
+        return {saved,error:null};
+      }catch(e){return {saved,error:e};}
+    }
+    async function generateBatch(directory=null){
+      if(batchRunning)return;
+      const names=getBatchNames(),target=$('batchTarget').value,format=$('batchFormat').value,fit=$('batchFit').checked;
+      if(!names.length||names.length>100||names.some(n=>n.length>500)){batchProgress.textContent='Informe de 1 a 100 nomes, até 500 caracteres em cada linha.';return;}
+      const textItems=texts.map(t=>({...t})),iconItems=icons.map(i=>({...i})),draft={...batchDraft};
+      if(target!=='new'&&!textItems.some(t=>String(t.id)===target)){batchProgress.textContent='O texto selecionado não existe mais.';return;}
+      const fontItems=target==='new'?[...textItems,{...draft,text:names[0]}]:textItems;
+      batchRunning=true;batchCancelled=false;
+      const dl=$('batchDownload');clearBatchDownload();
+      const disabled=[$('batchGenerate'),$('batchFolder'),$('batchNames'),$('batchTarget'),$('batchFormat'),$('batchFit'),$('batchPreviewName')];disabled.forEach(el=>el.disabled=true);$('batchClose').textContent='Cancelar';
+      const files=[],used=new Set(),encoder=new TextEncoder();let size=0,approx=0;
+      try{
+        batchProgress.textContent='Preparando fontes…';await withDeadline(Promise.all(fontItems.map(t=>loadFont(t.font,mmToPx(t.sizeMM)))),8000);await ensureExtraFonts(fontItems);
+        await Promise.all([...new Set(fontItems.map(t=>t.font))].map(loadOutlineFont));
+        for(let k=0;k<names.length;k++){
+          if(batchCancelled)break;
+          const name=names[k],items=batchItemsForName(textItems,target,name,fit,draft),base=sanitizeFileBaseName(name)||'arte';
+          batchProgress.textContent=`Gerando ${k+1}/${names.length} · ${name.slice(0,40)}`;
+          await new Promise(r=>setTimeout(r,0));let bytes,ext;
+          if(format==='svg'||format==='ai'){
+            const r=await prepareVectorArtwork(items,iconItems.map(i=>({...i})),format);approx+=r.report.approx.length;
+            const data=format==='ai'?await illustratorFile(r.svg,base,r.report):r.svg;bytes=encoder.encode(data);ext=format;
+          }else{
+            for(const t of items)if(accentProfiles.has(t.font)&&accentPlan(t.text,accentProfiles.get(t.font)).marks.some(Boolean)){const f=await loadOutlineFont(t.font);if(!f)throw Error('Fonte original necessária para os acentos: '+t.font);}
+            const blob=await makePngBlob(items,iconItems,format==='png');bytes=new Uint8Array(await blob.arrayBuffer());ext='png';
+          }
+          if(batchCancelled)break;
+          size+=bytes.length;if(size>150*1024*1024)throw Error('O ZIP ultrapassaria 150 MB; divida a lista em lotes menores.');
+          files.push({name:uniqueBatchFilename(base,ext,used),bytes});
+        }
+        if(batchCancelled){batchProgress.textContent='Lote cancelado. A arte original não foi alterada.';return;}
+        const zip=zipStore(files),zipName='Studio Graver - '+files.length+' artes.zip';batchUrl=URL.createObjectURL(zip);dl.href=batchUrl;dl.download=zipName;dl.hidden=false;dl.style.display='block';
+        const note=approx?' Alguns contornos foram convertidos por traçado.':'';
+        if(directory){
+          const result=await saveBatchFolder(directory,files);
+          batchProgress.textContent=result.saved===files.length?result.saved+' arquivos salvos na pasta escolhida.'+note:result.saved+' de '+files.length+' arquivos salvos. '+(result.error?'Falha ao salvar os demais: '+(result.error.message||'erro'):'Salvamento cancelado.')+' O ZIP completo está disponível acima.'+note;
+        }else{
+          dl.click();batchProgress.textContent=files.length+' artes concluídas, um arquivo por nome.'+note;
+        }
+      }catch(e){batchProgress.textContent='Falha ao gerar lote: '+(e.message||'erro desconhecido');}
+      finally{batchRunning=false;disabled.forEach(el=>el.disabled=false);$('batchClose').textContent='Fechar';updateBatchForm();}
+    }
+    $('batchGenerate').onclick=()=>generateBatch();
+    $('batchFolder').onclick=async()=>{
+      if(batchRunning)return;
+      try{const directory=await window.showDirectoryPicker({mode:'readwrite'});await generateBatch(directory);}
+      catch(e){if(e.name!=='AbortError')batchProgress.textContent='Não foi possível acessar a pasta. Use Baixar todos (ZIP).';}
+    };
+    populateAreaModels();updateAreaFields();requestAnimationFrame(refreshViewport);
 
 
     const HOW_TO_KEY = 'laser_editor_howto_panel_v2';
