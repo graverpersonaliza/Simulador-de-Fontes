@@ -648,42 +648,8 @@
         <label class="multiline-toggle"><input type="checkbox" id="multilineText" /> Texto em várias linhas</label>
       </div>
       <textarea id="newTextInput" rows="1" maxlength="500" placeholder="Digite um nome ou frase…" autocomplete="off" enterkeyhint="done" aria-describedby="newTextHint"></textarea>
-      <p id="newTextHint" class="text-entry-hint">Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas. Para salvar um arquivo por linha, use Salvar vários nomes em lote.</p>
+      <p id="newTextHint" class="text-entry-hint">Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas. Para salvar um arquivo por linha, use Salvar vários nomes em lote na seção Baixar.</p>
     </div>
-    <button type="button" id="batchOpenTop" class="batch-main-button">Salvar vários nomes em lote</button>
-    <div class="toolbar-4 compact">
-      <button type="button" id="addTextBtn">+ Adicionar</button>
-      <button type="button" id="duplicateTextBtn">Duplicar</button>
-      <button type="button" id="centerTextBtn">Centralizar</button>
-      <button type="button" id="deleteTextBtn">Excluir</button>
-    </div>
-    <button type="button" id="selectAllBtn" style="background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:8px;font-weight:700;margin-bottom:8px">Selecionar todos (Ctrl+A)</button>
-    <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
-    <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
-    <button type="button" id="multiPickBtn" aria-pressed="false" style="font-size:.8rem;margin:0 0 8px">Selecionar vários por toque/clique</button>
-    <button type="button" id="maximizeArt" disabled style="margin:0 0 8px;font-size:.8rem;min-height:34px;background:#e0f2fe;color:#075985;border-color:#7dd3fc">Maximizar na área</button>
-    <details class="tool-section" id="alignTools">
-      <summary>Alinhar e distribuir</summary>
-      <label for="alignRelative">Referência</label>
-      <select id="alignRelative"><option value="selection">Entre os selecionados</option><option value="page">Área de gravação</option></select>
-      <div class="align-grid">
-        <button type="button" data-align="left">Esquerda</button><button type="button" data-align="cx">Centro H</button><button type="button" data-align="right">Direita</button>
-        <button type="button" data-align="top">Topo</button><button type="button" data-align="cy">Centro V</button><button type="button" data-align="bottom">Base</button>
-      </div>
-      <div class="toolbar compact" style="margin-top:8px"><button type="button" data-distribute="x">Distribuir H</button><button type="button" data-distribute="y">Distribuir V</button></div>
-      <p class="hint" style="font-weight:400;font-size:.75rem;margin:6px 0 0">Selecione 3 ou mais elementos para distribuir com espaços iguais.</p>
-    </details>
-    <details class="tool-section" id="pageTools">
-      <summary>Área de gravação e modelos</summary>
-      <label for="areaModel">Modelos de área (mm)</label>
-      <select id="areaModel"><option value="">Personalizada</option><option value="120,120">Padrão · 120 × 120</option><option value="65,8">Caneta · 65 × 8</option><option value="50,60">Cuia · 50 × 60</option><option value="40,60">Copo · 40 × 60</option><option value="45,25">Chaveiro · 45 × 25</option><option value="240,160">Tábua · 240 × 160</option></select>
-      <div class="field-pair"><label>Largura (mm)<input id="pageWidth" type="number" min="5" max="300" step=".1" value="120"></label><label>Altura (mm)<input id="pageHeight" type="number" min="5" max="300" step=".1" value="120"></label></div>
-      <div class="toolbar compact"><button type="button" id="applyAreaBtn">Aplicar área</button><button type="button" id="saveAreaModelBtn">Salvar modelo</button></div>
-      <button type="button" id="deleteAreaModelBtn" style="font-size:.75rem;margin:5px 0 0" hidden>Excluir modelo personalizado</button>
-      <div class="hint" style="font-size:.75rem;font-weight:400;margin:5px 0 0">Medidas sugeridas; confira a área útil do produto.</div>
-    </details>
-    <details id="layersPanel" open><summary>Textos e formas <span id="textCount">0</span></summary><div id="textLayers"></div></details>
-
     <div class="font-picker-card">
     <label for="fontSelect">Escolher fonte</label>
     <select id="fontSelect">
@@ -733,6 +699,39 @@
       <div id="extraFontStatus" role="status" aria-live="polite"></div>
 
     </div>
+    <div class="toolbar-4 compact">
+      <button type="button" id="addTextBtn">+ Adicionar</button>
+      <button type="button" id="duplicateTextBtn">Duplicar</button>
+      <button type="button" id="centerTextBtn">Centralizar</button>
+      <button type="button" id="deleteTextBtn">Excluir</button>
+    </div>
+    <button type="button" id="selectAllBtn" style="background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:8px;font-weight:700;margin-bottom:8px">Selecionar todos (Ctrl+A)</button>
+    <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
+    <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
+    <button type="button" id="multiPickBtn" aria-pressed="false" style="font-size:.8rem;margin:0 0 8px">Selecionar vários por toque/clique</button>
+    <button type="button" id="maximizeArt" disabled style="margin:0 0 8px;font-size:.8rem;min-height:34px;background:#e0f2fe;color:#075985;border-color:#7dd3fc">Maximizar na área</button>
+    <details class="tool-section" id="alignTools">
+      <summary>Alinhar e distribuir</summary>
+      <label for="alignRelative">Referência</label>
+      <select id="alignRelative"><option value="selection">Entre os selecionados</option><option value="page">Área de gravação</option></select>
+      <div class="align-grid">
+        <button type="button" data-align="left">Esquerda</button><button type="button" data-align="cx">Centro H</button><button type="button" data-align="right">Direita</button>
+        <button type="button" data-align="top">Topo</button><button type="button" data-align="cy">Centro V</button><button type="button" data-align="bottom">Base</button>
+      </div>
+      <div class="toolbar compact" style="margin-top:8px"><button type="button" data-distribute="x">Distribuir H</button><button type="button" data-distribute="y">Distribuir V</button></div>
+      <p class="hint" style="font-weight:400;font-size:.75rem;margin:6px 0 0">Selecione 3 ou mais elementos para distribuir com espaços iguais.</p>
+    </details>
+    <details class="tool-section" id="pageTools">
+      <summary>Área de gravação e modelos</summary>
+      <label for="areaModel">Modelos de área (mm)</label>
+      <select id="areaModel"><option value="">Personalizada</option><option value="120,120">Padrão · 120 × 120</option><option value="65,8">Caneta · 65 × 8</option><option value="50,60">Cuia · 50 × 60</option><option value="40,60">Copo · 40 × 60</option><option value="45,25">Chaveiro · 45 × 25</option><option value="240,160">Tábua · 240 × 160</option></select>
+      <div class="field-pair"><label>Largura (mm)<input id="pageWidth" type="number" min="5" max="300" step=".1" value="120"></label><label>Altura (mm)<input id="pageHeight" type="number" min="5" max="300" step=".1" value="120"></label></div>
+      <div class="toolbar compact"><button type="button" id="applyAreaBtn">Aplicar área</button><button type="button" id="saveAreaModelBtn">Salvar modelo</button></div>
+      <button type="button" id="deleteAreaModelBtn" style="font-size:.75rem;margin:5px 0 0" hidden>Excluir modelo personalizado</button>
+      <div class="hint" style="font-size:.75rem;font-weight:400;margin:5px 0 0">Medidas sugeridas; confira a área útil do produto.</div>
+    </details>
+    <details id="layersPanel" open><summary>Textos e formas <span id="textCount">0</span></summary><div id="textLayers"></div></details>
+
     <p id="realSizeText" class="hint" title="Dimensões aproximadas da seleção no Canvas, incluindo rotação e redimensionamento.">Altura: 0,0 mm x Largura: 0,0 mm</p>
 
     <p class="touch-range-hint">Para evitar alterações ao rolar, toque em <strong>Ajustar</strong> na barra desejada e deslize na horizontal. As demais ficam protegidas.</p>
@@ -22209,7 +22208,7 @@ global.LaserFontKit=load(0);
     function updateMultilineMode(){
       newTextInput.rows=multilineText.checked?3:1;
       newTextInput.setAttribute('enterkeyhint',multilineText.checked?'enter':'done');
-      document.getElementById('newTextHint').textContent=multilineText.checked?'Enter cria uma nova linha. Use + Adicionar para inserir o conjunto, ou Salvar vários nomes em lote para criar um arquivo por linha.':'Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para criar uma lista de nomes e salvar em lote.';
+      document.getElementById('newTextHint').textContent=multilineText.checked?'Enter cria uma nova linha. Use + Adicionar para inserir o conjunto, ou Salvar vários nomes em lote, na seção Baixar, para criar um arquivo por linha.':'Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para criar uma lista de nomes e salvar em lote.';
     }
     multilineText.addEventListener('change',()=>{
       if(!multilineText.checked&&newTextInput.value.includes('\n')){newTextInput.value=newTextInput.value.replace(/\n/g,' ');newTextInput.dispatchEvent(new Event('input'));}
@@ -23009,7 +23008,7 @@ global.LaserFontKit=load(0);
         }catch(e){wrap.hidden=true;console.warn('Prévia em lote:',e);}
       });
     }
-    $('batchOpen').onclick=$('batchOpenTop').onclick=openBatch;
+    $('batchOpen').onclick=openBatch;
     for(const id of ['batchNames','batchTarget','batchFit','batchFormat'])$(id).addEventListener(id==='batchNames'?'input':'change',()=>{if(!batchRunning){clearBatchDownload();batchProgress.textContent='';updateBatchForm();}});
     $('batchPreviewName').onchange=queueBatchPreview;
     $('batchClose').onclick=()=>{if(batchRunning){batchCancelled=true;batchProgress.textContent='Cancelando após este arquivo…';}else batchDialog.close();};
