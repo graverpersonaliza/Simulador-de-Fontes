@@ -615,6 +615,7 @@
       }
     }
     @media(max-height:440px) and (orientation:landscape) and (max-width:900px){#artViewport{height:34dvh;min-height:90px;}}
+
   </style>
 </head>
 <body>
@@ -626,6 +627,7 @@
       <div id="howToPanel" class="howto-panel" hidden>
         <ol class="howto-list">
           <li class="howto-item"><strong>Adicionar texto.</strong> Digite um nome ou frase em Novo texto, escolha a fonte e clique em Adicionar. Para inserir várias linhas em um único objeto centralizado, marque Texto em várias linhas e pressione Enter a cada quebra de linha. Não há limite específico de linhas. Em uma linha, Enter adiciona o texto; no modo multilinhas, Ctrl/Cmd+Enter adiciona. Repita para inserir outros objetos.</li>
+          <li class="howto-item"><strong>Inclinar as letras.</strong> Selecione um texto e arraste a seta roxa superior para a direita ou esquerda. A seta inferior move a base das letras no sentido do arraste. Acompanhe os graus ao lado das medidas. Volte a 0° para restaurar a inclinação original da fonte. Os quadrados azuis ajustam o tamanho.</li>
           <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. Use Espaçamento entre linhas para aproximá-las ou afastá-las. A barra Tamanho do objeto (mm) redimensiona também ícones, arquivos importados e seleções múltiplas. Consulte as dimensões em milímetros acima das barras.</li>
           <li class="howto-item"><strong>Organizar na área de gravação.</strong> Arraste os elementos para posicioná-los. Use as alças dos cantos para mudar o tamanho proporcionalmente, as laterais para a largura e as superior e inferior para a altura. Grade e Guias auxiliam no alinhamento e não aparecem na exportação.</li>
           <li class="howto-item"><strong>Selecionar vários elementos.</strong> Use Selecionar todos (ou Ctrl/Cmd+A no computador) para selecionar textos e ícones juntos. No computador, Shift+clique alterna a seleção de cada item. Mova ou redimensione o conjunto pelas alças. Use Centralizar para posicioná-lo no centro.</li>
@@ -748,6 +750,7 @@
       <option value="180"></option>
     </datalist>
 
+    <input type="hidden" id="slantInput" value="0">
     <label for="heightInput">Altura (%)</label>
     <input type="range" id="heightInput" min="1" max="200" step="1" value="100" />
 
@@ -19612,6 +19615,7 @@ global.LaserFontKit=load(0);
         text: getSelectedText()?.text || document.getElementById('newTextInput').value || '',
         font: document.getElementById('fontSelect').value,
         sizeMM: parseFloat(document.getElementById('sizeInput').value),
+        slantDeg:Number(document.getElementById("slantInput").value),
         angleDeg: parseFloat(document.getElementById('angleInput').value),
         heightScale: parseFloat(document.getElementById('heightInput').value) / 100,
         widthScale: parseFloat(document.getElementById('widthInput').value) / 100,
@@ -19807,6 +19811,7 @@ global.LaserFontKit=load(0);
       suppressSync = true;
       document.getElementById('fontSelect').value = textObj.font;
       document.getElementById('sizeInput').value = textObj.sizeMM;
+      document.getElementById('slantInput').value=textObj.slantDeg||0;
       document.getElementById('angleInput').value = textObj.angleDeg;
       setAxisPercent('heightInput', textObj.heightScale * stretchValue(textObj.canvasScaleY) * 100);
       setAxisPercent('widthInput', textObj.widthScale * stretchValue(textObj.canvasScaleX) * 100);
@@ -19825,6 +19830,7 @@ global.LaserFontKit=load(0);
       document.getElementById('fontSelect').value = 'Dancing Script';
       document.getElementById('sizeInput').value = '10';
       sizeControlMode='text';lastTextSize=10;frameAngleMode=false;savedDraftAngle=0;
+      document.getElementById('slantInput').value='0';
       document.getElementById('angleInput').value = '0';
       setAxisPercent('heightInput',100);
       setAxisPercent('widthInput',100);
@@ -19891,6 +19897,8 @@ global.LaserFontKit=load(0);
     }
 
     // A mesma disposição é usada nas medidas, na prévia, no PNG e nos vetores.
+    // Canvas e SVG usam Y crescente para baixo. Inclinação positiva desloca o topo à direita.
+    function slantFactor(state){return -Math.tan((state.slantDeg||0)*Math.PI/180);}
     function layoutTextRuns(state, measureCtx, sizePx) {
       const stroke=mmToPx(state.outlineMM)/2, runs=[];
       const lines=String(state.text||'').split(/\r\n?|\n/);
@@ -19906,7 +19914,8 @@ global.LaserFontKit=load(0);
           const t=((box?box.minY:-(m.actualBoundingBoxAscent??sizePx/2))-stroke)*state.heightScale;
           const b=((box?box.maxY:(m.actualBoundingBoxDescent??sizePx/2))+stroke)*state.heightScale;
           for(const [px,py] of [[l,t],[r,t],[r,b],[l,b]]){
-            const xx=x+px*Math.cos(rotation)-py*Math.sin(rotation),yy=y+px*Math.sin(rotation)+py*Math.cos(rotation);
+            const skewedX=px+py*slantFactor(state);
+            const xx=x+skewedX*Math.cos(rotation)-py*Math.sin(rotation),yy=y+skewedX*Math.sin(rotation)+py*Math.cos(rotation);
             left=Math.min(left,xx);right=Math.max(right,xx);top=Math.min(top,yy);bottom=Math.max(bottom,yy);
           }
         }
@@ -19962,6 +19971,7 @@ global.LaserFontKit=load(0);
         targetCtx.save();
         targetCtx.translate(run.x,run.y);
         targetCtx.rotate(run.rotation);
+        if(state.slantDeg)targetCtx.transform(1,0,slantFactor(state),1,0,0);
         targetCtx.scale(state.widthScale,state.heightScale);
         paintTextGeometry(targetCtx,state,run.text,sizePx,outlinePx);
         targetCtx.restore();
@@ -20096,6 +20106,7 @@ global.LaserFontKit=load(0);
     let frameAngleMode=false,savedDraftAngle=0;
     function refreshFrameAndLineControls(){
       const current=getSelectedIcon(),t=getSelectedText();
+
       const linePanel=document.getElementById('lineSpacingPanel');
       const showLines=t?/[\r\n]/.test(t.text):!selectedItem&&(document.getElementById('multilineText').checked||/[\r\n]/.test(document.getElementById('newTextInput').value));
       if(!showLines&&!linePanel.hidden&&activeSafeRange&&linePanel.contains(activeSafeRange))lockSafeRange();
@@ -20757,7 +20768,7 @@ global.LaserFontKit=load(0);
       refreshObjectSizeControl();
       refreshFrameAndLineControls();
       updateExtraFontStatus();
-      renderScene(ctx,true); drawMagneticGuides(ctx); drawResizeHandles(ctx); drawMultiSelection(ctx); drawObjectDimensions(ctx);
+      renderScene(ctx,true); drawMagneticGuides(ctx); drawResizeHandles(ctx); drawMultiSelection(ctx); drawObjectDimensions(ctx); drawSlantHandles(ctx);
       const selected=getSelectedText(); const draft=getControlState();
       const measureState=selected || (!selectedItem&&draft.text?{...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2}:null);
       if(measureState&&!selected)constrainText(measureState);
@@ -20881,6 +20892,72 @@ global.LaserFontKit=load(0);
     function resizeHandleRadius() {
       return Math.max(2,(matchMedia('(pointer:coarse)').matches?13:8)*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width));
     }
+    // Alças em pixels de tela. A mesma geometria é usada no desenho e no toque.
+    function slantHandles(g){
+      if(!g||!getSelectedText()||multiPick)return [];
+      const u=BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width);
+      const coarse=matchMedia('(pointer:coarse)').matches;
+      const rx=coarse?23:18,ry=coarse?16:12,offset=ry+resizeHandleRadius()/u+2;
+      const w=BASE_WIDTH/u,h=BASE_HEIGHT/u;
+      const resize=getResizeHandles(g),result=[];
+      for(const side of [1,-1]){
+        const edge=(side===1?g.bounds.top:g.bounds.bottom)/u;
+        const x0=Math.max(rx,Math.min(w-rx,g.cx/u));
+        const y0=Math.max(ry,Math.min(h-ry,edge-side*offset));
+        let best=null,score=Infinity;
+        for(let dy=0;dy<=h&&dy*2<score;dy+=4){
+          const y=y0+dy*side;
+          if(y<ry||y>h-ry)break;
+          for(let dx=0;dx<=Math.min(w,150);dx+=4){
+            if(dx+dy*2>=score)break;
+            for(const x of [x0+dx,x0-dx]){
+              if(x<rx||x>w-rx)continue;
+              if(resize.some(p=>Math.abs(p.x/u-x)<rx+resizeHandleRadius()/u&&Math.abs(p.y/u-y)<ry+resizeHandleRadius()/u))continue;
+              if(result.some(p=>Math.abs(p.x/u-x)<2*rx&&Math.abs(p.y/u-y)<2*ry))continue;
+              best={x:x*u,y:y*u,u,rx:rx*u,ry:ry*u,side};score=dx+dy*2;break;
+            }
+          }
+        }
+        if(best)result.push(best);
+      }
+      if(result.length===2&&result[0].y>result[1].y){result[0].side=-1;result[1].side=1;}
+      return result;
+    }
+    function pickSlant(p){
+      if(!getSelectedText())return null;
+      return slantHandles(getSelectedGeometry()).find(a=>Math.abs(a.x-p.x)<=a.rx&&Math.abs(a.y-p.y)<=a.ry);
+    }
+    function drawSlantHandles(c){
+      if(!getSelectedText())return;
+      for(const a of slantHandles(getSelectedGeometry())){
+        c.save();c.translate(a.x,a.y);c.scale(a.u,a.u);
+        c.fillStyle=dragging?.type==='slant'&&dragging.side===a.side?'#4c1d95':'#7c3aed';
+        c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();
+        if(c.roundRect)c.roundRect(-17,-10,34,20,10);else c.rect(-17,-10,34,20);
+        c.fill();c.stroke();c.lineWidth=2;c.lineJoin=c.lineCap='round';c.beginPath();
+        c.moveTo(-10,0);c.lineTo(10,0);
+        for(const d of [-1,1]){c.moveTo(6*d,-4);c.lineTo(10*d,0);c.lineTo(6*d,4);}
+        c.stroke();c.restore();
+      }
+    }
+    function startSlant(a,x){
+      endLiveEditSession();touchOrigin=null;lastTouchTap=null;
+      const text=getSelectedText();
+      dragging={type:'slant',side:a.side,x,text,initial:{...text},started:false};
+      canvas.style.cursor='ew-resize';drawCanvas();
+    }
+    function moveSlant(x){
+      const d=dragging;
+      if(d.text!==getSelectedText())return;
+      const delta=(x-d.x)*d.side;
+      if(!d.started&&Math.abs(delta)<4)return;
+      const angle=Math.max(-45,Math.min(45,Math.round((d.initial.slantDeg||0)+delta/2)));
+      if(angle===(d.text.slantDeg||0))return;
+      if(!d.started){pushHistory();d.started=true;}
+      // Reaplicar as dimensões iniciais evita reduções cumulativas nas bordas.
+      Object.assign(d.text,d.initial,{slantDeg:angle});
+      constrainText(d.text);applyTextToControls(d.text);drawCanvas();
+    }
     function pickResizeHandle(x,y) {
       const geometry=getSelectedGeometry();if(!geometry)return null;
       const handles=getResizeHandles(geometry).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
@@ -20899,14 +20976,15 @@ global.LaserFontKit=load(0);
       const rect=canvas.getBoundingClientRect();
       const unit=BASE_WIDTH/Math.max(1,rect.width),margin=3*unit;
       const fmt=n=>pxToMm(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
-      const label=fmt(b.right-b.left)+' × '+fmt(b.bottom-b.top)+' mm';
+      const tilted=getSelectedText();
+      const label=fmt(b.right-b.left)+' × '+fmt(b.bottom-b.top)+' mm'+(tilted?'  |  '+(tilted.slantDeg||0)+'°':'');
       let font=Math.min(12*unit,(BASE_HEIGHT-2*margin)/1.65);
       if(font<1)return;
       c.save();
       c.font='600 '+font+'px Arial, sans-serif';
       let pad=font*.4,w=c.measureText(label).width+2*pad;
       if(w>BASE_WIDTH-2*margin){font*=Math.max(.1,(BASE_WIDTH-2*margin)/w);c.font='600 '+font+'px Arial, sans-serif';pad=font*.4;w=c.measureText(label).width+2*pad;}
-      const h=font*1.65,gap=Math.max(9*unit,resizeHandleRadius()*.55+2*unit);
+      const h=font*1.65,gap=tilted?(resizeHandleRadius()+31*unit):Math.max(9*unit,resizeHandleRadius()*.55+2*unit);
       let x=(b.left+b.right-w)/2,y=b.bottom+gap;
       if(y+h>BASE_HEIGHT-margin)y=b.top-gap-h;
       if(y<margin)y=Math.min(BASE_HEIGHT-margin-h,Math.max(margin,b.bottom-gap-h));
@@ -21850,7 +21928,7 @@ global.LaserFontKit=load(0);
           c.textAlign='center';c.textBaseline='middle';
           const shapes=[];
           for(const run of layoutTextRuns(state,c,sizePx).runs){
-            const matrix=new DOMMatrix().translate(run.x,run.y).rotate(run.rotation*180/Math.PI).scale(state.widthScale,state.heightScale);
+            const matrix=new DOMMatrix().translate(run.x,run.y).rotate(run.rotation*180/Math.PI).multiply(new DOMMatrix([1,0,slantFactor(state),1,0,0])).scale(state.widthScale,state.heightScale);
             for(const d of preciseFontPath(font,run.text,sizePx,c))shapes.push({d,matrix});
           }
           let d;
@@ -22153,7 +22231,7 @@ global.LaserFontKit=load(0);
       const num=(v,d,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):d;
       const fonts=new Set([...document.getElementById('fontSelect').options].map(o=>o.value));
       const ids=new Set();const idFor=(v,i)=>{let id=Number(v);if(!Number.isSafeInteger(id)||id<1||ids.has(id)){id=i+1;while(ids.has(id))id++;}ids.add(id);return id;};
-      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,MAX_AREA_MM),canvasScaleX:stretchValue(t.canvasScaleX),canvasScaleY:stretchValue(t.canvasScaleY),angleDeg:num(t.angleDeg,0,-180,180),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),lineSpacing:lineSpacing(t.lineSpacing),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
+      const texts=data.texts.map((t,i)=>{if(!t||typeof t.text!=='string'||t.text.length>2000)throw Error('Texto inválido ou acima de 2.000 caracteres.');return {id:idFor(t.id,i),text:t.text,font:fonts.has(t.font)?t.font:'Dancing Script',centerX:num(t.centerX,600,-12000,12000),centerY:num(t.centerY,600,-12000,12000),sizeMM:num(t.sizeMM,10,1,MAX_AREA_MM),canvasScaleX:stretchValue(t.canvasScaleX),canvasScaleY:stretchValue(t.canvasScaleY),angleDeg:num(t.angleDeg,0,-180,180),slantDeg:num(t.slantDeg,0,-45,45),widthScale:num(t.widthScale,1,.01,2),heightScale:num(t.heightScale,1,.01,2),outlineMM:num(t.outlineMM,0,0,0.8),lineSpacing:lineSpacing(t.lineSpacing),curve:num(t.curve,0,0,120),curveDir:['up','down','none'].includes(t.curveDir)?t.curveDir:'none',curveSpread:num(t.curveSpread,1,.7,1.5)};}).filter(t=>hasTextContent(t.text));
       ids.clear();const icons=data.icons.map((i,j)=>{if(!i)throw Error('Ícone inválido.');return {id:idFor(i.id,j),frameShape:isFrame(i)?i.frameShape:null,shapeFill:shapeFillMode(i),shapeSides:shapeSidesValue(i.shapeSides),cornerRadius:cornerRadiusValue(i.cornerRadius),frameThicknessMM:isFrame(i)?frameThickness(i.frameThicknessMM):null,name:String(isFrame(i)?frameName(i.frameShape):i.name||'Ícone').slice(0,200),char:i.char?String(i.char).slice(0,32):null,x:num(i.x,100,-12000,12000),y:num(i.y,100,-12000,12000),size:num(i.size,64,10,220),canvasScaleX:stretchValue(i.canvasScaleX),canvasScaleY:stretchValue(i.canvasScaleY),angle:num(i.angle,0,-180,180),loaded:!!i.loaded,originalSvg:i.originalSvg?sanitizeSvg(i.originalSvg):null,monoPrepared:!!i.monoPrepared,srcData:typeof i.srcData==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(i.srcData)?i.srcData:null,naturalWidth:num(i.naturalWidth,64,1,10000),naturalHeight:num(i.naturalHeight,64,1,10000)};});
       const sel=data.selectedItem;const refs=sel?.type==='group'&&Array.isArray(sel.items)?sel.items.slice(0,800):[sel];const valid=[...new Map(refs.filter(r=>r&&((r.type==='text'&&texts.some(t=>t.id===r.id))||(r.type==='icon'&&icons.some(i=>i.id===r.id)))).map(r=>[r.type+':'+r.id,{type:r.type,id:r.id}])).values()];const selectedItem=valid.length>1?{type:'group',items:valid}:valid[0]||null;
       return {pageWidthMM:areaValue(data.pageWidthMM,120),pageHeightMM:areaValue(data.pageHeightMM,120),texts,icons,selectedItem,nextTextId:Math.max(1,...texts.map(t=>t.id+1)),nextIconId:Math.max(1,...icons.map(i=>i.id+1))};
@@ -22256,6 +22334,7 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('dblclick', e => {
       if (viewPan||multiPick||selectedItem?.type==='group'||Date.now()-lastTouchEdit<700) return;
       const p=getCanvasCoords(e.clientX,e.clientY);
+      if(pickSlant(p))return;
       const t=pickText(p.x,p.y);
       if(t&&!pickIcon(p.x,p.y)) editTextContent(t);
     });
@@ -22275,7 +22354,7 @@ global.LaserFontKit=load(0);
       }else lastTouchTap=null;
       touchOrigin=null;
     }, {passive:true});
-    canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;dragging=null;});
+    canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;if(dragging?.type==="slant"){scheduleProjectSave();canvas.style.cursor="grab";}dragging=null;drawCanvas();});
 
     const touchRangeMode = matchMedia('(max-width:680px), (pointer:coarse), (any-pointer:coarse)');
     let activeSafeRange = null;
@@ -22354,6 +22433,7 @@ global.LaserFontKit=load(0);
     document.querySelector('.controls').addEventListener('scroll',lockSafeRange,{passive:true});
     touchRangeMode.addEventListener('change',()=>{lockSafeRange();document.querySelectorAll('.safe-range input[type=range]').forEach(r=>r.tabIndex=touchRangeMode.matches?-1:0);document.querySelectorAll('.precision-range').forEach(s=>s.classList.toggle('desktop-precision',!touchRangeMode.matches));});
 
+
     const numericControls=[];
     for(const el of liveEditControls.filter(e=>e.type==='range')){
       const wrap=document.createElement('div');wrap.className='range-wrap';el.before(wrap);wrap.append(el);
@@ -22392,6 +22472,8 @@ global.LaserFontKit=load(0);
       const hit=hitIcon||hitText, type=hitIcon?'icon':'text';
       if(hit&&(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)){toggleSelection(type,hit.id);dragging=null;drawCanvas();return;}
       if(!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'&&pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}
+      const arrow=pickSlant(p);
+      if(arrow){startSlant(arrow,e.touches?e.touches[0].clientX:e.clientX);return;}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
@@ -22427,11 +22509,16 @@ global.LaserFontKit=load(0);
       if(viewPan)return;
       const p = getCanvasCoords(e.clientX, e.clientY);
       if (!dragging) {
+        if(pickSlant(p)){canvas.style.cursor='ew-resize';return;}
         const handleHit = pickResizeHandle(p.x, p.y);
         canvas.style.cursor = handleHit ? ({n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize'}[handleHit.handle.name]) : 'grab';
         return;
       }
 
+      if(dragging.type==='slant'){
+        if(e.touches)e.preventDefault();
+        moveSlant(e.touches?e.touches[0].clientX:e.clientX);return;
+      }
       if(dragging.type==='canvasResize'){handleCanvasResize(p);drawCanvas();return;}
       if(dragging.type==='marquee'){dragging.endX=p.x;dragging.endY=p.y;drawCanvas();return;}
       if(dragging.type==='group'){handleGroupDrag(p);drawCanvas();return;}
@@ -22461,17 +22548,22 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('mouseup', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
+      const wasSlant=dragging?.type==='slant';
       dragging = null;clearMagneticGuides();
+      if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
 
     canvas.addEventListener('mouseleave', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
+      const wasSlant=dragging?.type==='slant';
       dragging = null;clearMagneticGuides();
+      if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
 
     canvas.addEventListener('touchstart', async e => {
       lastCanvasTouch=Date.now();if(viewPan)return;
+      if(dragging?.type==='slant')return;
       if (e.touches.length === 2) {
         if(selectedItem?.type==='group'||isFrame(getSelectedIcon())){
           const b=selectionBounds();if(!b)return;
@@ -22523,6 +22615,8 @@ global.LaserFontKit=load(0);
       const p = getCanvasCoords(touch.clientX, touch.clientY);
       if(multiPick&&e.touches.length===1){const i=pickIcon(p.x,p.y),t=i?null:pickText(p.x,p.y);if(i||t)toggleSelection(i?'icon':'text',(i||t).id);dragging=null;drawCanvas();return;}
       if(e.touches.length===1&&!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'){if(pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}}
+      const arrow=pickSlant(p);
+      if(arrow){startSlant(arrow,e.touches?e.touches[0].clientX:e.clientX);return;}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
@@ -22595,6 +22689,10 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
+      if(dragging.type==='slant'){
+        if(e.touches)e.preventDefault();
+        moveSlant(e.touches?e.touches[0].clientX:e.clientX);return;
+      }
       if(dragging.type==='canvasResize'){handleCanvasResize(p);drawCanvas();e.preventDefault();return;}
       if(dragging.type==='group'){handleGroupDrag(p);drawCanvas();e.preventDefault();return;}
       if (dragging.type === 'icon') {
@@ -22623,7 +22721,9 @@ global.LaserFontKit=load(0);
 
     canvas.addEventListener('touchend', () => {
       lastCanvasTouch=Date.now();if (dragging) scheduleProjectSave();
+      const wasSlant=dragging?.type==='slant';
       dragging = null;clearMagneticGuides();
+      if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
 
     window.addEventListener('pointerup', () => {
@@ -22710,7 +22810,8 @@ global.LaserFontKit=load(0);
     window.addEventListener('pageshow', async () => {
       const loaded = await loadProject({ silent: true });
       if (!loaded) {
-        document.getElementById('angleInput').value = '0';
+        document.getElementById('slantInput').value='0';
+      document.getElementById('angleInput').value = '0';
         document.getElementById('heightInput').value = '100';
         document.getElementById('widthInput').value = '100';
         document.getElementById('outlineInput').value = '0';
