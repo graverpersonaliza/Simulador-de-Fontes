@@ -616,6 +616,27 @@
     }
     @media(max-height:440px) and (orientation:landscape) and (max-width:900px){#artViewport{height:34dvh;min-height:90px;}}
 
+    #quickBar{position:absolute;z-index:7;top:5px;left:6px;display:flex;align-items:center;padding:3px;border-radius:12px;background:#15253b;box-shadow:0 3px 12px #0f172a40;max-width:calc(100% - 12px);box-sizing:border-box}
+    #quickActions{display:flex;min-width:0;align-items:center;overflow:auto;scrollbar-width:none;gap:2px}
+    #quickBar button,#logoCancel{width:auto;min-width:30px;flex:none;margin:0;border:0;border-radius:8px;padding:0 8px;min-height:32px;font:600 12px system-ui;color:#fff;background:transparent;white-space:nowrap}
+    #quickBar button:hover{background:#33455f}
+    #quickBar button:disabled{opacity:.46}
+    #quickBar #barGrip{font-size:20px;cursor:move;touch-action:none;padding:0 4px;color:#cbd5e1}
+    #quickBar [data-run="saveAiBtn"],#logoAccept{background:#c2410c;color:white}
+    #quickBar [data-run="undoBtn"]{font-size:20px}
+    #quickBar.fold #quickActions{display:none}
+    #logoLab{width:min(600px,94vw);max-height:92dvh;box-sizing:border-box;padding:18px;border:0;border-radius:16px;overflow:auto;color:#182c44;background:white}
+    #logoLab::backdrop{background:#07172fc4}
+    .logoHead,.logoPair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #logoCancel{background:#eef2f7;color:#22354a;font-size:22px}
+    .logoPair figure{flex:1;min-width:0;margin:10px 0 0;font:600 12px system-ui}
+    .logoPair canvas{display:block;position:static;margin:5px auto;width:auto;height:auto;max-width:100%;max-height:30dvh;background:repeating-conic-gradient(#e6ebf1 0 25%,#fff 0 50%) 0 0/16px 16px}
+    #logoSource{cursor:crosshair}
+    #logoLab label,#logoInfo{display:block;margin:10px 0 5px;font:600 13px system-ui}
+    #logoInfo{min-height:32px;color:#35536d}
+    #logoLab select,#logoAccept,#logoTolerance{width:100%;margin:0;min-height:36px}
+    #maxNameWidth{width:100%;padding:7px;margin:3px 0 4px;box-sizing:border-box}
+    @media(max-width:520px){#quickBar button{padding:0 5px;font-size:11px;min-width:25px}#quickBar{top:1px}#logoLab{padding:12px}}
   </style>
 </head>
 <body>
@@ -627,7 +648,12 @@
       <div id="howToPanel" class="howto-panel" hidden>
         <ol class="howto-list">
           <li class="howto-item"><strong>Adicionar texto.</strong> Digite um nome ou frase em Novo texto, escolha a fonte e clique em Adicionar. Para inserir várias linhas em um único objeto centralizado, marque Texto em várias linhas e pressione Enter a cada quebra de linha. Não há limite específico de linhas. Em uma linha, Enter adiciona o texto; no modo multilinhas, Ctrl/Cmd+Enter adiciona. Repita para inserir outros objetos.</li>
-          <li class="howto-item"><strong>Inclinar as letras.</strong> Selecione um texto e arraste a seta roxa superior para a direita ou esquerda. A seta inferior move a base das letras no sentido do arraste. Acompanhe os graus ao lado das medidas. Volte a 0° para restaurar a inclinação original da fonte. Os quadrados azuis ajustam o tamanho.</li>
+          <li class="howto-item"><strong>Girar.</strong> Arraste a alça verde ao redor da seleção. Segure Shift para passos de 15°. Se necessário, o sistema reduz a seleção para caber na área.</li>
+          <li class="howto-item"><strong>Barra flutuante.</strong> Arraste os seis pontos para mover a barra ou toque neles para recolher e reabrir. AI baixa a composição inteira.</li>
+          <li class="howto-item"><strong>Preparar uma logo.</strong> Use + Logo, solte a imagem na área ou cole com Ctrl+V fora dos campos de texto. Em JPG, PNG e WebP, confira a prévia. O quadriculado indica transparência. Selecione no original a cor a remover de toda a arte, inclusive dos vazados. Ajuste a tolerância e a suavização antes de inserir. Revise traços finos e logotipos com degradê. Exporte em AI ou SVG.</li>
+          <li class="howto-item"><strong>Suavizar.</strong> Em uma logo selecionada, Suavizar recria o vetor pela silhueta. Confira a prévia. Para manter as curvas originais, cancele.</li>
+          <li class="howto-item"><strong>Nomes compridos.</strong> Abra Ajuste automático de nomes para definir a largura máxima de novos nomes. Ao editar, mantenha marcada a opção de limitar à largura anterior para substituir nomes sem invadir o restante da arte.</li>
+          <li class="howto-item"><strong>Inclinar as letras.</strong> Selecione um texto e arraste a seta roxa superior para a direita ou esquerda. Acompanhe os graus ao lado das medidas. Volte a 0° para restaurar a inclinação original da fonte. Os quadrados azuis ajustam o tamanho.</li>
           <li class="howto-item"><strong>Editar e personalizar.</strong> Clique ou toque no texto para selecioná-lo. Para alterar a escrita ou as quebras de linha, dê um clique duplo ou dois toques rápidos. Ajuste fonte, tamanho, ângulo, altura, largura, contorno (negrito) e curvatura. As linhas de um mesmo texto são ajustadas juntas. Use Espaçamento entre linhas para aproximá-las ou afastá-las. A barra Tamanho do objeto (mm) redimensiona também ícones, arquivos importados e seleções múltiplas. Consulte as dimensões em milímetros acima das barras.</li>
           <li class="howto-item"><strong>Organizar na área de gravação.</strong> Arraste os elementos para posicioná-los. Use as alças dos cantos para mudar o tamanho proporcionalmente, as laterais para a largura e as superior e inferior para a altura. Grade e Guias auxiliam no alinhamento e não aparecem na exportação.</li>
           <li class="howto-item"><strong>Selecionar vários elementos.</strong> Use Selecionar todos (ou Ctrl/Cmd+A no computador) para selecionar textos e ícones juntos. No computador, Shift+clique alterna a seleção de cada item. Mova ou redimensione o conjunto pelas alças. Use Centralizar para posicioná-lo no centro.</li>
@@ -652,6 +678,11 @@
       <textarea id="newTextInput" rows="1" maxlength="500" placeholder="Digite um nome ou frase…" autocomplete="off" enterkeyhint="done" aria-describedby="newTextHint"></textarea>
       <p id="newTextHint" class="text-entry-hint">Enter ou + Adicionar insere o texto. Marque Texto em várias linhas para escrever nomes e frases em várias linhas. Para salvar um arquivo por linha, use Salvar vários nomes em lote na seção Baixar.</p>
     </div>
+    <details class="tool-section"><summary>Ajuste automático de nomes</summary>
+      <label for="maxNameWidth">Largura máxima em mm</label>
+      <input type="number" id="maxNameWidth" min="0.5" step="0.1" placeholder="Usar toda a área disponível">
+      <small>Para novos textos e novos nomes em lote. Só reduz se necessário e mantém a proporção.</small>
+    </details>
     <div class="font-picker-card">
     <label for="fontSelect">Escolher fonte</label>
     <select id="fontSelect">
@@ -826,7 +857,8 @@
 
     <label for="iconUpload">Upload de arquivos</label>
     <input type="file" id="iconUpload" multiple accept=".ai,.svg,.png,.jpg,.jpeg,.webp,application/illustrator,application/postscript,image/svg+xml,image/png,image/jpeg,image/webp" />
-    <p class="hint" style="font-size:.76rem;font-weight:400">AI, SVG, PNG, JPG ou WebP · até 12 MB. Importação em preto; branco vira transparência. Para AI recente, salve com compatibilidade PDF.</p>
+    <button style="margin-top:6px" id="softenLogo" type="button" disabled>Suavizar logo selecionada</button>
+    <p class="hint" style="font-size:.76rem;font-weight:400">AI, SVG, PNG, JPG ou WebP · até 12 MB. Imagens abrem com prévia em preto e fundo transparente. Para AI recente, salve com compatibilidade PDF.</p>
 
     <label for="iconCategorySelect">Categoria</label>
     <select id="iconCategorySelect"></select>
@@ -859,6 +891,17 @@
     <div class="workspace-head"><strong>Área de gravação</strong><div class="workspace-tools"><label class="checkline" title="Grade de 10 mm"><input type="checkbox" id="showGrid" /> Grade</label><label class="checkline" title="Guias centrais"><input type="checkbox" id="showGuides" checked /> Guias</label><label class="checkline" title="Encaixar ao arrastar perto das bordas e centros"><input type="checkbox" id="magneticGuides" checked /> Ímã</label></div></div>
     <div class="zoom-tools"><button type="button" id="zoomOut" title="Diminuir zoom">−</button><span id="zoomReadout">100%</span><button type="button" id="zoomIn" title="Aumentar zoom">+</button><button type="button" id="zoomFit">Ajustar</button><button type="button" id="panViewBtn" aria-pressed="false">Mover visão</button><span id="areaReadout">120 × 120 mm</span></div>
     <div class="workspace-stage">
+    <div id="quickBar" role="toolbar" aria-label="Ferramentas rápidas">
+      <button id="barGrip" type="button" title="Arraste para mover. Toque para recolher" aria-label="Mover ou recolher barra" aria-expanded="true">⠿</button>
+      <div id="quickActions">
+        <button data-run="iconUpload" title="Importar logomarca">+ Logo</button>
+        <button data-run="undoBtn" title="Desfazer" aria-label="Desfazer">↶</button>
+        <button data-run="centerTextBtn" title="Centralizar (P)">Centro</button>
+        <button data-run="duplicateTextBtn" title="Duplicar seleção">Duplicar</button>
+        <button data-run="maximizeArt" title="Ajustar à área">Ajustar</button>
+        <button data-run="saveAiBtn" title="Salvar a composição em AI">AI ↓</button>
+      </div>
+    </div>
       <div id="artViewport"><div id="artBoard"><div id="rulerCorner">mm</div><svg id="rulerH" aria-hidden="true"></svg><svg id="rulerV" aria-hidden="true"></svg><div class="canvas-shell"><canvas id="designCanvas" width="1200" height="1200" tabindex="0" aria-label="Área de edição da gravação. Ctrl+A seleciona todos; P centraliza."></canvas></div></div></div>
       <footer class="studio-contacts" aria-label="Contatos do STUDIO GRAVER">
         <div class="studio-credits">Disponibilizado por <strong>STUDIO GRAVER</strong> — Gravação e Corte a Laser</div>
@@ -874,6 +917,21 @@
     </div>
   </div>
 
+  <dialog id="logoLab" aria-labelledby="logoTitle">
+    <div class="logoHead"><strong id="logoTitle">Preparar logomarca</strong><button id="logoCancel" aria-label="Cancelar">×</button></div>
+    <div class="logoPair">
+      <figure><figcaption>Original · toque no fundo</figcaption><canvas id="logoSource"></canvas></figure>
+      <figure><figcaption>Curvas · sem fundo</figcaption><canvas id="logoResult"></canvas></figure>
+    </div>
+    <label for="logoMode">Fundo a remover</label>
+    <select id="logoMode"><option value="auto">Automático pelas bordas</option><option value="sample">Cor selecionada no original</option><option value="light">Branco ou claro</option><option value="dark">Preto ou escuro</option><option value="alpha">Manter só a transparência original</option></select>
+    <label for="logoTolerance">Tolerância do fundo <output id="tolValue"></output></label>
+    <input type="range" id="logoTolerance" min="1" max="250" value="40">
+    <label for="logoSmooth">Suavização das curvas</label>
+    <select id="logoSmooth"><option value="0">Mínima · detalhes finos</option><option value="1" selected>Equilibrada</option><option value="2">Maior · bordas serrilhadas</option></select>
+    <div id="logoInfo" role="status"></div>
+    <button id="logoAccept">Inserir vetor preto no Canvas</button>
+  </dialog>
   <dialog id="batchDialog" aria-labelledby="batchHeading">
     <h3 id="batchHeading">Salvar vários nomes em lote</h3>
     <label for="batchTarget">Como criar as artes?</label>
@@ -897,6 +955,7 @@
       <h3 id="editTextHeading">Alterar texto</h3>
       <label for="editTextInput">Texto em várias linhas</label>
       <textarea id="editTextInput" rows="3" maxlength="500" required aria-describedby="editTextHint" enterkeyhint="enter"></textarea>
+      <label class="checkline"><input type="checkbox" id="keepNameWidth" checked> Limitar à largura do nome anterior</label>
       <p id="editTextHint">Enter cria uma nova linha. Todas as linhas são mantidas no mesmo objeto.</p>
       <div class="dialog-actions">
         <button type="button" id="cancelTextEdit">Cancelar</button>
@@ -20233,7 +20292,7 @@ global.LaserFontKit=load(0);
       if (hasDraft) {
         targetCtx.save(); targetCtx.globalAlpha = 0.45;
         const preview={...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};
-        constrainText(preview);
+        fitName(preview,nameWidth());
         renderText(targetCtx,preview,false);
         targetCtx.restore();
       }
@@ -20363,7 +20422,7 @@ global.LaserFontKit=load(0);
       pushHistory();
       const draft = {...getControlState(), text:val};
       const t = { ...draft, id:nextTextId++, centerX:BASE_WIDTH / 2, centerY:BASE_HEIGHT / 2 };
-      constrainText(t);
+      fitName(t,nameWidth());
       texts.push(t);
       input.value = '';
       selectItem('text',t.id);
@@ -20768,10 +20827,10 @@ global.LaserFontKit=load(0);
       refreshObjectSizeControl();
       refreshFrameAndLineControls();
       updateExtraFontStatus();
-      renderScene(ctx,true); drawMagneticGuides(ctx); drawResizeHandles(ctx); drawMultiSelection(ctx); drawObjectDimensions(ctx); drawSlantHandles(ctx);
+      renderScene(ctx,true); drawMagneticGuides(ctx); drawResizeHandles(ctx); drawMultiSelection(ctx); drawObjectDimensions(ctx); drawSlantHandles(ctx);paintSpin(ctx);
       const selected=getSelectedText(); const draft=getControlState();
       const measureState=selected || (!selectedItem&&draft.text?{...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2}:null);
-      if(measureState&&!selected)constrainText(measureState);
+      if(measureState&&!selected)fitName(measureState,nameWidth());
       const groupBounds=selectedItem?selectionBounds():null;
       const bounds=groupBounds?{widthMm:pxToMm(groupBounds.right-groupBounds.left),heightMm:pxToMm(groupBounds.bottom-groupBounds.top)}:measureState?computeTextBounds(measureState):{widthMm:0,heightMm:0};
       const format=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -20779,9 +20838,9 @@ global.LaserFontKit=load(0);
       const note=document.getElementById('canvasNote');
       const outside=texts.some(t=>{const b=worldTextBounds(t);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;}) || icons.some(i=>{const b=iconWorldBounds(i);return b.left<0||b.top<0||b.right>BASE_WIDTH||b.bottom>BASE_HEIGHT;});
       note.hidden=!outside;note.classList.toggle('warn',outside);note.textContent=outside?'Atenção: há elementos fora da área de gravação. Ajuste antes de exportar.':'';
-      updateSelectedInfo(); rebuildTextLayers(); updateNumericControls(); refreshSelectionActions();
+      updateSelectedInfo(); rebuildTextLayers(); updateNumericControls(); refreshSelectionActions();syncQuick();
       const sig=JSON.stringify([BASE_WIDTH,BASE_HEIGHT,icons.map(i=>[i.id,i.name,i.size,i.angle,i.canvasScaleX,i.canvasScaleY]),selectedItem]);
-      if(!iconSliderEditing && sig!==iconControlSignature){iconControlSignature=sig;rebuildIconControls();}
+      if(dragging?.type!=='spin'&&!iconSliderEditing && sig!==iconControlSignature){iconControlSignature=sig;rebuildIconControls();}
     }
 
     function persistProject(silent = false) {
@@ -20893,35 +20952,107 @@ global.LaserFontKit=load(0);
       return Math.max(2,(matchMedia('(pointer:coarse)').matches?13:8)*BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width));
     }
     // Alças em pixels de tela. A mesma geometria é usada no desenho e no toque.
+    function spinHandle(){
+      if(!selectedItem||multiPick)return null;
+      const g=getSelectedGeometry();if(!g)return null;
+      const u=BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width),r=matchMedia('(pointer:coarse)').matches?17:13;
+      const others=getResizeHandles(g),arrows=slantHandles(g),padding=r+resizeHandleRadius()/u+2;
+      const x0=g.bounds.right/u,y0=g.bounds.top/u,w=BASE_WIDTH/u,h=BASE_HEIGHT/u;
+      const valid=(x,y)=>x>=r&&y>=r&&x<=w-r&&y<=h-r&&
+        !others.some(p=>Math.hypot(x-p.x/u,y-p.y/u)<padding)&&
+        !arrows.some(p=>Math.abs(x-p.x/u)<r+p.rx/u&&Math.abs(y-p.y/u)<r+p.ry/u);
+      const handle=(x,y)=>({x:x*u,y:y*u,r:r*u,u});
+      for(const [x,y] of [[x0+padding,y0],[x0,y0-padding],[x0+padding,g.cy/u],[g.bounds.left/u-padding,y0]])
+        if(valid(x,y))return handle(x,y);
+      let best=null,dist=Infinity;
+      for(let y=Math.max(r,y0-160);y<=Math.min(h-r,y0+160);y+=7)for(let x=Math.max(r,x0-160);x<=Math.min(w-r,x0+160);x+=7){
+        const d=(x-x0)**2+(y-y0)**2;
+        if(d<dist&&valid(x,y)){dist=d;best=handle(x,y);}
+      }
+      return best;
+    }
+    function hitSpin(p){
+      const a=spinHandle();return a&&Math.hypot(a.x-p.x,a.y-p.y)<=a.r;
+    }
+    function paintSpin(c){
+      const a=spinHandle();if(!a)return;
+      c.save();c.translate(a.x,a.y);c.scale(a.u,a.u);
+      c.fillStyle='#047857';c.strokeStyle='#fff';c.lineWidth=1.6;
+      c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.fill();c.stroke();
+      c.lineCap=c.lineJoin='round';c.lineWidth=2;
+      c.beginPath();c.arc(0,0,6,.5,5.75);c.lineTo(5,-8);c.moveTo(5,-3);c.lineTo(.6,-3);c.stroke();c.restore();
+    }
+    function startSpin(p){
+      endLiveEditSession();touchOrigin=lastTouchTap=null;
+      const entries=selectedEntries().map(({type,item})=>({type,item,initial:{...item},center:itemCenter(type,item)}));
+      const g=getSelectedGeometry(),o=entries.length===1?entries[0].center:{x:g.cx,y:g.cy};
+      dragging={type:'spin',entries,o,base:Math.atan2(p.y-o.y,p.x-o.x),start:p,delta:0};
+      canvas.style.cursor='grabbing';
+    }
+    function moveSpin(p,snap){
+      const d=dragging,{o,entries}=d;
+      const u=BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width);
+      if(Math.hypot(p.y-o.y,p.x-o.x)<4*u||(!d.started&&Math.hypot(p.x-d.start.x,p.y-d.start.y)<3*u))return;
+      const raw=((Math.atan2(p.y-o.y,p.x-o.x)-d.base)*180/Math.PI+540)%360-180;
+      const step=snap?15:1,delta=Math.round(raw/step)*step;
+      if(d.delta===delta)return;
+      if(!d.started){pushHistory();d.started=true;}
+      d.delta=delta;
+      for(const {type,item,center,initial} of entries){
+        const key=type==='text'?'angleDeg':'angle';
+        Object.assign(item,initial);item[key]=((Number(initial[key]||0)+delta+900)%360)-180;
+        const c=localToWorld(center.x-o.x,center.y-o.y,o.x,o.y,delta);
+        setItemCenter(type,item,c.x,c.y);
+      }
+      if(entries.length>1){
+        let b=selectionBounds(entries);
+        const f=Math.min(1,(BASE_WIDTH-2*FIT_MARGIN)/Math.max(.01,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(.01,b.bottom-b.top));
+        if(f<1)for(const {type,item} of entries){
+          const c=itemCenter(type,item);
+          item.canvasScaleX=stretchValue(item.canvasScaleX)*f;item.canvasScaleY=stretchValue(item.canvasScaleY)*f;
+          setItemCenter(type,item,o.x+(c.x-o.x)*f,o.y+(c.y-o.y)*f);
+        }
+        b=selectionBounds(entries);
+        moveSelection(Math.max(FIT_MARGIN-b.left,Math.min(0,BASE_WIDTH-FIT_MARGIN-b.right)),Math.max(FIT_MARGIN-b.top,Math.min(0,BASE_HEIGHT-FIT_MARGIN-b.bottom)),entries);
+      }
+      const t=getSelectedText();if(t)applyTextToControls(t);
+      drawCanvas();
+    }
+    function fitName(t,limit=BASE_WIDTH-2*FIT_MARGIN){
+      const b=worldTextBounds(t),factor=Math.min(1,limit/Math.max(.001,b.right-b.left),(BASE_HEIGHT-2*FIT_MARGIN)/Math.max(.001,b.bottom-b.top));
+      if(factor<1){
+        t.canvasScaleX=stretchValue(stretchValue(t.canvasScaleX)*factor);
+        t.canvasScaleY=stretchValue(stretchValue(t.canvasScaleY)*factor);
+      }
+      constrainText(t);
+    }
+    function nameWidth(){
+      const v=Number(document.getElementById('maxNameWidth').value);
+      return Math.min(BASE_WIDTH-2*FIT_MARGIN,v>0?mmToPx(Math.max(.5,v)):BASE_WIDTH);
+    }
     function slantHandles(g){
       if(!g||!getSelectedText()||multiPick)return [];
       const u=BASE_WIDTH/Math.max(1,canvas.getBoundingClientRect().width);
       const coarse=matchMedia('(pointer:coarse)').matches;
       const rx=coarse?23:18,ry=coarse?16:12,offset=ry+resizeHandleRadius()/u+2;
       const w=BASE_WIDTH/u,h=BASE_HEIGHT/u;
-      const resize=getResizeHandles(g),result=[];
-      for(const side of [1,-1]){
-        const edge=(side===1?g.bounds.top:g.bounds.bottom)/u;
-        const x0=Math.max(rx,Math.min(w-rx,g.cx/u));
-        const y0=Math.max(ry,Math.min(h-ry,edge-side*offset));
-        let best=null,score=Infinity;
-        for(let dy=0;dy<=h&&dy*2<score;dy+=4){
-          const y=y0+dy*side;
-          if(y<ry||y>h-ry)break;
-          for(let dx=0;dx<=Math.min(w,150);dx+=4){
-            if(dx+dy*2>=score)break;
-            for(const x of [x0+dx,x0-dx]){
-              if(x<rx||x>w-rx)continue;
-              if(resize.some(p=>Math.abs(p.x/u-x)<rx+resizeHandleRadius()/u&&Math.abs(p.y/u-y)<ry+resizeHandleRadius()/u))continue;
-              if(result.some(p=>Math.abs(p.x/u-x)<2*rx&&Math.abs(p.y/u-y)<2*ry))continue;
-              best={x:x*u,y:y*u,u,rx:rx*u,ry:ry*u,side};score=dx+dy*2;break;
-            }
+      const resize=getResizeHandles(g),edge=g.bounds.top/u;
+      const x0=Math.max(rx,Math.min(w-rx,g.cx/u));
+      const y0=Math.max(ry,Math.min(h-ry,edge-offset));
+      let best=null,score=Infinity;
+      for(let dy=0;dy<=h&&dy*2<score;dy+=4){
+        const y=y0+dy;
+        if(y<ry||y>h-ry)break;
+        for(let dx=0;dx<=Math.min(w,150);dx+=4){
+          if(dx+dy*2>=score)break;
+          for(const x of [x0+dx,x0-dx]){
+            if(x<rx||x>w-rx)continue;
+            if(resize.some(p=>Math.abs(p.x/u-x)<rx+resizeHandleRadius()/u&&Math.abs(p.y/u-y)<ry+resizeHandleRadius()/u))continue;
+            best={x:x*u,y:y*u,u,rx:rx*u,ry:ry*u};score=dx+dy*2;break;
           }
         }
-        if(best)result.push(best);
       }
-      if(result.length===2&&result[0].y>result[1].y){result[0].side=-1;result[1].side=1;}
-      return result;
+      return best?[best]:[];
     }
     function pickSlant(p){
       if(!getSelectedText())return null;
@@ -20931,7 +21062,7 @@ global.LaserFontKit=load(0);
       if(!getSelectedText())return;
       for(const a of slantHandles(getSelectedGeometry())){
         c.save();c.translate(a.x,a.y);c.scale(a.u,a.u);
-        c.fillStyle=dragging?.type==='slant'&&dragging.side===a.side?'#4c1d95':'#7c3aed';
+        c.fillStyle=dragging?.type==='slant'?'#4c1d95':'#7c3aed';
         c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();
         if(c.roundRect)c.roundRect(-17,-10,34,20,10);else c.rect(-17,-10,34,20);
         c.fill();c.stroke();c.lineWidth=2;c.lineJoin=c.lineCap='round';c.beginPath();
@@ -20940,16 +21071,16 @@ global.LaserFontKit=load(0);
         c.stroke();c.restore();
       }
     }
-    function startSlant(a,x){
+    function startSlant(x){
       endLiveEditSession();touchOrigin=null;lastTouchTap=null;
       const text=getSelectedText();
-      dragging={type:'slant',side:a.side,x,text,initial:{...text},started:false};
+      dragging={type:'slant',x,text,initial:{...text},started:false};
       canvas.style.cursor='ew-resize';drawCanvas();
     }
     function moveSlant(x){
       const d=dragging;
       if(d.text!==getSelectedText())return;
-      const delta=(x-d.x)*d.side;
+      const delta=x-d.x;
       if(!d.started&&Math.abs(delta)<4)return;
       const angle=Math.max(-45,Math.min(45,Math.round((d.initial.slantDeg||0)+delta/2)));
       if(angle===(d.text.slantDeg||0))return;
@@ -20977,7 +21108,7 @@ global.LaserFontKit=load(0);
       const unit=BASE_WIDTH/Math.max(1,rect.width),margin=3*unit;
       const fmt=n=>pxToMm(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
       const tilted=getSelectedText();
-      const label=fmt(b.right-b.left)+' × '+fmt(b.bottom-b.top)+' mm'+(tilted?'  |  '+(tilted.slantDeg||0)+'°':'');
+      const label=dragging?.type==='spin'?'Giro '+(getSelectedText()?.angleDeg??getSelectedIcon()?.angle??dragging.delta)+'°':fmt(b.right-b.left)+' × '+fmt(b.bottom-b.top)+' mm'+(tilted?'  |  '+(tilted.slantDeg||0)+'°':'');
       let font=Math.min(12*unit,(BASE_HEIGHT-2*margin)/1.65);
       if(font<1)return;
       c.save();
@@ -21340,6 +21471,88 @@ global.LaserFontKit=load(0);
         return {svg:new XMLSerializer().serializeToString(el),traced:false};
       }finally{c.width=c.height=1;}
     }
+    function logoBackground({width:w,height:h,data:d}){
+      const bins=new Map();let count=0,clear=0;
+      function sample(x,y){
+        const i=(y*w+x)*4;count++;
+        if(d[i+3]<64){clear++;return;}
+        const key=(d[i]>>4)*256+(d[i+1]>>4)*16+(d[i+2]>>4);
+        const a=bins.get(key)||[0,0,0,0];
+        a[0]+=d[i];a[1]+=d[i+1];a[2]+=d[i+2];a[3]++;bins.set(key,a);
+      }
+      for(let x=0;x<w;x++){sample(x,0);sample(x,h-1);}
+      for(let y=1;y<h-1;y++){sample(0,y);sample(w-1,y);}
+      if(clear>count*.48||!bins.size)return null;
+      const a=[...bins.values()].sort((a,b)=>b[3]-a[3])[0];
+      return a.slice(0,3).map(v=>Math.round(v/a[3]));
+    }
+    function logoMask(source,mode,color,tol){
+      const {width:w,height:h,data:d}=source;
+      const bg=mode==='auto'?logoBackground(source):mode==='alpha'?null:mode==='light'?[255,255,255]:mode==='dark'?[0,0,0]:color;
+      const data=new Uint8ClampedArray(d.length);
+      let ink=0,changes=0,l=w,t=h,r=-1,b=-1;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const i=(y*w+x)*4;
+        const dist=bg?Math.max(Math.abs(d[i]-bg[0]),Math.abs(d[i+1]-bg[1]),Math.abs(d[i+2]-bg[2])):255;
+        const k=bg?Math.min(1,Math.max(0,.5+(dist-tol)/Math.min(40,tol*2,2*(255-tol)))):1;
+        data[i+3]=d[i+3]*k;
+        const on=data[i+3]>=128;
+        if(on){ink++;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+        if(x&&on!==(data[i-1]>=128))changes++;
+        if(y&&on!==(data[i+3-w*4]>=128))changes++;
+      }
+      if(!ink)throw Error('Sem traços visíveis. Reduza a tolerância ou escolha outro fundo.');
+      if(changes>185000)throw Error('Há muitos detalhes. Ajuste a tolerância ou use uma imagem com menos ruído.');
+      return {width:w,height:h,data,bg,ink,box:[l,t,r-l+1,b-t+1]};
+    }
+    function vectorLogo(src,mode,color,tol,smooth){
+      const mask=logoMask(src,mode,color,tol);
+      const path=traceSmoothAI(mask,smooth);
+      if(!path||path.length>3500000)throw Error('Contorno muito complexo. Ajuste a tolerância ou aumente a suavização.');
+      const [x,y,w,h]=mask.box;
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x-.5,y-.5,w+1,h+1].join(' ')+'"><path fill="#000" fill-rule="evenodd" d="'+path+'"/></svg>';
+      return {svg,path,bg:mask.bg,solid:mask.ink===src.width*src.height};
+    }
+    function prepareLogo(off,again=false){
+      const dialog=$('logoLab'),original=$('logoSource'),preview=$('logoResult'),mode=$('logoMode'),tol=$('logoTolerance'),smooth=$('logoSmooth'),info=$('logoInfo'),ok=$('logoAccept');
+      const w=off.width,h=off.height,source=off.getContext('2d').getImageData(0,0,w,h);
+      const k=Math.min(1,780/Math.max(w,h));
+      for(const c of [original,preview]){c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));}
+      original.getContext('2d').drawImage(off,0,0,original.width,original.height);
+      let color=[255,255,255],timer,ready='',accepted=null;
+      mode.value=again?'alpha':'auto';mode.options[1].disabled=true;tol.value=40;smooth.value=again?2:1;ok.textContent=again?'Aplicar à logo selecionada':'Inserir vetor preto no Canvas';
+      function refresh(){
+        clearTimeout(timer);ok.disabled=true;ready='';$('tolValue').textContent=tol.value;
+        tol.disabled=mode.value==='alpha'||(mode.value==='auto'&&!logoBackground(source));
+        const c=preview.getContext('2d');c.clearRect(0,0,preview.width,preview.height);
+        info.textContent='Calculando contornos…';
+        timer=setTimeout(()=>{
+          try{
+            const result=vectorLogo(source,mode.value,color,+tol.value,+smooth.value);
+            const p=new Path2D(result.path);c.save();c.scale(preview.width/w,preview.height/h);c.fill(p,'evenodd');c.restore();
+            info.textContent=result.solid?'Atenção, toda a imagem ficará preta. Selecione uma cor de fundo.':(result.bg?'Fundo removido · RGB '+result.bg.join(', '):'Transparência original')+' · Confira os detalhes antes de inserir.';
+            ready=result.svg;ok.disabled=false;
+          }catch(e){info.textContent=e.message;}
+        },145);
+      }
+      return new Promise(resolve=>{
+        original.onclick=e=>{
+          const r=original.getBoundingClientRect(),x=Math.max(0,Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width))),y=Math.max(0,Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height)));
+          const i=(y*w+x)*4;
+          if(source.data[i+3]<64)mode.value='alpha';
+          else{color=Array.from(source.data.slice(i,i+3));mode.options[1].disabled=false;mode.value='sample';}
+          refresh();
+        };
+        mode.onchange=smooth.onchange=tol.oninput=refresh;
+        ok.onclick=()=>{if(ready){accepted=ready;dialog.close();}};
+        $('logoCancel').onclick=()=>dialog.close();
+        dialog.onclose=()=>{
+          clearTimeout(timer);original.onclick=mode.onchange=smooth.onchange=tol.oninput=ok.onclick=dialog.onclose=$('logoCancel').onclick=null;
+          original.width=preview.width=1;resolve(accepted);
+        };
+        dialog.showModal();refresh();
+      });
+    }
     async function handleImageFile(file) {
       try {
         if(file.size>12*1024*1024)throw Error('Arquivo acima de 12 MB.');
@@ -21357,11 +21570,15 @@ global.LaserFontKit=load(0);
             const img=new Image(); await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
             const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight),Math.sqrt(4500000/(img.naturalWidth*img.naturalHeight)));
             const off=document.createElement('canvas');off.width=Math.max(1,Math.round(img.naturalWidth*scale));off.height=Math.max(1,Math.round(img.naturalHeight*scale));off.getContext('2d').drawImage(img,0,0,off.width,off.height);
-            const cropped=cropMonochrome(off),srcData=cropped.toDataURL('image/png');const reduced=new Image();await new Promise((resolve,reject)=>{reduced.onload=resolve;reduced.onerror=reject;reduced.src=srcData;});
-            icon={id:nextIconId++,img:reduced,loaded:true,x:100,y:100,size:64,angle:0,name:file.name.replace(/\.(png|jpe?g|webp)$/i,''),srcData,monoPrepared:true,naturalWidth:cropped.width,naturalHeight:cropped.height};
-            cropped.width=cropped.height=off.width=off.height=1;
+            const svg=await prepareLogo(off);
+            off.width=off.height=1;
+            if(!svg)return;
+            icon=await createSvgIconObject(svg,file.name.replace(/\.[^.]+$/,''),0,0,64);
+            aiImport={traced:true};
           } finally {URL.revokeObjectURL(url);}
         } else throw Error('Use AI, SVG, PNG, JPG ou WebP.');
+        icon.size=Math.max(10,Math.min(MAX_ICON_SIZE,.6*Math.min(BASE_WIDTH,BASE_HEIGHT)));
+        setItemCenter('icon',icon,BASE_WIDTH/2,BASE_HEIGHT/2);constrainIcon(icon);
         pushHistory();icons.push(icon);selectItem('icon',icon.id);scheduleProjectSave();await drawCanvas();
         if(aiImport)setProjectStatus(aiImport.traced?'Arte importada em curvas aproximadas'+(aiImport.multiple?' (primeira página)':'')+'.':'Arte importada em preto, com curvas originais.','success',true);else setProjectStatus('Imagem importada em preto.','success',true);
       }catch(e){setProjectStatus(`Não foi possível importar ${file.name}: ${e.message||'imagem inválida'}`, 'error');}
@@ -21740,7 +21957,7 @@ global.LaserFontKit=load(0);
     }
     // AI: isocontorno subpixel da cobertura alfa, seguido de ajuste adaptativo
     // de curvas cubicas. Mantem os contornos separados e a regra dos vazados.
-    function traceSmoothAI(image) {
+    function traceSmoothAI(image,smoothing=1) {
       const {width:w,height:h,data}=image, stride=w+1;
       const nodes=new Map(), contours=[];
       const alpha=(x,y)=>x>=0&&y>=0&&x<w&&y<h?data[(y*w+x)*4+3]:0;
@@ -21808,7 +22025,7 @@ global.LaserFontKit=load(0);
             const q=[r*r*r*a[0]+3*r*r*t*c[0]+3*r*t*t*d[0]+t*t*t*b[0],r*r*r*a[1]+3*r*r*t*c[1]+3*r*t*t*d[1]+t*t*t*b[1]];
             const e=distance(q,p[lo+i]);if(e>max){max=e;split=lo+i;}
           }
-          if(max<=.62&&len<=350){result.push('C'+fmt(c)+' '+fmt(d)+' '+fmt(b));return;}
+          if(max<=[.32,.62,1.15][smoothing]&&len<=350){result.push('C'+fmt(c)+' '+fmt(d)+' '+fmt(b));return;}
           segment(p,lo,split,depth+1);segment(p,split,hi,depth+1);
         }
         // Identifica quinas por direcao media de ambos os lados, e nao por
@@ -21828,7 +22045,17 @@ global.LaserFontKit=load(0);
         }
         return result.join(' ')+'Z';
       }
-      return contours.map(fit).join(' ');
+      return contours.map(points=>{
+        if(smoothing===2&&points.length>=16){
+          const n=points.length;
+          points=points.map((p,i)=>{
+            const a=points[(i-1+n)%n],b=points[(i+1)%n];
+            if(dot(norm(sub(p,points[(i+n-3)%n])),norm(sub(points[(i+3)%n],p)))<.42)return p;
+            return [(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4];
+          });
+        }
+        return fit(points);
+      }).join(' ');
     }
     function buildInternalVector(bounds, draw, smoothAI=false) {
       // A exportação corresponde à área de gravação exibida, sem guias ou seleção.
@@ -22210,7 +22437,7 @@ global.LaserFontKit=load(0);
       const manual = sanitizeFileBaseName(document.getElementById('fileName')?.value || '');
       if(manual) return manual;
       const automatic = sanitizeFileBaseName(getFirstTextContent());
-      return automatic || 'gravacao';
+      return automatic || sanitizeFileBaseName(icons.find(i=>i.originalSvg)?.name||'') || 'gravacao';
     }
     function sanitizeSvg(source){
       const doc=new DOMParser().parseFromString(String(source),'image/svg+xml');const root=doc.documentElement;
@@ -22326,7 +22553,12 @@ global.LaserFontKit=load(0);
       const t=texts.find(item=>item.id===editingTextId),value=normalizeEditorText(editTextInput.value).trim();
       if(!hasTextContent(value)){editTextInput.setCustomValidity('Digite um texto válido.');editTextInput.reportValidity();return;}
       if(t&&value!==t.text){
-        pushHistory();t.text=value;constrainText(t);selectItem('text',t.id);drawCanvas();scheduleProjectSave();
+        pushHistory();
+        const old=worldTextBounds(t);
+        t.text=value;fitName(t,$('keepNameWidth').checked?old.right-old.left:nameWidth());
+        const next=worldTextBounds(t);
+        t.centerX+=(old.left+old.right-next.left-next.right)/2;t.centerY+=(old.top+old.bottom-next.top-next.bottom)/2;
+        constrainText(t);selectItem('text',t.id);drawCanvas();scheduleProjectSave();
       }
       editTextDialog.close();
     });
@@ -22334,7 +22566,7 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('dblclick', e => {
       if (viewPan||multiPick||selectedItem?.type==='group'||Date.now()-lastTouchEdit<700) return;
       const p=getCanvasCoords(e.clientX,e.clientY);
-      if(pickSlant(p))return;
+      if(hitSpin(p)||pickSlant(p))return;
       const t=pickText(p.x,p.y);
       if(t&&!pickIcon(p.x,p.y)) editTextContent(t);
     });
@@ -22354,7 +22586,7 @@ global.LaserFontKit=load(0);
       }else lastTouchTap=null;
       touchOrigin=null;
     }, {passive:true});
-    canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;if(dragging?.type==="slant"){scheduleProjectSave();canvas.style.cursor="grab";}dragging=null;drawCanvas();});
+    canvas.addEventListener('touchcancel',()=>{touchOrigin=null;lastTouchTap=null;if(["slant","spin"].includes(dragging?.type)){scheduleProjectSave();canvas.style.cursor="grab";}dragging=null;drawCanvas();});
 
     const touchRangeMode = matchMedia('(max-width:680px), (pointer:coarse), (any-pointer:coarse)');
     let activeSafeRange = null;
@@ -22457,9 +22689,7 @@ global.LaserFontKit=load(0);
 
     document.getElementById('iconUpload').addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
-      for (const file of files) {
-        await handleImageFile(file);
-      }
+      await enqueueArtwork(files);
       e.target.value = '';
     });
 
@@ -22468,12 +22698,13 @@ global.LaserFontKit=load(0);
       if(e.button!==0)return;
       canvas.focus({preventScroll:true});endLiveEditSession();
       const p = getCanvasCoords(e.clientX, e.clientY);
+      if(hitSpin(p)){startSpin(p);return;}
       const hitIcon=pickIcon(p.x,p.y),hitText=hitIcon?null:pickText(p.x,p.y);
       const hit=hitIcon||hitText, type=hitIcon?'icon':'text';
       if(hit&&(multiPick||e.shiftKey||e.ctrlKey||e.metaKey)){toggleSelection(type,hit.id);dragging=null;drawCanvas();return;}
       if(!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'&&pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}
       const arrow=pickSlant(p);
-      if(arrow){startSlant(arrow,e.touches?e.touches[0].clientX:e.clientX);return;}
+      if(arrow){startSlant(e.touches?e.touches[0].clientX:e.clientX);return;}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
@@ -22509,12 +22740,14 @@ global.LaserFontKit=load(0);
       if(viewPan)return;
       const p = getCanvasCoords(e.clientX, e.clientY);
       if (!dragging) {
+        if(hitSpin(p)){canvas.style.cursor='grab';return;}
         if(pickSlant(p)){canvas.style.cursor='ew-resize';return;}
         const handleHit = pickResizeHandle(p.x, p.y);
         canvas.style.cursor = handleHit ? ({n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize'}[handleHit.handle.name]) : 'grab';
         return;
       }
 
+      if(dragging.type==='spin'){if(e.touches)e.preventDefault();moveSpin(p,e.shiftKey);return;}
       if(dragging.type==='slant'){
         if(e.touches)e.preventDefault();
         moveSlant(e.touches?e.touches[0].clientX:e.clientX);return;
@@ -22548,7 +22781,7 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('mouseup', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
-      const wasSlant=dragging?.type==='slant';
+      const wasSlant=['slant','spin'].includes(dragging?.type);
       dragging = null;clearMagneticGuides();
       if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
@@ -22556,14 +22789,14 @@ global.LaserFontKit=load(0);
     canvas.addEventListener('mouseleave', () => {
       if(dragging?.type==='marquee'){finishMarquee();return;}
       if (dragging) scheduleProjectSave();
-      const wasSlant=dragging?.type==='slant';
+      const wasSlant=['slant','spin'].includes(dragging?.type);
       dragging = null;clearMagneticGuides();
       if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
 
     canvas.addEventListener('touchstart', async e => {
       lastCanvasTouch=Date.now();if(viewPan)return;
-      if(dragging?.type==='slant')return;
+      if(['slant','spin'].includes(dragging?.type))return;
       if (e.touches.length === 2) {
         if(selectedItem?.type==='group'||isFrame(getSelectedIcon())){
           const b=selectionBounds();if(!b)return;
@@ -22613,10 +22846,11 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
+      if(hitSpin(p)){startSpin(p);return;}
       if(multiPick&&e.touches.length===1){const i=pickIcon(p.x,p.y),t=i?null:pickText(p.x,p.y);if(i||t)toggleSelection(i?'icon':'text',(i||t).id);dragging=null;drawCanvas();return;}
       if(e.touches.length===1&&!pickResizeHandle(p.x,p.y)&&selectedItem?.type==='group'){if(pointInsideSelection(p)){startGroupDrag(p);drawCanvas();return;}}
       const arrow=pickSlant(p);
-      if(arrow){startSlant(arrow,e.touches?e.touches[0].clientX:e.clientX);return;}
+      if(arrow){startSlant(e.touches?e.touches[0].clientX:e.clientX);return;}
       const handleHit = pickResizeHandle(p.x, p.y);
       if (handleHit) {startCanvasResize(handleHit,p);await drawCanvas();return;}
 
@@ -22689,6 +22923,7 @@ global.LaserFontKit=load(0);
 
       const touch = e.touches[0];
       const p = getCanvasCoords(touch.clientX, touch.clientY);
+      if(dragging.type==='spin'){if(e.touches)e.preventDefault();moveSpin(p,e.shiftKey);return;}
       if(dragging.type==='slant'){
         if(e.touches)e.preventDefault();
         moveSlant(e.touches?e.touches[0].clientX:e.clientX);return;
@@ -22721,7 +22956,7 @@ global.LaserFontKit=load(0);
 
     canvas.addEventListener('touchend', () => {
       lastCanvasTouch=Date.now();if (dragging) scheduleProjectSave();
-      const wasSlant=dragging?.type==='slant';
+      const wasSlant=['slant','spin'].includes(dragging?.type);
       dragging = null;clearMagneticGuides();
       if(wasSlant){canvas.style.cursor='grab';drawCanvas();}
     });
@@ -22936,7 +23171,12 @@ global.LaserFontKit=load(0);
     $('zoomOut').onclick=()=>changeZoom(zoomLevel/1.25);
     $('zoomFit').onclick=()=>changeZoom(1);
     $('panViewBtn').onclick=()=>{viewPan=!viewPan;$('panViewBtn').setAttribute('aria-pressed',String(viewPan));canvas.style.cursor=viewPan?'move':'grab';};
-    canvas.addEventListener('pointerdown',e=>{if(!viewPan)return;e.preventDefault();panGesture={id:e.pointerId,x:e.clientX,y:e.clientY,l:viewport.scrollLeft,t:viewport.scrollTop};try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+    canvas.addEventListener('pointerdown',e=>{if(!viewPan){
+        if(e.pointerType==='mouse'&&e.button===0&&hitSpin(getCanvasCoords(e.clientX,e.clientY))){
+          try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+        }
+        return;
+      }e.preventDefault();panGesture={id:e.pointerId,x:e.clientX,y:e.clientY,l:viewport.scrollLeft,t:viewport.scrollTop};try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
     canvas.addEventListener('pointermove',e=>{if(!panGesture||panGesture.id!==e.pointerId)return;viewport.scrollLeft=panGesture.l-(e.clientX-panGesture.x);viewport.scrollTop=panGesture.t-(e.clientY-panGesture.y);});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>{panGesture=null;});
     if(typeof ResizeObserver==='function')new ResizeObserver(refreshViewport).observe(viewport);else window.addEventListener('resize',refreshViewport);
@@ -23084,7 +23324,7 @@ global.LaserFontKit=load(0);
     function batchItemsForName(textItems,target,name,fit,draft){
       if(target==='new'){
         const item={...draft,text:name,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};
-        constrainText(item);
+        fitName(item,nameWidth());
         const b=worldTextBounds(item);
         item.centerX+=(BASE_WIDTH-b.left-b.right)/2;item.centerY+=(BASE_HEIGHT-b.top-b.bottom)/2;
         constrainText(item);
@@ -23196,6 +23436,66 @@ global.LaserFontKit=load(0);
     populateAreaModels();updateAreaFields();requestAnimationFrame(refreshViewport);
 
 
+    $('softenLogo').onclick=async()=>{
+      const icon=getSelectedIcon();if(!icon?.img||$('logoLab').open)return;
+      try{
+        const c=document.createElement('canvas'),d=getIconDimensions(icon),s=1800/Math.max(d.width,d.height);
+        c.width=Math.max(1,Math.round(d.width*s));c.height=Math.max(1,Math.round(d.height*s));
+        c.getContext('2d').drawImage(icon.img,0,0,c.width,c.height);
+        const svg=await prepareLogo(c,true);if(!svg||!icons.includes(icon))return;
+        const fresh=await createSvgIconObject(svg,icon.name,0,0,icon.size);
+        if(!icons.includes(icon))return;
+        const center=itemCenter('icon',icon);
+        pushHistory();Object.assign(icon,{originalSvg:fresh.originalSvg,img:fresh.img,srcData:null,naturalWidth:fresh.naturalWidth,naturalHeight:fresh.naturalHeight});
+        invalidateIconCaches(icon);setItemCenter('icon',icon,center.x,center.y);selectItem('icon',icon.id);
+        drawCanvas();scheduleProjectSave();
+      }catch(e){setProjectStatus(e.message,'error',true);}
+    };
+    $('maxNameWidth').addEventListener('input',()=>drawCanvas());
+    const quick=$('quickBar'),grip=$('barGrip');
+    function syncQuick(){
+      const q=document.getElementById('quickBar');
+      const current=getSelectedIcon();document.getElementById('softenLogo').disabled=!(current?.originalSvg||current?.srcData);
+      for(const btn of q.querySelectorAll('[data-run]'))btn.disabled=document.getElementById(btn.dataset.run).disabled;
+    }
+    function placeQuick(x,y){
+      quick.style.left=Math.max(0,Math.min(x,quick.parentElement.clientWidth-quick.offsetWidth))+'px';
+      quick.style.top=Math.max(0,Math.min(y,viewport.clientHeight-quick.offsetHeight))+'px';
+    }
+    quick.onclick=e=>{const id=e.target.closest('[data-run]')?.dataset.run;if(id)$(id).click();};
+    let barDrag=null;
+    grip.onpointerdown=e=>{
+      if(!e.isPrimary)return;
+      grip.setPointerCapture(e.pointerId);
+      barDrag={x:e.clientX,y:e.clientY,l:quick.offsetLeft,t:quick.offsetTop,moved:false};
+    };
+    grip.onpointermove=e=>{
+      if(!barDrag||barDrag.ended||!e.isPrimary)return;
+      const dx=e.clientX-barDrag.x,dy=e.clientY-barDrag.y;
+      if(!barDrag.moved&&Math.hypot(dx,dy)<4)return;
+      barDrag.moved=true;placeQuick(barDrag.l+dx,barDrag.t+dy);
+    };
+    grip.onpointercancel=()=>barDrag=null;
+    grip.onpointerup=()=>{if(barDrag)barDrag.ended=true;};
+    grip.onclick=e=>{
+      const moved=barDrag?.moved;barDrag=null;
+      if(moved&&e.detail)return;
+      quick.classList.toggle('fold');grip.setAttribute('aria-expanded',String(!quick.classList.contains('fold')));
+      placeQuick(quick.offsetLeft,quick.offsetTop);
+    };
+    if(typeof ResizeObserver==="function")new ResizeObserver(()=>placeQuick(quick.offsetLeft,quick.offsetTop)).observe(viewport);
+    let logoQueue=Promise.resolve();
+    function enqueueArtwork(files){
+      for(const file of files)logoQueue=logoQueue.then(()=>handleImageFile(file));
+      return logoQueue;
+    }
+    document.addEventListener('paste',e=>{
+      if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
+      const files=Array.from(e.clipboardData?.files||[]).filter(f=>/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type));
+      if(files.length){e.preventDefault();enqueueArtwork(files);}
+    });
+    viewport.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();});
+    viewport.addEventListener('drop',e=>{e.preventDefault();if(!document.querySelector('dialog[open]'))enqueueArtwork(Array.from(e.dataTransfer.files));});
     const HOW_TO_KEY = 'laser_editor_howto_panel_v2';
     const howToToggle = document.getElementById('howToToggle');
     const howToPanel = document.getElementById('howToPanel');
