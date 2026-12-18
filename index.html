@@ -740,6 +740,7 @@
       <button type="button" id="centerTextBtn">Centralizar</button>
       <button type="button" id="deleteTextBtn">Excluir</button>
     </div>
+    <div id="insertHint" role="status" hidden style="margin:4px 0 8px;color:#933b0a;font-size:.84rem;font-weight:600"></div>
     <button type="button" id="selectAllBtn" style="background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:8px;font-weight:700;margin-bottom:8px">Selecionar todos (Ctrl+A)</button>
     <div class="hint" style="font-weight:400;font-size:.78rem">Alças no Canvas: cantos = proporcional; laterais = largura; superior/inferior = altura.</div>
     <div id="selectedInfo" class="selected-chip" aria-live="polite">Nenhum item selecionado</div>
@@ -20295,29 +20296,55 @@ global.LaserFontKit=load(0);
       if (hasDraft) {
         targetCtx.save(); targetCtx.globalAlpha = 0.45;
         const preview={...draft,centerX:BASE_WIDTH/2,centerY:BASE_HEIGHT/2};
-        fitName(preview,nameWidth());
-        renderText(targetCtx,preview,false);
+        if(placeNewText(preview))renderText(targetCtx,preview,false);
         targetCtx.restore();
       }
 
       renderIcons(targetCtx, showSelection,iconItems);
     }
 
-    function getNextTextPosition(draft) {
-      const raw = worldTextBounds({...draft,centerX:0,centerY:0}), gap = 35;
-      const b={minX:raw.left,maxX:raw.right,minY:raw.top,maxY:raw.bottom};
-      const w = b.maxX-b.minX, h=b.maxY-b.minY;
-      const used = texts.map(t=>worldTextBounds(t));
-      for(const icon of icons){const d=getIconDimensions(icon),r=getIconBounds(icon),pts=[[r.minX,r.minY],[r.maxX,r.minY],[r.maxX,r.maxY],[r.minX,r.maxY]].map(([x,y])=>localToWorld(x,y,icon.x+d.width/2,icon.y+d.height/2,icon.angle||0));used.push({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))});}
-      const test = (x,y)=> !used.some(o=> x+b.minX < o.right+gap && x+b.maxX > o.left-gap && y+b.minY < o.bottom+gap && y+b.maxY > o.top-gap);
-      const minX=20-b.minX,maxX=BASE_WIDTH-20-b.maxX,minY=20-b.minY,maxY=BASE_HEIGHT-20-b.maxY;
-      if (minX<=maxX && minY<=maxY) {
-        const centerX=Math.max(minX,Math.min(maxX,BASE_WIDTH/2));
-        const columns=[centerX];
-        for(let x=minX;x<=maxX;x+=Math.max(60,w+gap)) columns.push(x);
-        for(const x of columns) for(let y=minY;y<=maxY;y+=Math.max(55,h+gap)) if(test(x,y)) return {x,y};
+    // Posiciona a caixa visível, sem deslocar, redimensionar ou apagar outros objetos.
+    function placeNewText(t,x=null,y=null,allowFit=true){
+      fitName(t,nameWidth());
+      const b=worldTextBounds(t),w=b.right-b.left,h=b.bottom-b.top;
+      const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+      const left=FIT_MARGIN,top=FIT_MARGIN,right=BASE_WIDTH-FIT_MARGIN-w,bottom=BASE_HEIGHT-FIT_MARGIN-h;
+      const move=(l,u)=>{
+        t.centerX+=l-b.left;t.centerY+=u-b.top;
+      };
+      if(Number.isFinite(x)&&Number.isFinite(y)){
+        move(clamp(x-w/2,left,right),clamp(y-h/2,top,bottom));return true;
       }
-      return {x:BASE_WIDTH/2+(texts.length%7-3)*15,y:BASE_HEIGHT/2+(texts.length%7-3)*15};
+      const cx=(BASE_WIDTH-w)/2,cy=(BASE_HEIGHT-h)/2;
+      const used=texts.map(worldTextBounds);
+      for(const icon of icons)if(!isFrame(icon)||shapeFillMode(icon)==='solid')used.push(iconWorldBounds(icon));
+      if(!used.length){move(cx,cy);return true}
+      // Tenta o centro, depois abaixo e acima. Em áreas estreitas admite menos folga.
+      for(const gap of [Math.min(35,BASE_HEIGHT*.05),2,0]){
+        const xs=new Set([cx]),ys=new Set([cy]);
+        for(const r of used){
+          xs.add(r.right+gap);xs.add(r.left-gap-w);
+          ys.add(r.bottom+gap);ys.add(r.top-gap-h)
+        }
+        const nearest=(a,b)=>Math.abs(a-cy)-Math.abs(b-cy)||b-a;
+        const lines=[...ys].filter(v=>v>=top-1e-6&&v<=bottom+1e-6).sort(nearest);
+        for(const l of [...xs].filter(v=>v>=left-1e-6&&v<=right+1e-6).sort((a,b)=>Math.abs(a-cx)-Math.abs(b-cx))){
+          const blockers=used.filter(r=>l<r.right+gap-1e-6&&l+w>r.left-gap+1e-6);
+          for(const u of lines)if(!blockers.some(r=>u<r.bottom+gap-1e-6&&u+h>r.top-gap+1e-6)){
+            move(l,u);return true
+          }
+        }
+      }
+      if(allowFit&&texts.length){
+        // Em peças baixas, preservar o primeiro nome e ajustar apenas o novo.
+        for(const factor of [.9,.8,.7,.6,.5,.4]){
+          const scaled={...t,canvasScaleX:stretchValue(t.canvasScaleX)*factor,canvasScaleY:stretchValue(t.canvasScaleY)*factor};
+          if(placeNewText(scaled,null,null,false)){
+            Object.assign(t,scaled);return 'scaled'
+          }
+        }
+      }
+      return false
     }
     function worldTextBounds(t) {
       const b=computeTextBounds(t);
@@ -20422,16 +20449,31 @@ global.LaserFontKit=load(0);
       const val = normalizeEditorText(input.value).trim();
       if (!hasTextContent(val)) { input.focus(); return; }
       endLiveEditSession();
-      pushHistory();
       const draft = {...getControlState(), text:val};
-      const t = { ...draft, id:nextTextId++, centerX:BASE_WIDTH / 2, centerY:BASE_HEIGHT / 2 };
-      fitName(t,nameWidth());
-      texts.push(t);
+      const t = { ...draft, id:nextTextId, centerX:BASE_WIDTH / 2, centerY:BASE_HEIGHT / 2 };
+      const free=placeNewText(t,x,y),hint=document.getElementById('insertHint');
+      hint.hidden=free===true;
+      if(!free){
+        hint.textContent='Faltou espaço. O texto continua no campo. Reduza o tamanho ou mova os objetos e tente de novo.';
+        return
+      }
+      if(free==='scaled')hint.textContent='O novo texto foi reduzido para caber no espaço livre.';
+      pushHistory();
+      nextTextId++;texts.push(t);
       input.value = '';
       selectItem('text',t.id);
       scheduleProjectSave();
       await drawCanvas();
-      if(window.matchMedia('(pointer:coarse)').matches) input.blur(); else input.focus();
+      if(window.matchMedia('(pointer:coarse)').matches) input.blur(); else input.focus({preventScroll:true});
+      requestAnimationFrame(()=>{
+        if(getSelectedText()!==t)return;
+        refreshViewport();
+        if(zoomLevel<=1)return;
+        const box=worldTextBounds(t),r=canvas.getBoundingClientRect(),v=viewport.getBoundingClientRect();
+        const dx=r.left+(box.left+box.right)*r.width/(2*BASE_WIDTH)-v.left-v.width/2;
+        const dy=r.top+(box.top+box.bottom)*r.height/(2*BASE_HEIGHT)-v.top-v.height/2;
+        viewport.scrollLeft+=dx;viewport.scrollTop+=dy;
+      });
     }
 
     async function duplicateSelected() {
@@ -22520,7 +22562,12 @@ global.LaserFontKit=load(0);
     document.querySelectorAll('[data-frame]').forEach(btn=>btn.addEventListener('click',()=>addFrame(btn.dataset.frame)));
     for(const id of ['shapeFill','shapeSides','cornerRadius'])document.getElementById(id).addEventListener('change',()=>{if(isFrame(getSelectedIcon())){endLiveEditSession();pushHistory();syncSelectedFromControls(id);drawCanvas();scheduleProjectSave();}});
     document.getElementById('selectAllBtn').addEventListener('click',selectAllItems);
-    document.getElementById('addTextBtn').addEventListener('click', () => addText());
+    // Evita que o fechamento do teclado mova o botão entre o toque e o clique.
+    const insertTextButton=document.getElementById('addTextBtn');
+    insertTextButton.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch'&&document.activeElement===document.getElementById('newTextInput'))e.preventDefault();
+    });
+    insertTextButton.addEventListener('click', () => addText());
     document.getElementById('duplicateTextBtn').addEventListener('click', () => duplicateSelected());
     document.getElementById('centerTextBtn').addEventListener('click', () => centerSelected());
     document.getElementById('deleteTextBtn').addEventListener('click', () => deleteSelected());
@@ -22553,6 +22600,7 @@ global.LaserFontKit=load(0);
       if(!multilineText.checked||e.ctrlKey||e.metaKey){e.preventDefault();addText();}
     });
     newTextInput.addEventListener('input',()=>{
+      document.getElementById('insertHint').hidden=true;
       if(newTextInput.value.includes('\n')&&!multilineText.checked){multilineText.checked=true;updateMultilineMode();}
       endLiveEditSession();selectedItem=null;refreshDraftReadyState();drawCanvas();
     });
