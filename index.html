@@ -665,7 +665,7 @@
           <li class="howto-item"><strong>Precisão e alinhamento.</strong> Selecione um objeto no Canvas para visualizar a largura × altura em mm junto dele. As medidas são atualizadas ao redimensionar e não saem no arquivo. Use Maximizar na área para ocupar a maior área possível sem distorção. Selecione vários objetos por toque/clique, use Alinhar e distribuir; o ímã encaixa bordas e centros ao arrastar. A régua e o zoom não modificam a arte.</li>
           <li class="howto-item"><strong>Modelos e lote.</strong> Escolha ou salve uma área de gravação com medidas próprias. Para gerar várias artes com nomes diferentes, digite um nome por linha no campo Novo texto (marque Texto em várias linhas) e clique em Salvar vários nomes em lote: a lista será preenchida automaticamente. Também é possível digitar diretamente na janela; se um texto de várias linhas estiver selecionado no Canvas, suas linhas serão reaproveitadas. Confira a prévia e selecione o formato. Baixe um ZIP com um arquivo por nome ou, nos navegadores compatíveis, salve diretamente em uma pasta. A composição original permanece intacta.</li>
           <li class="howto-item"><strong>Gerenciar a arte.</strong> Use Duplicar, Excluir, Desfazer e Refazer. O projeto é salvo automaticamente neste navegador; Salvar local e Carregar local permitem guardar e recuperar a composição. Exporte o projeto em JSON para transferi-lo ou continuar em outro dispositivo.</li>
-          <li class="howto-item"><strong>Baixar para gravação.</strong> Confira a composição e escolha SVG · Curvas ou Adobe Illustrator (.ai) · curvas para arquivos vetoriais. Para enviar uma imagem, escolha PNG com fundo branco ou transparente e a resolução desejada. Se não informar o nome do arquivo, será usado o conteúdo do primeiro texto, até 100 caracteres, quando disponível.</li>
+          <li class="howto-item"><strong>Baixar para gravação.</strong> Confira a composição e escolha SVG · Curvas ou Adobe Illustrator (.ai) · curvas para arquivos vetoriais. Para enviar uma imagem, escolha PNG com fundo branco ou transparente e a resolução desejada. O PNG é recortado automaticamente nos limites da arte, inclusive em lote. Se não informar o nome do arquivo, será usado o conteúdo do primeiro texto, até 100 caracteres, quando disponível.</li>
           <li class="howto-item"><strong>Compartilhar pelo WhatsApp.</strong> Envie o AI como documento. Se o celular apenas trocar a extensão .ai por .ps, renomeie o arquivo para .ai e confira se abre normalmente no Illustrator ou no CorelDRAW.</li>
         </ol>
         <div class="howto-shortcuts"><strong>Atalhos no computador:</strong> Ctrl/Cmd+A seleciona todos; P centraliza; Ctrl/Cmd+D duplica; Delete exclui; Ctrl/Cmd+Z desfaz; Ctrl/Cmd+Y refaz; Ctrl/Cmd+S salva localmente. Setas movem a seleção.</div>
@@ -874,8 +874,9 @@
     <div class="group-title">Baixar</div>
     <button type="button" id="batchOpen" style="background:#e0f2fe;border:1px solid #7dd3fc;color:#075985;min-height:42px">Salvar vários nomes em lote</button>
     <label for="fileName">Nome do arquivo</label><input id="fileName" maxlength="100" placeholder="Automático: primeiro texto" />
-    <label for="pngQuality">Resolução PNG</label><select id="pngQuality"><option value="1">1200 × 1200 px</option><option value="2" selected>2400 × 2400 px (HD)</option><option value="3">3600 × 3600 px</option></select>
+    <label for="pngQuality">Resolução antes do recorte</label><select id="pngQuality"><option value="1">1200 × 1200 px</option><option value="2" selected>2400 × 2400 px (HD)</option><option value="3">3600 × 3600 px</option></select>
     <div id="canvasNote" class="canvas-note" role="status" hidden></div>
+    <p class="hint">PNG com recorte automático das margens externas.</p>
     <div class="toolbar png-actions">
       <button type="button" id="savePngBtn">PNG · Fundo branco</button>
       <button type="button" id="saveTransparentPngBtn">PNG · Fundo transparente</button>
@@ -23344,13 +23345,61 @@ global.LaserFontKit=load(0);
     function clearMagneticGuides(){if(magneticLines.x!==null||magneticLines.y!==null){magneticLines={x:null,y:null};drawCanvas();}}
     $('magneticGuides').onchange=()=>{clearMagneticGuides();drawCanvas();};
     // ----- Exportação PNG respeita as dimensões físicas, sem guias ou zoom -----
+    function trimPng(c){
+      const {width:w,height:h}=c.canvas;
+      let left=w,top=h,right=-1,bottom=-1;
+      const rows=Math.max(1,Math.floor(524288/w));
+      for(let y=0;y<h;y+=rows){
+        const n=Math.min(rows,h-y),d=c.getImageData(0,y,w,n).data;
+        for(let j=0;j<n;j++){
+          const i=j*w*4+3;
+          let l=0,r=w-1;
+          while(l<w&&!d[i+4*l])l++;
+          if(l===w)continue;
+          while(r>l&&!d[i+4*r])r--;
+          left=Math.min(left,l);right=Math.max(right,r);
+          top=Math.min(top,y+j);bottom=y+j;
+        }
+      }
+      if(right<left)throw Error('Nenhum traço visível para salvar.');
+      if(left===0&&top===0&&right===w-1&&bottom===h-1)return;
+      const pixels=c.getImageData(left,top,right-left+1,bottom-top+1);
+      c.canvas.width=pixels.width;c.canvas.height=pixels.height;c.putImageData(pixels,0,0);
+    }
+    // O recorte muda a extensão, mantendo os pixels por milímetro da área original.
+    async function pngPhysicalScale(blob,ppmX,ppmY){
+      const src=new Uint8Array(await blob.arrayBuffer()),view=new DataView(src.buffer);
+      if(src.length<45||view.getUint32(0)!==0x89504e47||view.getUint32(12)!==0x49484452)throw Error('PNG inválido.');
+      const phys=new Uint8Array(21),v=new DataView(phys.buffer);
+      v.setUint32(0,9);v.setUint32(4,0x70485973);v.setUint32(8,ppmX);v.setUint32(12,ppmY);phys[16]=1;
+      v.setUint32(17,crc32(phys.subarray(4,17)));
+      const parts=[src.subarray(0,33),phys];
+      let start=33;
+      for(let pos=33;pos+12<=src.length;){
+        const next=pos+12+view.getUint32(pos),tag=view.getUint32(pos+4);
+        if(next>src.length)throw Error('PNG incompleto.');
+        if(tag===0x49444154)break;
+        if(tag===0x70485973){parts.push(src.subarray(start,pos));start=next;}
+        pos=next;
+      }
+      parts.push(src.subarray(start));return new Blob(parts,{type:'image/png'});
+    }
     async function makePngBlob(textItems,iconItems,whiteBackground){
       const {w,h}=pngDimensions($('pngQuality').value);
+      const ppmX=Math.round(w*1000/DESIGN_WIDTH_MM),ppmY=Math.round(h*1000/DESIGN_HEIGHT_MM);
       const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
       try{
-        const c=tmp.getContext('2d');c.scale(w/BASE_WIDTH,h/BASE_HEIGHT);renderScene(c,false,textItems,iconItems);
-        if(whiteBackground){c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,BASE_WIDTH,BASE_HEIGHT);c.restore();}
-        const blob=await new Promise(resolve=>tmp.toBlob(resolve,'image/png'));if(!blob)throw Error('Falha ao gerar imagem.');return blob;
+        const c=tmp.getContext('2d',{willReadFrequently:true});
+        c.save();c.scale(w/BASE_WIDTH,h/BASE_HEIGHT);
+        renderScene(c,false,textItems,iconItems);c.restore();
+        trimPng(c);
+        if(whiteBackground){
+          c.globalCompositeOperation='destination-over';c.fillStyle='#fff';
+          c.fillRect(0,0,tmp.width,tmp.height);
+        }
+        const blob=await new Promise(resolve=>tmp.toBlob(resolve,'image/png'));
+        if(!blob)throw Error('Falha ao gerar imagem.');
+        return await pngPhysicalScale(blob,ppmX,ppmY);
       }finally{tmp.width=tmp.height=1;}
     }
     // ----- Personalização em lote, ZIP local (sem dependência de CDN) -----
